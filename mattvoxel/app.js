@@ -4,9 +4,9 @@ const tools = [
     "Circle of Willis",
     "Vascular",
     "3D model",
-    "Rotate the arterial circle and compare 43 anatomic variants with classic anatomy.",
+    "Explore arterial variants and compare Lie types A to F with normal carotid anatomy.",
     "https://mattvoxel.github.io/Circle-of-Willis/",
-    "cow Willis cerebral arteries variants anatomy vascular collateral",
+    "cow Willis cerebral arteries variants anatomy vascular collateral agenesis Lie rete mirabile",
     "255,126,121"
   ],
   [
@@ -18,6 +18,16 @@ const tools = [
     "cerebral-territories/",
     "cta stroke brain mca anterior choroidal anatomy",
     "116,184,255"
+  ],
+  [
+    "meningioma",
+    "Meningioma Locations",
+    "Skull base",
+    "3D model",
+    "Compare three anterior skull base attachment sites in 3D and in sagittal section.",
+    "meningioma/",
+    "tumor olfactory groove planum sphenoidale tuberculum sellae optic chiasm pituitary",
+    "232,153,124"
   ],
   [
     "ica",
@@ -116,7 +126,7 @@ function changeView(isList){
 }
 changeView(read('rows',false));
 for(let id of ['grid','list'])$('#'+id).onclick=()=>{changeView(id==='list');write('rows',id==='list')};
-const filters=['All tools','Vascular','Spine'].map(name=>{
+const filters=['All tools','Vascular','Spine','Skull base'].map(name=>{
  let b=document.createElement('button');b.type='button';$('#filters').append(b);b.onclick=()=>{topic=name;render();b.scrollIntoView({block:'nearest',inline:'nearest'})};return {b,name}
 });
 function saveLabel(b,t){

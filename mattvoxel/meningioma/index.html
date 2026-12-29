@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a10">
+<title>Meningioma Locations | MattVoxel</title>
+<meta name="description" content="Explore three anterior skull base meningioma locations in a rotatable 3D model with a sagittal cutaway.">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="model.css">
+<script defer src="anatomy.js"></script><script defer src="render.js"></script><script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="../"><img src="../logo.svg" alt="" width="33" height="33">Matt<span>Voxel</span></a>
+<h1>Meningioma locations</h1>
+<button id="reset" title="Reset model"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg>Reset</button>
+<a class="back" href="../">All tools <span>↗</span></a>
+</header>
+<main>
+<section class="viewer" aria-label="Skull base model">
+<nav aria-label="Projection"><div class="switch" id="views">
+<button data-view="oblique" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Oblique</button>
+<button data-view="top" aria-pressed="false">Superior</button>
+<button data-view="cut" aria-pressed="false">Sagittal cut</button>
+</div>
+<button id="labels" aria-pressed="true" title="Toggle anatomy labels"><svg viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.5"/></svg>Labels</button></nav>
+<div id="scene" tabindex="0" aria-label="3D skull base. Drag or use arrow keys to rotate, use plus or minus to zoom.">
+ <div id="loading"><img alt="" src="../art/meningioma.webp"><span>Building 3D anatomy…</span></div>
+ <canvas id="static"></canvas><canvas hidden id="motion"></canvas><svg id="callouts" aria-hidden="true"></svg>
+</div>
+<div class="floor"><span id="hint">Drag to rotate · Scroll to zoom</span><div class="scale">
+<button id="out" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit view"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="in" aria-label="Zoom in">+</button>
+</div></div>
+</section>
+<aside>
+<div class="kicker">Anterior skull base</div>
+<div class="options" aria-label="Tumor location" role="group">
+<button data-case="0" aria-pressed="false"><img src="og.webp" alt=""><span>Olfactory groove</span></button>
+<button data-case="1" aria-pressed="true"><img src="ps.webp" alt=""><span>Planum sphenoidale</span></button>
+<button data-case="2" aria-pressed="false"><img src="ts.webp" alt=""><span>Tuberculum sellae</span></button>
+</div>
+<div class="panel">
+<div class="line"><label for="size">Tumor size</label><output for="size" id="value"></output></div>
+<input id="size" type="range" min="0" max="125" step="1" value="95">
+<div class="ends"><span>Absent</span><span>Large</span></div>
+<div class="layers">
+<label><i></i>Tumor<input type="checkbox" id="tumor" checked></label>
+<label><i></i>Cranial nerves I &amp; II<input type="checkbox" id="nerves" checked></label>
+<label><i></i>Pituitary &amp; stalk<input type="checkbox" id="pit" checked></label>
+<label><i></i>Arteries<input type="checkbox" id="vessels"></label>
+</div>
+</div>
+<article aria-live="polite"><h2 id="site"></h2><p id="note"></p></article>
+<footer>Illustrative model · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7987389/" target="_blank" rel="noopener noreferrer">Anatomy reference ↗</a></footer>
+</aside>
+</main>
+</body>
+</html>
