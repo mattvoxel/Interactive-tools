@@ -70,6 +70,16 @@ const tools = [
     "102,195,251"
   ],
   [
+    "disc",
+    "Disc Herniation & Nerve Roots",
+    "Spine",
+    "Simulator",
+    "Move a cervical or lumbar disc herniation and trace the nerve root at risk.",
+    "disc-herniation/",
+    "radiculopathy cervical lumbar descending exiting nerve root foraminal lateral recess compression",
+    "255,143,105"
+  ],
+  [
     "spine",
     "AO Spine Thoracolumbar Classification",
     "Spine",
