@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Carotid pseudo-occlusion</title>
+<style>
+:root{background:#000;color:#fafafa;color-scheme:dark;--blood:#ff151d;--dye:#fff;--clot:#9548c7;--line:#27272b;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;text-decoration:none;border:none;background:none;border-radius:8px;padding:8px 10px;white-space:nowrap;transition:background .15s,color .15s}
+button:hover,a:hover{background:#1e1e23;color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ba85ea;outline-offset:4px}
+button:active{transform:translateY(1px)}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.screen{width:min(93%,1540px);min-height:100vh;min-height:100svh;margin:auto;display:flex;flex-direction:column;padding:clamp(15px,3.2vh,38px) 0 max(env(safe-area-inset-bottom),18px)}
+header,.controls,.legend,.legend span,.group,.tools{display:flex;align-items:center}
+header,.controls,.tools{justify-content:space-between;gap:18px}
+header{border-bottom:1px solid var(--line);padding-bottom:clamp(12px,2.2vh,23px)}
+h1,h2{font-size:clamp(23px,2.12vw,36px);letter-spacing:-.038em;font-weight:600;line-height:1.16}
+.legend{gap:clamp(14px,2vw,30px);font-size:clamp(14px,1.15vw,19px)}
+.legend span{gap:9px}
+.legend i{width:14px;height:14px;border-radius:50%;display:block}
+.legend .blood{background:var(--blood)}
+.legend .dye{background:var(--dye)}
+.legend .clot{background:var(--clot);border-radius:52% 47% 56% 48%;box-shadow:-3px 1px 0 -2px var(--clot),3px -1px 0 -2px var(--clot)}
+#swap{color:#9999a1;padding:7px;margin-left:-12px}
+#swap:hover{color:white}
+#comparison{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,max(78vw,127svh));margin:auto;align-items:center;justify-content:center;padding:clamp(12px,2.4vh,30px) 0 5px}
+figure{min-width:0;text-align:center}
+.vascular{display:block;width:100%;height:clamp(300px,calc(100vh - 285px),55vw);height:clamp(300px,calc(100svh - 285px),55vw);margin:auto}
+figcaption{font-size:clamp(17px,1.55vw,26px);font-weight:550;letter-spacing:-.025em;min-height:2.85em;line-height:1.25;margin:clamp(10px,1.8vh,20px) 0 0;text-wrap:balance}
+figcaption small{display:block;margin-top:4px;color:#c3bfcb;letter-spacing:-.012em;font-size:.77em;font-weight:400}
+.controls{border-top:1px solid var(--line);padding-top:16px;gap:clamp(14px,2.3vw,34px);font-size:15px}
+#play{min-width:110px;background:#f4f4f5;color:#111;padding:11px 16px;font-weight:600;border-radius:100px}
+#play:hover{background:#dadade}
+#play .icon{width:17px;height:17px;stroke-width:2.2}
+#time{margin:0;width:100%;flex:1;min-width:40px;background:transparent;height:36px;appearance:none;-webkit-appearance:none;--pct:0%;touch-action:pan-y}
+#time::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#eee var(--pct),#37373c var(--pct));border-radius:4px}
+#time::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:15px;height:15px;background:#fff;border:0;border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 3px #ffffff18}
+#time::-moz-range-track{background:#37373c;border-radius:4px;height:4px}
+#time::-moz-range-progress{background:#eee;height:4px}
+#time::-moz-range-thumb{background:white;border-radius:50%;width:15px;height:15px;border:none}
+.link{color:#d0d0d6;padding:10px 8px;font-weight:500}
+#garden header{flex-wrap:wrap}
+#garden{max-width:1170px}
+.group{gap:5px;flex-wrap:wrap}
+.group button,.tools button{padding:10px 15px;font-size:15px;background:#121214;border:1px solid #29292e;color:#c5c5cc}
+.group button:hover,.tools button:hover{background:#28282b;color:white}
+.group button[aria-pressed=true]{background:#f2f2f4;color:#131315}
+.hoseDrawing{display:flex;flex:1;align-items:center;justify-content:center;min-height:0}
+#hoseSVG{width:100%;max-height:calc(100svh - 265px);min-height:210px;display:block;margin:auto}
+.tools{padding-top:15px;border-top:1px solid var(--line);font-size:16px}
+#waterCopy{color:#ddd;max-width:760px;text-wrap:pretty;line-height:1.42}
+.actions{display:flex;gap:8px;align-items:center}
+#branchValve{color:#89ece0;border-color:#335f5b}
+.running{animation:stream 1.65s linear infinite}
+@keyframes stream{to{stroke-dashoffset:-166}}
+@media(prefers-reduced-motion:reduce){.running{animation:none}button,a{transition:none}}
+@media(max-width:980px){.group button,.tools button{font-size:14px;padding:9px 11px}#garden header{gap:12px}#garden .group{order:3;width:100%;justify-content:center}.tools{font-size:15px}}
+@media(max-width:760px) and (orientation:portrait),(max-width:600px){
+.screen{width:94%;padding-top:17px;padding-bottom:max(env(safe-area-inset-bottom),12px)}
+#model header{flex-direction:column;gap:9px;padding-bottom:9px}
+.legend{gap:20px;font-size:14px}.legend i{height:12px;width:12px}.legend span{gap:7px}
+#comparison{grid-template-columns:1fr 1fr;width:100%;gap:11px 0;padding:12px 0}
+.vascular{height:clamp(174px,calc((100svh - 298px)/2),66vw)}
+figcaption{font-size:clamp(14px,3.9vw,19px);min-height:2.6em;margin-top:5px}
+figcaption small{font-size:.795em;margin-top:2px}
+.controls{gap:10px;font-size:13px;padding-top:10px}#play{min-width:82px;padding:10px 12px}.link{padding:9px 3px;gap:5px}.icon{width:17px;height:17px}
+#garden h2{font-size:21px}#garden .link{font-size:13px}#garden .group{display:grid;grid-template-columns:1fr 1fr}
+#garden .group button{min-height:40px;font-size:13px}
+#garden .tools{flex-direction:column;gap:12px;text-align:center;padding:12px 4px 6px}#garden .actions{order:-1}
+#hoseSVG text{font-size:19px}#hoseSVG #hoseStatus{font-size:17px}
+.hoseDrawing{flex:0 1 auto;margin:auto 0}
+}
+@media(orientation:landscape) and (max-height:640px) and (min-width:601px){
+.screen{padding:8px 0;width:95%}header{gap:7px;padding-bottom:6px}h1,h2{font-size:19px}
+.legend{font-size:12px}.legend i{width:11px;height:11px}
+.vascular{height:clamp(154px,calc(100svh - 168px),49vw)}
+#comparison{width:94%;padding:7px 0 2px}
+figcaption{font-size:clamp(13px,1.9vw,17px);min-height:2.6em;margin-top:5px}
+.controls{font-size:13px;padding-top:6px}#play{min-width:86px;padding:8px 10px}.link{padding:6px;font-size:13px}
+#garden .group{order:0;width:auto}#garden .group button,.tools button{font-size:12px;padding:7px 9px}
+#hoseSVG{min-height:138px;max-height:calc(100svh - 159px)}.tools{padding-top:9px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main class="screen" id="model">
+<header>
+<h1>Carotid pseudo-occlusion</h1>
+<div class="legend" aria-label="Color key">
+<span><i class="blood"></i>Blood</span>
+<span><i class="dye"></i>Dye</span>
+<span><i class="clot"></i>Clot</span>
+<button id="swap" aria-label="Use red dye and white blood" title="Swap blood and dye colors"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>
+</div>
+</header>
+<div id="comparison">
+<figure>
+<svg class="vascular" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 956" role="img" aria-labelledby="vTitle0 vDesc0">
+<title id="vTitle0">Normal</title><desc id="vDesc0">Dye fills the entire internal carotid artery and its branches.</desc>
+<defs><path id="artery0" d="M292 925 C292 916 298 901 299 882 C304 825 302 768 288 706 C285 687 272 674 265 666 C260 660 265 650 275 650 C281 650 289 656 294 654 C298 651 283 632 284 608 C286 557 280 498 277 453 C272 386 276 334 268 311 C264 296 251 298 226 295 C195 292 177 291 171 279 C165 269 169 239 158 235 C145 229 124 248 107 239 C89 229 94 220 102 208 L125 174 C132 163 119 158 100 150 C79 140 73 140 50 142 C39 142 36 137 48 136 C70 134 74 136 71 125 C68 109 70 90 70 70 C70 47 69 21 78 18 C85 15 85 36 84 50 C83 78 78 108 86 123 C94 138 115 144 140 148 C160 152 176 143 200 130 C230 114 251 91 270 65 C283 48 315 26 323 21 C331 16 327 24 322 30 C301 55 268 90 267 101 C266 110 299 101 314 99 C331 96 349 90 358 95 C368 103 332 115 309 121 C291 126 271 123 260 125 C246 127 227 139 203 152 L153 180 C179 169 216 168 226 169 C238 171 236 175 226 175 C193 173 168 177 151 188 C141 195 122 217 132 218 C143 220 163 198 180 210 C196 220 191 245 199 257 C207 274 245 266 269 272 C300 278 297 296 299 324 C303 389 302 446 310 505 C315 542 319 550 334 573 C350 598 347 644 346 681 C344 769 347 863 347 905 C347 922 346 935 335 938 C318 943 295 942 292 934Z"/><clipPath id="normalProgress"><rect id="normalFront" x="0" y="956" width="400" height="960"/></clipPath></defs>
+<use href="#artery0" data-ink="blood" fill="#ff151d"/>
+<use href="#artery0" data-ink="dye" fill="#ffffff" clip-path="url(#normalProgress)"/><g fill="#9548c7"></g>
+</svg>
+<figcaption>Normal</figcaption>
+</figure>
+<figure>
+<svg class="vascular" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 956" role="img" aria-labelledby="vTitle1 vDesc1">
+<title id="vTitle1">Distal ICA occlusion</title><desc id="vDesc1">A clot at the ICA terminus slows flow. Dye fades above the bulb even though the cervical ICA is open.</desc>
+<defs><path id="artery1" d="M292 925 C292 916 298 901 299 882 C304 825 302 768 288 706 C285 687 272 674 265 666 C260 660 265 650 275 650 C281 650 289 656 294 654 C298 651 283 632 284 608 C286 557 280 498 277 453 C272 386 276 334 268 311 C264 296 251 298 226 295 C195 292 177 291 171 279 C165 269 169 239 158 235 C145 229 124 248 107 239 C89 229 94 220 102 208 L125 174 C132 163 119 158 100 150 C79 140 73 140 50 142 C39 142 36 137 48 136 C70 134 74 136 71 125 C68 109 70 90 70 70 C70 47 69 21 78 18 C85 15 85 36 84 50 C83 78 78 108 86 123 C94 138 115 144 140 148 C160 152 176 143 200 130 C230 114 251 91 270 65 C283 48 315 26 323 21 C331 16 327 24 322 30 C301 55 268 90 267 101 C266 110 299 101 314 99 C331 96 349 90 358 95 C368 103 332 115 309 121 C291 126 271 123 260 125 C246 127 227 139 203 152 L153 180 C179 169 216 168 226 169 C238 171 236 175 226 175 C193 173 168 177 151 188 C141 195 122 217 132 218 C143 220 163 198 180 210 C196 220 191 245 199 257 C207 274 245 266 269 272 C300 278 297 296 299 324 C303 389 302 446 310 505 C315 542 319 550 334 573 C350 598 347 644 346 681 C344 769 347 863 347 905 C347 922 346 935 335 938 C318 943 295 942 292 934Z"/><linearGradient id="column" gradientUnits="userSpaceOnUse" x1="300.65" y1="1035" x2="305.35" y2="1045"><stop offset="0" data-stop="blood" stop-color="#ff151d"/><stop offset=".5" stop-color="#ff8a8e"/><stop offset=".99" data-stop="dye" stop-color="#ffffff"/></linearGradient></defs>
+<use href="#artery1" fill="url(#column)"/>
+<g fill="#9548c7"><path stroke="#9548c7" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M110 223L131 190L153 159"/><circle cx="97.3" cy="214.9" r="5.6"/><circle cx="122.7" cy="231.1" r="4.7"/><circle cx="100.3" cy="210.2" r="4.3"/><circle cx="125.7" cy="226.3" r="3.4"/><circle cx="103.3" cy="205.5" r="3.7"/><circle cx="128.7" cy="221.6" r="5.8"/><circle cx="106.3" cy="200.8" r="5.8"/><circle cx="131.7" cy="216.9" r="3.9"/><circle cx="109.3" cy="196.1" r="3.6"/><circle cx="134.7" cy="212.2" r="4.0"/><circle cx="112.3" cy="191.4" r="4.4"/><circle cx="137.7" cy="207.5" r="5.7"/><circle cx="115.3" cy="186.7" r="5.5"/><circle cx="140.7" cy="202.8" r="3.3"/><circle cx="118.3" cy="181.9" r="3.2"/><circle cx="143.7" cy="198.1" r="4.8"/><circle cx="118.8" cy="181.3" r="5.5"/><circle cx="143.2" cy="198.7" r="3.3"/><circle cx="121.9" cy="176.9" r="3.2"/><circle cx="146.4" cy="194.3" r="4.9"/><circle cx="125.1" cy="172.5" r="5.3"/><circle cx="149.5" cy="189.8" r="5.2"/><circle cx="128.2" cy="168.0" r="4.8"/><circle cx="152.7" cy="185.4" r="3.2"/><circle cx="131.3" cy="163.6" r="3.4"/><circle cx="155.8" cy="181.0" r="5.5"/><circle cx="134.5" cy="159.2" r="5.7"/><circle cx="158.9" cy="176.5" r="4.4"/><circle cx="137.6" cy="154.7" r="4.0"/><circle cx="162.1" cy="172.1" r="3.6"/><circle cx="140.8" cy="150.3" r="3.9"/><circle cx="165.2" cy="167.7" r="5.8"/><path stroke="#9548c7" stroke-width="32" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M117 152L150 161L184 149"/><circle cx="120.7" cy="138.5" r="5.4"/><circle cx="113.3" cy="165.5" r="5.0"/><circle cx="126.2" cy="140.0" r="4.7"/><circle cx="118.8" cy="167.0" r="3.3"/><circle cx="131.7" cy="141.5" r="3.4"/><circle cx="124.3" cy="168.5" r="5.6"/><circle cx="137.2" cy="143.0" r="5.8"/><circle cx="129.8" cy="170.0" r="4.3"/><circle cx="142.7" cy="144.5" r="3.9"/><circle cx="135.3" cy="171.5" r="3.7"/><circle cx="148.2" cy="146.0" r="4.1"/><circle cx="140.8" cy="173.0" r="5.8"/><circle cx="153.7" cy="147.5" r="5.7"/><circle cx="146.3" cy="174.5" r="3.6"/><circle cx="145.3" cy="147.8" r="5.7"/><circle cx="154.7" cy="174.2" r="3.5"/><circle cx="150.2" cy="146.1" r="3.3"/><circle cx="159.5" cy="172.5" r="4.5"/><circle cx="155.1" cy="144.4" r="4.9"/><circle cx="164.4" cy="170.8" r="5.4"/><circle cx="159.9" cy="142.7" r="5.1"/><circle cx="169.2" cy="169.1" r="3.2"/><circle cx="164.8" cy="140.9" r="3.2"/><circle cx="174.1" cy="167.3" r="5.3"/><circle cx="169.6" cy="139.2" r="5.6"/><circle cx="178.9" cy="165.6" r="4.7"/><circle cx="174.5" cy="137.5" r="4.4"/><circle cx="183.8" cy="163.9" r="3.4"/><circle cx="179.3" cy="135.8" r="3.6"/><circle cx="188.7" cy="162.2" r="5.7"/><text x="209" y="237" font-size="34" fill="#f9f9fb" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="-.75">Distal ICA</text></g>
+</svg>
+<figcaption>Distal ICA occlusion<small>Cervical ICA pseudo-occlusion</small></figcaption>
+</figure>
+<figure>
+<svg class="vascular" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 956" role="img" aria-labelledby="vTitle2 vDesc2">
+<title id="vTitle2">True bulb occlusion</title><desc id="vDesc2">Dye stops at the clot within the carotid bulb.</desc>
+<defs><path id="artery2" d="M292 925 C292 916 298 901 299 882 C304 825 302 768 288 706 C285 687 272 674 265 666 C260 660 265 650 275 650 C281 650 289 656 294 654 C298 651 283 632 284 608 C286 557 280 498 277 453 C272 386 276 334 268 311 C264 296 251 298 226 295 C195 292 177 291 171 279 C165 269 169 239 158 235 C145 229 124 248 107 239 C89 229 94 220 102 208 L125 174 C132 163 119 158 100 150 C79 140 73 140 50 142 C39 142 36 137 48 136 C70 134 74 136 71 125 C68 109 70 90 70 70 C70 47 69 21 78 18 C85 15 85 36 84 50 C83 78 78 108 86 123 C94 138 115 144 140 148 C160 152 176 143 200 130 C230 114 251 91 270 65 C283 48 315 26 323 21 C331 16 327 24 322 30 C301 55 268 90 267 101 C266 110 299 101 314 99 C331 96 349 90 358 95 C368 103 332 115 309 121 C291 126 271 123 260 125 C246 127 227 139 203 152 L153 180 C179 169 216 168 226 169 C238 171 236 175 226 175 C193 173 168 177 151 188 C141 195 122 217 132 218 C143 220 163 198 180 210 C196 220 191 245 199 257 C207 274 245 266 269 272 C300 278 297 296 299 324 C303 389 302 446 310 505 C315 542 319 550 334 573 C350 598 347 644 346 681 C344 769 347 863 347 905 C347 922 346 935 335 938 C318 943 295 942 292 934Z"/><clipPath id="bulbLimit"><rect id="bulbFront" x="0" y="956" width="400" height="960"/></clipPath></defs>
+<use href="#artery2" data-ink="blood" fill="#ff151d"/>
+<use href="#artery2" data-ink="dye" fill="#ffffff" clip-path="url(#bulbLimit)"/><g fill="#9548c7"><circle cx="316" cy="620" r="35"/><circle cx="350.0" cy="620.0" r="6.2"/><circle cx="346.6" cy="634.8" r="8.0"/><circle cx="337.2" cy="646.6" r="3.7"/><circle cx="323.6" cy="653.1" r="7.6"/><circle cx="308.4" cy="653.1" r="6.7"/><circle cx="294.8" cy="646.6" r="4.0"/><circle cx="285.4" cy="634.8" r="8.5"/><circle cx="282.0" cy="620.0" r="5.2"/><circle cx="285.4" cy="605.2" r="5.1"/><circle cx="294.8" cy="593.4" r="8.5"/><circle cx="308.4" cy="586.9" r="4.1"/><circle cx="323.6" cy="586.9" r="6.6"/><circle cx="337.2" cy="593.4" r="7.7"/><circle cx="346.6" cy="605.2" r="3.7"/><text x="258" y="633" font-size="34" fill="#f9f9fb" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="-.75">Bulb</text></g>
+</svg>
+<figcaption>True bulb occlusion</figcaption>
+</figure>
+<figure>
+<svg class="vascular" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 956" role="img" aria-labelledby="vTitle3 vDesc3">
+<title id="vTitle3">M1 occlusion</title><desc id="vDesc3">Dye fills the ICA and anterior cerebral artery but stops at a clot in the M1 segment of the middle cerebral artery.</desc>
+<defs><path id="artery3" d="M292 925 C292 916 298 901 299 882 C304 825 302 768 288 706 C285 687 272 674 265 666 C260 660 265 650 275 650 C281 650 289 656 294 654 C298 651 283 632 284 608 C286 557 280 498 277 453 C272 386 276 334 268 311 C264 296 251 298 226 295 C195 292 177 291 171 279 C165 269 169 239 158 235 C145 229 124 248 107 239 C89 229 94 220 102 208 L125 174 C132 163 119 158 100 150 C79 140 73 140 50 142 C39 142 36 137 48 136 C70 134 74 136 71 125 C68 109 70 90 70 70 C70 47 69 21 78 18 C85 15 85 36 84 50 C83 78 78 108 86 123 C94 138 115 144 140 148 C160 152 176 143 200 130 C230 114 251 91 270 65 C283 48 315 26 323 21 C331 16 327 24 322 30 C301 55 268 90 267 101 C266 110 299 101 314 99 C331 96 349 90 358 95 C368 103 332 115 309 121 C291 126 271 123 260 125 C246 127 227 139 203 152 L153 180 C179 169 216 168 226 169 C238 171 236 175 226 175 C193 173 168 177 151 188 C141 195 122 217 132 218 C143 220 163 198 180 210 C196 220 191 245 199 257 C207 274 245 266 269 272 C300 278 297 296 299 324 C303 389 302 446 310 505 C315 542 319 550 334 573 C350 598 347 644 346 681 C344 769 347 863 347 905 C347 922 346 935 335 938 C318 943 295 942 292 934Z"/><clipPath id="m1Limit"><path d="M0 0H213V166H400V956H0Z"/></clipPath><clipPath id="m1Progress"><rect id="m1Front" x="0" y="956" width="400" height="960"/></clipPath></defs>
+<use href="#artery3" data-ink="blood" fill="#ff151d"/>
+<g clip-path="url(#m1Limit)"><use href="#artery3" data-ink="dye" fill="#ffffff" clip-path="url(#m1Progress)"/></g><g fill="#9548c7"><circle cx="213" cy="136" r="17"/><circle cx="229.0" cy="136.0" r="3.4"/><circle cx="227.4" cy="142.9" r="4.3"/><circle cx="223.0" cy="148.5" r="2.3"/><circle cx="216.6" cy="151.6" r="4.1"/><circle cx="209.4" cy="151.6" r="3.7"/><circle cx="203.0" cy="148.5" r="2.4"/><circle cx="198.6" cy="142.9" r="4.6"/><circle cx="197.0" cy="136.0" r="3.0"/><circle cx="198.6" cy="129.1" r="2.9"/><circle cx="203.0" cy="123.5" r="4.6"/><circle cx="209.4" cy="120.4" r="2.4"/><circle cx="216.6" cy="120.4" r="3.6"/><circle cx="223.0" cy="123.5" r="4.2"/><circle cx="227.4" cy="129.1" r="2.3"/><text x="113" y="66" font-size="34" fill="#f9f9fb" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="-.75">MCA (M1)</text></g>
+</svg>
+<figcaption>M1 occlusion</figcaption>
+</figure>
+</div>
+<div class="controls">
+<button id="play"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="glyph" d="M6 4L19 12 6 20Z"/></svg><span id="playLabel">Play</span></button>
+<input type="range" id="time" min="0" max="1000" value="0" step="1" aria-label="Dye filling sequence">
+<a class="link" href="#garden" id="showGarden"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0C19 10 14 6 12 2ZM8 15q0 3 3 3"/></svg>Garden hose</a>
+</div>
+</main>
+<section class="screen" id="garden" hidden>
+<header>
+<h2>Garden hose</h2>
+<div class="group" role="group" aria-label="Choose an outlet">
+<button data-hose="0">Crimp the end</button><button data-hose="1">Poke a hole</button><button data-hose="3">Add a branch</button><button data-hose="2">Open the end</button>
+</div>
+<a class="link" id="backModel" href="#model"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Carotids</a>
+</header>
+<div class="hoseDrawing">
+<svg id="hoseSVG" viewBox="0 0 700 413" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gardenDesc">
+<title id="gardenDesc">A full hose with a crimp at the outlet.</title>
+<defs>
+<linearGradient id="gold" x1="0" x2="0" y1="0" y2="1">
+<stop stop-color="#735233"/><stop offset=".11" stop-color="#dfa24f"/><stop offset=".2" stop-color="#fce3a0"/><stop offset=".34" stop-color="#c9954d"/><stop offset=".53" stop-color="#9f682c"/><stop offset=".8" stop-color="#69401d"/><stop offset=".96" stop-color="#d2a455"/><stop offset="1" stop-color="#432919"/>
+</linearGradient>
+<linearGradient id="silver" x1="0" x2="0" y1="0" y2="1">
+<stop stop-color="#526678"/><stop offset=".18" stop-color="#dee7ed"/><stop offset=".4" stop-color="#91a0b1"/><stop offset=".8" stop-color="#374859"/><stop offset="1" stop-color="#8093a4"/>
+</linearGradient>
+<linearGradient id="handleG" x2="0" y2="1"><stop stop-color="#ff9692"/><stop offset=".4" stop-color="#ea544e"/><stop offset="1" stop-color="#962d29"/></linearGradient>
+<path id="hoseLine" d="M139 191C206 191 188 312 306 312S378 191 481 191H552"/>
+<path id="toJunction" d="M139 191C206 191 188 312 306 312C365 312 383 281.75 399.125 251.5"/>
+<path id="branchLine" d="M399.125 251.5C418 216 340 164 388 111C409 88 430 87 463 87H548"/>
+<path id="branchJet" d="M548 87C625 87 656 146 682 265"/>
+<path id="hoseEnd" d="M547 191H620"/>
+
+<path id="tinyJet" d="M508 171Q544 23 629 120Q662 160 682 264"/>
+<path id="freeJet" d="M619 191Q671 191 718 251"/>
+
+<filter id="blurShadow" x="-40%" y="-45%" width="185%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<use href="#hoseLine" stroke="#000813" transform="translate(0 10)" opacity=".7" stroke-width="48" filter="url(#blurShadow)"/>
+<g id="hoseBody"></g>
+<g id="endOpen">
+<g id="exitTube"></g>
+<ellipse cx="621" cy="191" rx="7" ry="21" fill="#041f23" stroke="#37b6a1" stroke-width="4"/>
+<use href="#freeJet" stroke="#56bdda" stroke-width="33" opacity=".82"/>
+<use href="#freeJet" stroke="#9eeaff" stroke-width="15" transform="translate(0 -6)" opacity=".45"/>
+<use href="#freeJet" class="running" stroke="#d9faff" stroke-width="3" stroke-dasharray="21 16 12 35" transform="translate(0 -10)"/>
+</g>
+<g id="endCrimp">
+<path d="M541 169Q578 170 578 212Q581 228 617 226L617 270Q577 270 568 240Q563 220 563 208Q562 213 542 213Z" fill="#136654" stroke="#2c9e86" stroke-width="2"/>
+<path d="M544 175Q573 179 573 212Q576 236 615 232" stroke="#5cbfa6" stroke-width="4"/>
+<path d="M545 201Q566 198 570 210Q577 249 615 244" stroke="#063b37" stroke-width="9"/>
+<path d="M580 249Q590 263 615 262" stroke="#34937f" stroke-width="4"/>
+<ellipse cx="617" cy="248" rx="6" ry="22" fill="#092633" stroke="#41aa96" stroke-width="4"/>
+<g transform="rotate(-8 571 215)"><rect x="550" y="207" width="43" height="16" rx="4" fill="url(#silver)"/><path d="M582 209v5m-6-5v5m-6-5v5m-6-5v5" stroke="#37454d" stroke-width="2"/><rect x="547" y="204" width="12" height="22" rx="2" fill="url(#silver)"/></g>
+</g>
+<g id="branchAssembly">
+<use href="#branchLine" stroke-linecap="butt" stroke="#062d30" stroke-width="35"/>
+<use href="#branchLine" stroke-linecap="butt" stroke="#37ac95" stroke-width="32"/>
+<use href="#branchLine" stroke-linecap="butt" stroke="#197b69" stroke-width="28"/>
+<use href="#branchLine" stroke-linecap="butt" stroke="#0b4044" stroke-width="23"/>
+<use href="#branchLine" stroke-linecap="butt" stroke="#257d98" stroke-width="19"/>
+<use href="#branchLine" stroke-linecap="butt" stroke="#57aac0" stroke-width="6" transform="translate(0 -5)" opacity=".69"/>
+<path d="M399.125 251.5Q399 249 400 244" stroke="#257d98" stroke-width="20"/>
+<g fill="url(#gold)">
+<rect x="519" y="68" width="25" height="38" rx="3"/>
+<path d="M524 70V104M530 70V104M536 70V104" stroke="#4f301a" stroke-width="2" opacity=".65"/>
+<ellipse cx="546" cy="87" rx="5" ry="17" fill="#14353e" stroke="#f4c986" stroke-width="3"/>
+</g>
+<g id="branchStream">
+<use href="#branchJet" stroke="#66c1db" stroke-width="19" opacity=".9" stroke-linecap="butt"/>
+<use href="#branchJet" stroke="#9ce3fa" stroke-width="8" transform="translate(0 -3)" opacity=".68"/>
+</g>
+<use id="branchDye" href="#branchLine" stroke-linecap="butt" stroke="#ffffff" stroke-width="18" />
+<g id="branchFlow">
+<use href="#branchLine" stroke-linecap="butt" stroke="#fff" stroke-width="2.8" stroke-dasharray="9 32.5" class="running" opacity=".63" transform="translate(-1 -3)"/>
+</g>
+<g transform="translate(481 87)">
+<rect x="-15" y="-20" width="30" height="40" rx="4" fill="url(#gold)"/>
+<rect x="-5" y="-33" width="10" height="16" fill="url(#silver)"/>
+<rect x="-11" y="-26" width="22" height="8" rx="2" fill="url(#gold)"/>
+<g id="tapHandle" transform="translate(0 -36)">
+<rect x="-26" y="-5" width="52" height="10" rx="4" fill="url(#handleG)"/>
+<circle r="5" fill="url(#silver)"/>
+</g>
+</g>
+</g>
+<use stroke-linecap="butt" id="hoseDye" href="#hoseLine" stroke="#ffffff" opacity=".99" stroke-width="26"/>
+<path id="waterDashes" fill="none" stroke="#afd1e4" stroke-width="3" stroke-dasharray="12 37" opacity=".75" transform="translate(0 -5)"/>
+<g id="spray">
+<ellipse cx="508" cy="171" rx="8" ry="4" fill="#141f26"/>
+<use href="#tinyJet" stroke="#5db6d6" stroke-width="9"/>
+<use href="#tinyJet" stroke="#b6f7ff" stroke-width="4" opacity=".86" transform="translate(-2 -1)"/>
+<use href="#tinyJet" stroke="white" class="running" stroke-width="3" stroke-dasharray="6 18 13 40"/>
+<path d="M514 158Q591 -9 696 237" class="running" stroke="#83e5ff" stroke-width="3" stroke-dasharray="1 14 2 34" opacity=".78"/>
+</g>
+<path id="outDye" stroke-linecap="butt" fill="none" stroke="#ffffff" stroke-width="5" opacity=".98"/>
+<use href="#branchJet" stroke="#fff" class="running" stroke-width="3" stroke-dasharray="11 30.5" id="branchGlints" opacity=".58" transform="translate(0 -4)"/>
+<use href="#tinyJet" stroke="#fff" opacity=".43" class="running" stroke-width="3" stroke-dasharray="8 39 5 31" id="jetGlints"/>
+<use href="#freeJet" stroke="#fff" opacity=".4" class="running" stroke-width="4" stroke-dasharray="13 32 2 36" id="streamGlints" transform="translate(0 6)"/>
+<g fill="url(#silver)">
+<path d="M-10 168H35Q52 142 89 159L108 174H144V207H103Q56 240 35 213H-10Z"/>
+<rect x="22" y="164" width="13" height="55" rx="3"/>
+<rect x="59" y="105" width="14" height="53" rx="3"/>
+<rect x="46" y="132" width="40" height="27" rx="5"/>
+<rect x="38" y="149" width="55" height="13" rx="3"/>
+<rect x="14" y="103" width="104" height="16" rx="6" fill="url(#handleG)"/>
+<rect x="57" y="96" width="19" height="12" rx="3"/>
+<rect x="114" y="161" width="48" height="60" rx="6" fill="url(#gold)"/>
+<rect x="154" y="165" width="14" height="52" rx="3" fill="url(#gold)"/>
+<path d="M128 165V217M135 165V217M142 165V217M149 165V217" stroke="#513318" stroke-width="3" opacity=".6"/>
+</g>
+</g>
+<g font-size="16" font-weight="550" fill="#d7e7f5">
+<text x="66" y="70" text-anchor="middle">Faucet on</text>
+<path d="M66 77V91M82 282H125L175 210" fill="none" stroke="#afccde"/>
+<circle id="dyeDot" cx="175" cy="210" r="3.4" fill="#ffffff" stroke="#fff"/>
+<text x="82" y="305" text-anchor="middle">Dye</text>
+<g id="holeNote"><path d="M420 109H461L502 162" fill="none" stroke="#65ebda"/><text x="412" y="114" text-anchor="end" fill="#76edda">Small outlet</text></g>
+<g id="branchNotes">
+<path d="M286 93H327L373 121" fill="none" stroke="#75e0d0" stroke-width="1.4"/>
+<circle cx="373" cy="121" r="3" fill="#90ebdf"/>
+<text x="277" y="98" text-anchor="end" fill="#90ebdf" id="branchName">Open branch</text>
+<path d="M497 149V178" fill="none" stroke="#bce1f3"/>
+<circle cx="497" cy="181" r="3" fill="#c9eeff"/>
+<text x="497" y="141" text-anchor="middle" fill="#c9eeff">No flow</text>
+</g>
+<path id="crimpLeader" d="M566 225L533 288H475" fill="none" stroke="#f5d394"/>
+<text x="478" y="311" fill="#f7cb79" id="crimpLabel">End crimped</text>
+<text x="350" y="383" fill="#bac8d4" text-anchor="middle" id="hoseStatus"></text>
+</g>
+</svg>
+</div>
+<div class="tools"><p id="waterCopy" aria-live="polite"></p><div class="actions"><button id="branchValve" aria-controls="branchAssembly" hidden>Close branch</button><button id="inject">Replay dye</button></div></div>
+</section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=q=>Array.from(document.querySelectorAll(q));
+const clamp=n=>Math.min(1,Math.max(0,n));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let position=0, animation=0, playing=false, redDye=false;
+function colors(){
+ const dye=redDye?'#ff151d':'#ffffff', blood=redDye?'#ffffff':'#ff151d';
+ document.documentElement.style.setProperty('--dye',dye);
+ document.documentElement.style.setProperty('--blood',blood);
+ all('[data-ink]').forEach(el=>el.setAttribute('fill',el.dataset.ink==='dye'?dye:blood));
+ all('[data-stop]').forEach(el=>el.setAttribute('stop-color',el.dataset.stop==='dye'?dye:blood));
+ for(const id of ['hoseDye','branchDye','outDye'])$(id).setAttribute('stroke',dye);
+ $('dyeDot').setAttribute('fill',dye);
+ $('swap').setAttribute('aria-label',redDye?'Use white dye and red blood':'Use red dye and white blood');
+ $('swap').setAttribute('aria-pressed',String(redDye));
+}
+$('swap').onclick=()=>{redDye=!redDye;colors()};
+// Each vessel gets one injection, starting with the normal artery.
+const stages=['Normal','Distal ICA occlusion','True bulb occlusion','M1 occlusion'];
+const duration=stages.length*2200;
+function showProgress(p){
+ position=clamp(p);
+ const step=position*stages.length;
+ const normal=clamp((step-.15)/.85), distal=clamp(step-1), bulb=clamp(step-2), m1=clamp(step-3);
+ $('normalFront').setAttribute('y',956*(1-normal));
+ const fade=1040-485*(1-Math.pow(1-distal,1.75));
+ const spread=5+55*clamp((distal-.38)/.62);
+ const grad=$('column');
+ grad.setAttribute('x1',303-spread*.47);grad.setAttribute('y1',fade-spread);
+ grad.setAttribute('x2',303+spread*.47);grad.setAttribute('y2',fade+spread);
+ $('bulbFront').setAttribute('y',956-336*bulb);
+ $('m1Front').setAttribute('y',956-956*m1);
+ $('time').value=Math.round(1000*position);
+ $('time').style.setProperty('--pct',position*100+'%');
+ $('time').setAttribute('aria-valuetext',position===1?'All four patterns':stages[Math.floor(step)]);
+}
+function playState(on){
+ cancelAnimationFrame(animation);
+ playing=on;
+ $('playLabel').textContent=on?'Pause':position>=1?'Replay':'Play';
+ $('glyph').setAttribute('d',on?'M8 5V19M16 5V19':position>=1?'M3 4v6h6M3 10a9 9 0 1 1 2.5 8':'M6 4L19 12 6 20Z');
+ $('glyph').setAttribute('stroke-width',on?4:2);
+ $('glyph').setAttribute('fill',!on&&position<1?'currentColor':'none');
+ if(!on)return;
+ if(position>=1)showProgress(0);
+ const start=performance.now(),from=position;
+ function advance(now){
+  if(!playing)return;
+  showProgress(from+(now-start)/duration);
+  if(position<1)animation=requestAnimationFrame(advance);
+  else playState(false);
+ }
+ animation=requestAnimationFrame(advance);
+}
+$('play').onclick=()=>playState(!playing);
+$('time').oninput=e=>{showProgress(e.target.value/1000);playState(false)};
+function measure(d){
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return p;
+}
+const hoseStates=[
+ ['With no outlet, the water stays still. Dye cannot travel up the full hose.','No forward flow'],
+ ['A small opening lets dye reach the hole even though the end is still blocked.','Flow to the hole'],
+ ['With the end open, dye travels the full length of the hose.','Free flow'],
+ ['Dye follows the open branch. The segment beyond it stays stagnant, just as contrast can stop short of a distal clot.','Flow through the branch'],
+ ['Both outlets are closed. Reopen the branch to restore flow without releasing the crimp.','No forward flow']
+];
+const hoseLen=measure($('hoseLine').getAttribute('d')).getTotalLength()||517.8;
+const outLen=measure($('tinyJet').getAttribute('d')).getTotalLength()||325;
+const branchLength=id=>measure($(id).getAttribute('d')).getTotalLength();
+const junctionLen=branchLength('toJunction')||368,sideLen=branchLength('branchLine')||303,streamLen=branchLength('branchJet')||240;
+let hoseState=0, hoseFrame=0, hoseStart=0;
+
+function hoseMaterial(id){
+ return [[46,'#042e2e',0],[44,'#279887',0],[40,'#197668',0],[34,'#08393c',0],[29,'#125467',0],[26,'#23718a',0],[17,'#3089a4',-3],[6,'#55a9c0',-8],[2,'#92e4db',-18]].map(([w,c,y])=>'<use href="#'+id+'" stroke="'+c+'" stroke-width="'+w+'" transform="translate(0 '+y+')" stroke-linecap="butt"/>').join('');
+}
+$('hoseBody').innerHTML=hoseMaterial('hoseLine');
+$('exitTube').innerHTML=hoseMaterial('hoseEnd');
+function dyeProgress(fraction){
+ const s=hoseState,hasBranch=s===3,flow=s===1||s===2||hasBranch;
+ const p=clamp(fraction/(hasBranch?.46:.8));
+ const branchProgress=clamp((fraction-.46)/.33);
+ const outletProgress=clamp((fraction-(hasBranch?.79:.8))/(hasBranch?.21:.2));
+ const upstream=[56,hoseLen-45,hoseLen+5,junctionLen+6,56][s];
+ $('hoseDye').setAttribute('stroke-dasharray',upstream*p+' 1500');
+ $('waterDashes').setAttribute('stroke-dashoffset',-fraction*470);
+ $('waterDashes').style.display=flow?'':'none';
+ $('branchDye').style.display=hasBranch&&branchProgress>0?'':'none';
+ $('branchDye').setAttribute('stroke-dasharray',sideLen*branchProgress+' 1500');
+ $('outDye').setAttribute('stroke-dasharray',outletProgress*(hasBranch?streamLen+2:s===1?outLen+5:150)+' 2000');
+ $('outDye').style.display=flow&&outletProgress>0?'':'none';
+}
+function tickHose(now){
+ const duration=[680,4900,2450,4200,680][hoseState], p=clamp((now-hoseStart)/duration);
+ dyeProgress(p);if(p<1)hoseFrame=requestAnimationFrame(tickHose);
+}
+function setHose(s,replay=false){
+ cancelAnimationFrame(hoseFrame);hoseState=s;
+ const branch=s>=3,open=s===3;
+ all('[data-hose]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hose===(branch?3:s)));
+ const visible={endOpen:s===2,endCrimp:s!==2,holeNote:s===1,spray:s===1,jetGlints:s===1,streamGlints:s===2,
+  branchAssembly:branch,branchNotes:branch,branchStream:open,branchGlints:open,branchFlow:open};
+ for(const [id,show] of Object.entries(visible))$(id).style.display=show?'':'none';
+ $('branchValve').hidden=!branch;
+ $('branchValve').textContent=open?'Close branch':'Open branch';
+ $('branchName').textContent=open?'Open branch':'Closed branch';
+ $('tapHandle').setAttribute('transform','translate(0 -36) rotate('+(open?0:90)+')');
+ $('crimpLeader').setAttribute('d',s===2?'M621 218L564 288H475':'M566 225L533 288H475');
+ $('crimpLabel').textContent=s===2?'End open':'End crimped';
+ $('waterDashes').setAttribute('d',branch?$('toJunction').getAttribute('d'):s===1?'M139 191C206 191 188 312 306 312S378 191 481 191H508':$('hoseLine').getAttribute('d'));
+ $('outDye').setAttribute('d',open?$('branchJet').getAttribute('d'):s===1?$('tinyJet').getAttribute('d'):'M552 191H619Q671 191 718 251');
+ $('outDye').setAttribute('stroke-width',open?16:s===1?6:25);
+ $('waterCopy').textContent=hoseStates[s][0];
+ $('gardenDesc').textContent=hoseStates[s][0];
+ $('hoseStatus').textContent=hoseStates[s][1];
+ if(reduced.matches&&!replay){dyeProgress(1);return}
+ dyeProgress(0);hoseStart=performance.now();hoseFrame=requestAnimationFrame(tickHose);
+}
+$('branchValve').onclick=()=>setHose(hoseState===3?4:3);
+all('[data-hose]').forEach(b=>b.onclick=()=>setHose(+b.dataset.hose));
+$('inject').onclick=()=>setHose(hoseState,true);
+
+function route(){
+ const garden=location.hash==='#garden';
+ $('garden').hidden=!garden;
+ $('model').hidden=garden;
+ playState(false);
+ cancelAnimationFrame(hoseFrame);
+ if(garden)setHose(hoseState);
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('keydown',event=>{
+ if(event.target!==document.body||event.altKey||event.metaKey||event.ctrlKey)return;
+ if(location.hash==='#garden'){
+  if(event.key==='Escape')location.hash='model';
+  return;
+ }
+ if(event.key===' '){event.preventDefault();playState(!playing)}
+ if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+  event.preventDefault();
+  const direction=event.key==='ArrowRight'?1:-1;
+  showProgress((Math.round(position*stages.length)+direction)/stages.length);playState(false);
+ }
+});
+colors();showProgress(0);route();
+if(!reduced.matches && !$('model').hidden)playState(true);
+
+</script>
+</body>
+</html>
