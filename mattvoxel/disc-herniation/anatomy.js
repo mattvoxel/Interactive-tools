@@ -213,6 +213,7 @@ function course(p){
  return out+txt(-310,65,'Anterior','#a4a8bb',w)+txt(310,65,'Posterior','#a4a8bb',w);
 }
 function diagram(p){
- return defs()+group((p.plane?course:axial)(p),'translate(430 0)');
+ const render=p.c?(p.plane?course:axial):[lumbarAxial,lumbarCourse,lumbarCoronal][p.plane];
+ return defs()+group(render(p),'translate(430 0)');
 }
 

@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0d13">
-<meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in two interactive views.">
+<meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots with interactive anatomical diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css">
-<script defer src="anatomy.js"></script>
-<script defer src="viewer.js"></script>
+<link rel="stylesheet" href="viewer.css?v=2">
+<script defer src="anatomy.js?v=2"></script>
+<script defer src="lumbar-axial.js?v=2"></script>
+<script defer src="lumbar-course.js?v=2"></script>
+<script defer src="lumbar-coronal.js?v=2"></script>
+<script defer src="viewer.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -23,20 +26,24 @@
 <main>
 <section id="viewer" aria-label="Interactive spine illustration">
 <div class="bar">
-<div class="seg" id="views" role="group" aria-label="Diagram view"><button data-plane="0">Axial</button><button data-plane="1">Root course</button></div>
+<div class="seg" id="views" role="group" aria-label="Diagram view"><button data-plane="0">Axial</button><button id="sagittal" data-plane="1">Sagittal</button><button id="coronal" data-plane="2">Coronal</button></div>
 <div class="extras">
+<button id="overlay" aria-pressed="true" title="Anatomic boundaries"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/></svg><span>Zones</span></button>
 <button id="labels" aria-pressed="true" aria-label="Labels"><svg viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="8" cy="9" r="1.35"/></svg><span>Labels</span></button>
 <button id="normal" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5H3v14h5M16 5h5v14h-5M12 2v20"/></svg><span>Normal</span></button>
 </div></div>
 <div id="stage"><svg id="model" viewBox="0 0 860 550" role="img" aria-label="Nerve root anatomy"></svg></div>
+<div id="key" hidden></div>
 <div id="caption"><span id="acq"></span><span id="hint">Select a point along the back of the disc</span></div>
 <section id="answer" aria-live="polite"></section>
 </section>
 <aside id="controls">
 <div class="section"><h2>Spine region</h2><div id="regions" class="seg" role="group" aria-label="Spine region"><button data-region="c">Cervical</button><button data-region="l">Lumbar</button></div></div>
 <div class="section"><h2>Disc level</h2><div id="levels" role="group" aria-label="Disc level"></div></div>
-<div class="section"><h2>Herniation location</h2><div id="zones" role="group" aria-label="Herniation location"></div></div>
-<div class="section"><h2>Patient side</h2><div id="sides" class="seg" role="group" aria-label="Patient side"><button data-side="-1">Right</button><button data-side="1">Left</button><span id="mid" hidden>Midline</span></div></div>
+<div class="section"><h2 id="zoneHeading">Axial zone</h2><div id="zones" role="group" aria-label="Herniation location"></div></div>
+<div class="section"><h2>Patient side</h2><div id="sides" class="seg" role="group" aria-label="Patient side"><button data-side="-1">Right</button><button data-side="0" hidden>Midline</button><button data-side="1">Left</button><span id="mid" hidden>Midline</span></div></div>
+<div class="section" id="shape"><h2>Morphology</h2><div class="seg" role="group" aria-label="Morphology"><button data-morph="protrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M3 17Q16 -7 29 17Z" fill="#f37b72" stroke="none"/></svg>Protrusion</button><button data-morph="extrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M11 17C13 13 4 13 6 7C8 -1 24 -1 26 7C28 13 19 13 21 17Z" fill="#f37b72" stroke="none"/></svg>Extrusion</button></div></div>
+<div class="section" id="travel" hidden><h2>Migration</h2><div class="seg" role="group" aria-label="Migration"><button data-migration="none">None</button><button data-migration="cranial">Cranial</button><button data-migration="caudal">Caudal</button></div></div>
 <div class="credit">Schematic anatomy <span>·</span> For teaching only</div>
 </aside>
 <aside id="practice" hidden></aside>
@@ -44,16 +51,31 @@
 <dialog aria-labelledby="guideHeading">
 <button id="close" aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
 <h2 id="guideHeading">Finding the root at risk</h2>
-<p>Choose a disc level and location, or drag along the posterior disc margin in the axial view. The patient's right is on screen left. Select <b>Normal</b> to compare the same level without a herniation.</p>
-<h3>Lumbar spine</h3>
+<p>Choose a disc level and location, or drag along the posterior disc margin in the axial view. In axial and coronal views, the patient’s right is on screen left. Choose <b>Extrusion</b> in a central or subarticular zone to explore migration. Select <b>Normal</b> to compare the same level without a herniation.</p>
+<h3>Lumbar zones and levels</h3>
+<p>The lumbar maps follow Fardon et al., <i>Lumbar disc nomenclature, version 2.0</i> (NASS, ASSR and ASNR, 2014). Compare the axial and coronal zones in Figure 11 with the sagittal and coronal levels in Figure 12.</p>
+<dl>
+<dt>Central (CCZ)</dt><dd>Between the medial facet margins. Choose right central, midline or left central.</dd>
+<dt>Subarticular (SAZ)</dt><dd>From the medial facet margin to the medial pedicle wall. The lateral recess is part of this zone.</dd>
+<dt>Foraminal (FZ)</dt><dd>Between the medial and lateral pedicle walls.</dd>
+<dt>Extraforaminal (EFZ)</dt><dd>Lateral to the pedicle. The anterior zone is outside this posterior disc model.</dd>
+</dl>
+<p>At the disc level, the endplates mark the upper and lower limits. Above the disc, the infrapedicular level extends to the lower edge of the pedicle above. Below the disc, the suprapedicular level extends to the upper edge of the pedicle below. The pedicular level spans the height of a pedicle.</p>
+<h3>Morphology and migration</h3>
+<p>A focal herniation involves less than 25% of the disc circumference. A generalized disc bulge is a separate finding. Compare the greatest span of displaced material with its base at the disc margin in the same plane (Figures 3–6).</p>
+<dl><dt>Protrusion</dt><dd>The displaced portion is narrower than its base in every plane.</dd>
+<dt>Extrusion</dt><dd>The displaced portion is wider than its base in at least one plane, or it has lost continuity with the parent disc.</dd>
+<dt>Migration</dt><dd>Extruded material has moved away from the opening. This model shows connected cranial and caudal examples in the central and subarticular zones. Sequestration means complete separation.</dd></dl>
+<h3>Which root is at risk?</h3>
 <p>In the lateral recess, look for the descending root. In or beyond the foramen, follow the exiting root. At L4–L5, that means L5 in the recess and L4 in the foramen. At L5–S1, S1 descends toward the first sacral foramen.</p>
 <h3>Cervical spine</h3>
 <p>C3 through C7 exit above the matching vertebra. C8 exits between C7 and T1. A posterolateral disc can reach the root near the foramen or affect the adjacent cord.</p>
 <h3>How to read the drawings</h3>
-<p>Gold marks neural tissue. Coral marks displaced disc material. The ring marks a potential contact site. The axial diagram combines landmarks at neighboring depths. Root course is an oblique side schematic with the posterior elements partly removed. It shows the selected side, or a midline section for central discs.</p>
-<p>These examples assume standard vertebral numbering and a focal, nonmigrated disc. Real herniations may contact no roots or several. Confirm the level, extent and actual neural compression on the full study. The position of the conus varies.</p>
+<p>Gold marks neural tissue. Coral marks displaced disc material. The ring marks a potential contact site. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
+<p>These examples assume standard vertebral numbering. The root patterns describe typical anatomy at the disc level. With migration, trace the fragment to its final position. Real herniations may contact no roots or several. Confirm the level, extent and actual neural compression on the full study. The position of the conus varies.</p>
 <h3>References</h3>
 <div class="refs">
+<a href="https://pubmed.ncbi.nlm.nih.gov/24768732/" target="_blank" rel="noopener">Fardon et al. · Lumbar disc nomenclature, version 2.0 · Spine J. 2014, 14, 2525–2545</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7571515/" target="_blank" rel="noopener">Magnetic resonance imaging of the spine · Figure 14</a>
 <a href="https://www.aafp.org/pubs/afp/issues/2016/0501/p746.html" target="_blank" rel="noopener">Nonoperative Management of Cervical Radiculopathy · Anatomy</a>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK560772/" target="_blank" rel="noopener">Cervical Degenerative Disc Disease · StatPearls</a>
