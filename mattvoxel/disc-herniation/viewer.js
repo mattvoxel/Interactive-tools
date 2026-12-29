@@ -63,7 +63,7 @@ function draw(){
  key.innerHTML=key.hidden?'':['CCZ','SAZ','FZ','EFZ'].map((code,i)=>`<span class="${!p.norm&&i===p.z?'active':''}"><b>${code}</b> ${zones.l[i]}</span>`).join('');
  const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':p.name;
  const badge=p.norm||p.blind?'':`<span class="badge${p.z&&!p.moved?'':' neutral'}">${p.badge}</span>`;
- $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the red disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
 }
 function mini(z,s){
  const x=[state.r==='l'&&state.centralSide&&state.z===0?3:0,7,13,17][z],y=[22,21,18,13][z];

@@ -7,14 +7,14 @@
 <meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in a rotatable 3D model and linked diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css?v=3">
+<link rel="stylesheet" href="viewer.css?v=4">
 <script defer src="anatomy.js?v=2"></script>
 <script defer src="lumbar-axial.js?v=2"></script>
 <script defer src="lumbar-course.js?v=2"></script>
 <script defer src="lumbar-coronal.js?v=2"></script>
 <script defer src="vertebra.js?v=3"></script>
-<script defer src="spine3d.js?v=3"></script>
-<script defer src="viewer.js?v=3"></script>
+<script defer src="spine3d.js?v=4"></script>
+<script defer src="viewer.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -40,7 +40,12 @@
 <svg id="model" viewBox="0 0 860 550" role="img" aria-label="Nerve root anatomy"></svg></div>
 <div id="threeTools" hidden>
 <div class="seg" role="group" aria-label="Camera angle"><button data-camera="oblique">Oblique</button><button data-camera="back">Posterior</button><button data-camera="side">Lateral</button><button data-camera="top">Inferior</button></div>
-<div id="layers"><select id="bones" aria-label="Bone visibility"><option value="1">Cutaway</option><option value="2">Full bone</option><option value="0">Hide bone</option></select>
+<div id="boneFade">
+<label for="transparency">Bone transparency</label>
+<input id="transparency" type="range" min="0" max="100" step="1" value="65">
+<output id="boneValue" for="transparency">65%</output>
+</div>
+<div id="layers"><select id="bones" aria-label="Bone visibility"><option value="1">Cutaway</option><option value="2" selected>Full bone</option><option value="0">Hide bone</option></select>
 <button id="nerves" aria-pressed="true">Nerves</button></div></div>
 <div id="key" hidden></div>
 <div id="caption"><span id="acq"></span><span id="hint">Select a point along the back of the disc</span></div>
@@ -62,7 +67,7 @@
 <h2 id="guideHeading">Finding the root at risk</h2>
 <h3>Exploring the 3D model</h3>
 <p>Drag to rotate. Pinch or scroll to zoom. Use the arrow keys and + or − with the model focused. Double-click or press Home to return to the oblique view. The orientation letters follow the patient as you rotate.</p>
-<p>Cutaway removes the posterior arch to expose the roots. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
+<p>Slide <b>Bone transparency</b> from 0% (opaque) to 100% (hidden) to trace the roots through the vertebrae. Cutaway removes the posterior arch. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
 <p>Choose a disc level and location, or drag along the posterior disc margin in the axial view. In axial and coronal views, the patient’s right is on screen left. Choose <b>Extrusion</b> in a central or subarticular zone to explore migration. Select <b>Normal</b> to compare the same level without a herniation.</p>
 <h3>Lumbar zones and levels</h3>
 <p>The lumbar maps follow Fardon et al., <i>Lumbar disc nomenclature, version 2.0</i> (NASS, ASSR and ASNR, 2014). Compare the axial and coronal zones in Figure 11 with the sagittal and coronal levels in Figure 12.</p>
@@ -83,7 +88,7 @@
 <h3>Cervical spine</h3>
 <p>C3 through C7 exit above the matching vertebra. C8 exits between C7 and T1. A posterolateral disc can reach the root near the foramen or affect the adjacent cord.</p>
 <h3>How to read the drawings</h3>
-<p>Gold marks neural tissue. Coral marks displaced disc material. In the 2D views, the ring marks a potential contact site. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
+<p>Gold marks neural tissue. In 3D, the root at risk glows red and displaced disc material is orange. Central and migrated examples have no single highlighted root. In Quiz mode the glow appears after you answer. Coral marks displaced material in the 2D views. In the 2D views, the ring marks a potential contact site. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
 <p>These examples assume standard vertebral numbering. The root patterns describe typical anatomy at the disc level. With migration, trace the fragment to its final position. Real herniations may contact no roots or several. Confirm the level, extent and actual neural compression on the full study. The position of the conus varies.</p>
 <h3>References</h3>
 <div class="refs">
