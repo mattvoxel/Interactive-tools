@@ -7,14 +7,14 @@
 <meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in a rotatable 3D model and linked diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css?v=5">
-<script defer src="anatomy.js?v=2"></script>
-<script defer src="lumbar-axial.js?v=2"></script>
-<script defer src="lumbar-course.js?v=2"></script>
-<script defer src="lumbar-coronal.js?v=2"></script>
-<script defer src="vertebra.js?v=3"></script>
-<script defer src="spine3d.js?v=5"></script>
-<script defer src="viewer.js?v=5"></script>
+<link rel="stylesheet" href="viewer.css?v=6">
+<script defer src="anatomy.js?v=6"></script>
+<script defer src="lumbar-axial.js?v=6"></script>
+<script defer src="lumbar-course.js?v=6"></script>
+<script defer src="lumbar-coronal.js?v=6"></script>
+<script defer src="vertebra.js?v=6"></script>
+<script defer src="spine3d.js?v=6"></script>
+<script defer src="viewer.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -39,7 +39,7 @@
 <div id="zoom"><button id="zoomPlus" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomMinus" title="Zoom out" aria-label="Zoom out">−</button></div></div>
 <svg id="model" viewBox="0 0 860 550" role="img" aria-label="Nerve root anatomy"></svg></div>
 <div id="threeTools" hidden>
-<div class="seg" role="group" aria-label="Camera angle"><button data-camera="oblique">Oblique</button><button data-camera="back">Posterior</button><button data-camera="side">Lateral</button><button data-camera="top">Inferior</button></div>
+<div id="angles" class="seg" role="group" aria-label="Camera angle"><button data-camera="oblique">Oblique</button><button data-camera="back">Posterior</button><button data-camera="side">Lateral</button><button data-camera="top">Inferior</button></div>
 <div id="sliders">
 <div id="sizeBox" class="range">
 <label for="herniaSize">Herniation size</label>
@@ -73,7 +73,7 @@
 <h2 id="guideHeading">Finding the root at risk</h2>
 <h3>Exploring the 3D model</h3>
 <p>Drag to rotate. Pinch or scroll to zoom. Use the arrow keys and + or − with the model focused. Double-click or press Home to return to the oblique view. The orientation letters follow the patient as you rotate.</p>
-<p id="sizeNote">Adjust <b>Herniation size</b> in 3D to watch the orange disc material approach and displace nearby roots. Red appears only where a root flattens. The percentage controls relative size in this schematic. It does not measure stenosis or predict clinical compression. The 2D diagrams show fixed examples.</p>
+<p id="sizeNote">Adjust <b>Herniation size</b> in any view to watch the orange disc material approach and displace nearby roots. A red segment marks the pinch. It widens across the root and flattens in the direction of pressure. The percentage controls relative size in this schematic. It does not measure stenosis or predict clinical compression. In this model the root swells on both sides of the pinch. Swelling varies in real cases. Switch views to follow the same root at the same size.</p>
 <p>Slide <b>Bone transparency</b> from 0% (opaque) to 100% (hidden) to trace the roots through the vertebrae. Cutaway removes the posterior arch. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
 <p>Choose a disc level and location, or drag along the posterior disc margin in the axial view. In axial and coronal views, the patient’s right is on screen left. Choose <b>Extrusion</b> in a central or subarticular zone to explore migration. Select <b>Normal</b> to compare the same level without a herniation.</p>
 <h3>Lumbar zones and levels</h3>
@@ -95,10 +95,11 @@
 <h3>Cervical spine</h3>
 <p>C3 through C7 exit above the matching vertebra. C8 exits between C7 and T1. A posterolateral disc can reach the root near the foramen or affect the adjacent cord.</p>
 <h3>How to read the drawings</h3>
-<p>Gold marks neural tissue. The 3D labels identify nearby exiting and descending roots, even before contact. Central herniations can involve several roots. For a migrated fragment, follow the roots at its final position. In Quiz mode the glow appears after you answer. Coral marks displaced material in the 2D views. In the 2D views, the ring marks a potential contact site. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
+<p>Gold marks neural tissue. The 3D labels identify nearby exiting and descending roots, even before contact. Central herniations can involve several roots. For a migrated fragment, follow the roots at its final position. In Quiz mode the glow appears after you answer. Orange marks displaced disc material. A migrated fragment may lie outside the axial plane. The axial view then marks its origin. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
 <p>These examples assume standard vertebral numbering. The root patterns describe typical anatomy at the disc level. With migration, trace the fragment to its final position. Real herniations may contact no roots or several. Confirm the level, extent and actual neural compression on the full study. The position of the conus varies.</p>
 <h3>References</h3>
 <div class="refs">
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11166579/" target="_blank" rel="noopener">Lumbar nerve root swelling on MR neurography · Figure 2</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5964270/" target="_blank" rel="noopener">Lumbar nerve root contact, deviation and compression on MRI</a>
 <a href="https://pubmed.ncbi.nlm.nih.gov/24768732/" target="_blank" rel="noopener">Fardon et al. · Lumbar disc nomenclature, version 2.0 · Spine J. 2014, 14, 2525–2545</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7571515/" target="_blank" rel="noopener">Magnetic resonance imaging of the spine · Figure 14</a>

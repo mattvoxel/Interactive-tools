@@ -229,3 +229,14 @@ dd{margin:1px 0 10px}
  .range label{min-width:112px}
  .range output{order:3;min-width:36px}
 }
+#threeTools.flat{display:flex;padding:2px 20px 6px}
+#threeTools.flat #sliders{width:min(100%,460px)}
+#threeTools.flat #sizeBox{display:flex;gap:15px;align-items:center}
+#threeTools.flat output{order:3;min-width:42px}
+#threeTools.flat input{flex:1}
+#annotations text{user-select:none}
+@media(max-width:635px){
+ #threeTools.flat{padding:2px 12px 6px}
+ #threeTools.flat #sizeBox{gap:8px}
+ #threeTools.flat .range label{font-size:.8rem}
+}

@@ -16,9 +16,10 @@ const colors={
  lesion:[249,120,67,58],neck:[209,81,46,34]
 };
 const ids=Object.keys(colors);
-function geometry(){
- const groups=ids.map(()=>({v:[],t:[]}));
+function geometry(measure=false){
+ const groups=ids.map(()=>({v:[],t:[],quick:[]}));
  function loft(mat,rings){
+  if(measure)return;
   const points=rings.flat(),cols=rings[0].length;
   const m=groups[ids.indexOf(mat)],base=m.v.length/6,n=new Float32Array(points.length*3);
   function tri(a,b,c){
@@ -29,6 +30,18 @@ function geometry(){
   }
   for(let y=0;y<rings.length-1;y++)for(let x=0;x<cols;x++){
    const i=y*cols+x,j=y*cols+(x+1)%cols;tri(i,j,i+cols);tri(i+cols,j,j+cols)
+  }
+  // A coarser index buffer reuses the same positions and normals on
+  // devices without WebGL. Keep all rings near the pinch.
+  const stride=mat==='thread'?5:mat==='neural'?3:mat==='cord'||mat==='lesion'?2:1;
+  const across=cols>=14||mat==='thread'?2:1;
+  for(let y=0;y<rings.length-1;){
+   const next=y===0?1:y<rings.length-2?min(rings.length-2,y+stride):y+1;
+   for(let x=0;x<cols;x+=across){
+    const a=base+y*cols,b=base+next*cols,j=(x+across)%cols;
+    m.quick.push(a+x,a+j,b+x,b+x,a+j,b+j);
+   }
+   y=next;
   }
   points.forEach((v,i)=>m.v.push(...v,...unit([n[3*i],n[3*i+1],n[3*i+2]])));
  }
@@ -50,13 +63,14 @@ function geometry(){
    }
   }
   pts.push(list[N].slice());let ax;
+  if(measure&&response)return deform(pts,response.field,response.blind,true);
   const rest=response?pts.map(p=>p.slice(0,3)):pts;
   const result=response?deform(pts,response.field,response.blind):null;
   const rings=pts.map((p,j)=>{
    const dir=unit(diff(rest[min(j+1,pts.length-1)],rest[max(0,j-1)]));
    if(!ax)ax=abs(dir[2])>.91?[1,0,0]:[0,0,1];
    const ay=unit(cross(dir,ax));ax=unit(cross(ay,dir));
-   return ring(k,t=>[0,1,2].map(f=>p[f]+max(.001,p[3])*(f===2?(p[4]??1):1-.44*(1-(p[4]??1)))*(ax[f]*cos(t)+ay[f]*sin(t))));
+   return ring(k,t=>[0,1,2].map(f=>p[f]+max(.001,p[3])*(f===2?(p[4]??1):1+.91*(1-(p[4]??1)))*(ax[f]*cos(t)+ay[f]*sin(t))));
   });
   const cap=p=>ring(k,()=>p.slice(0,3));
   if(field)field.add(rings);
@@ -72,9 +86,9 @@ function geometry(){
   return result;
  }
  const marks=[];
- function mark(str,xyz,col,kind,site){marks.push({str,xyz,col,kind,site})}
+ function mark(str,xyz,col,kind){marks.push({str,xyz,col,kind})}
  function finish(){
-  const parts=groups.flatMap(({v,t},i)=>v.length?[{v:new Float32Array(v),t:new Uint32Array(t),id:i,name:ids[i],color:colors[ids[i]],screen:new Float32Array(v.length)}]:[]);
+  const parts=groups.flatMap(({v,t,quick},i)=>v.length?[{v:new Float32Array(v),t:new Uint32Array(t),quick:new Uint32Array(quick),id:i,name:ids[i],color:colors[ids[i]],screen:new Float32Array(v.length)}]:[]);
   return {parts,marks}
  }
  return {loft,oval,tube,ring,mark,finish}
@@ -119,8 +133,8 @@ function staticParts(p){
  fixed={level:p.level,parts:g.finish().parts};
  return fixed.parts;
 }
-function build(p){
- const g=geometry(),{loft,tube,oval,ring,mark}=g;
+function build(p,measure=false){
+ const g=geometry(measure),{loft,tube,oval,ring,mark}=g;
  const {c,z,ex,down,level,s,norm,high,centralSide,morph,migration,moved}=p;
  const [upper,lower]=level.split('–'),side=z?s:centralSide||1;
  const size=norm?0:clamp((p.size??75)/100,0,1),field=contactField();
@@ -158,6 +172,7 @@ function build(p){
   }
  }
  const response=neural3D(g,p,field);
+ if(measure)return response;
  if(!p.blind&&p.labels){
   mark(upper,[side*17,16,5],bone,'body');
   mark(lower,[side*16,-16,6],bone,'body');
@@ -167,7 +182,16 @@ function build(p){
    if(!both&&root.k!==side)continue;
    const label=(root.k>0?'Left ':'Right ')+root.name+' '+root.role;
    const at=root.role==='descending'?[root.k*10,-11,-14.6]:[root.k*25,c?-.4:-1.7,c?-9.4:-6.5];
-   mark(label,at,gold,'root',root.grade===3?root.site:null);
+   // Stay near the prospective contact site while the disc approaches.
+   // Blend onto the actual pinch as pressure develops.
+   const descending=root.role==='descending';
+   const expected=z&&(descending?z===1:(c||z>=2||moved&&dy>0));
+   const home=!expected?at:descending?
+    (moved?(dy>0?[side*7.6,8,-16]:[side*10,-8,-14.3]):[side*10,0,-13.5]):
+    c?(z===1?[side*10,.3,-13.84]:[side*17,1.6,-11.7]):
+    moved?[side*11,8.8,-14]:z===2?[side*17,4,-12]:[side*24,-1,-7];
+   const weight=min(1,root.push*4.6);
+   mark(label,home.map((v,i)=>v+weight*(root.site[i]-v)),gold,'root');
   }
   mark(c?'Cord':high?'Conus':'Cauda equina',[0,19,-18],gold,'canal');
  }
@@ -178,12 +202,17 @@ function build(p){
 
 // A root initially moves away from the disc. With further encroachment
 // it flattens locally in the AP direction. These are schematic proportions.
-function deform(pts,field,blind){
+function deform(pts,field,blind,measure=false){
  const gap=pts.map(field.overlap);
  const peak=max(...gap),at=gap.indexOf(peak);
  const grade=peak<=0?0:peak<.25?1:peak<1.05?2:3;
- const loc=pts[at],site=loc.slice(0,3);
- if(peak<=0)return {grade,site};
+ const site=pts[at].slice(0,3);
+ const push=clamp(peak/4.6,0,1),strength=grade===3?clamp(.15+(peak-1.05)/3,0,1):0;
+ const result={grade,site,push,squeeze:strength};
+ if(peak<=0||measure)return result;
+ // Proximal and distal swelling tapers back to the normal caliber.
+ const edge=max(1.05,.66*peak);
+ const start=gap.findIndex(d=>d>=edge),end=gap.findLastIndex(d=>d>=edge);
  for(let i=0;i<pts.length;i++){
   const a=pts[i],r=a[3],d=gap[i];
   // Let the displacement taper into the adjacent, intact root.
@@ -193,24 +222,38 @@ function deform(pts,field,blind){
    const b=pts[j],q=(b[0]-a[0])**2+(b[1]-a[1])**2+(b[2]-a[2])**2;
    envelope=max(envelope,gap[j]*Math.exp(-q/19));
   }
-  const squeeze=clamp((d-.98)/3,0,1);
+  const squeeze=d<1.05?0:clamp(.15+(d-1.05)/3,0,1);
   a[4]=1-.74*squeeze;
-  a[5]=!blind&&d>=max(1.05,.66*peak);
+  a[5]=!blind&&d>=edge;
+  if(strength&&(i<start||i>end)){
+   const length=hypot(...diff(a,pts[i<start?start:end]));
+   const swell=.52*strength*Math.exp(-(((length-3.35)/2.25)**2));
+   a[3]*=1+swell;
+  }
   a[6]=max(0,envelope-r*(1-a[4])*.83);
  }
  for(const a of pts)a[2]-=a[6];
- site[2]=loc[2];
- return {grade,site};
+ // Weighted centroid avoids jumping between neighboring mesh samples.
+ let sum=0;site.fill(0);
+ for(let j=0;j<pts.length;j++){
+  const weight=(gap[j]/peak)**6;
+  sum+=weight;
+  for(let k=0;k<3;k++)site[k]+=weight*pts[j][k];
+ }
+ for(let k=0;k<3;k++)site[k]/=sum;
+ return result;
 }
 
 function neural3D(g,p,field){
  const {loft,tube,ring}=g,{c,high,blind}=p,sacral=p.level==='L5–S1';
  const roots=[];
- let canal=0;
+ let canal=0,canalPush=0,canalSqueeze=0;
  function neural(mat,path,n,report){
   const res=tube(mat,path,n,{field,blind});
   if(report)roots.push({...report,...res});
-  else canal=max(canal,res.grade);
+  else {
+   canal=max(canal,res.grade);canalPush=max(canalPush,res.push);canalSqueeze=max(canalSqueeze,res.squeeze);
+  }
  }
  if(c||high){
   const rings=[];
@@ -220,6 +263,7 @@ function neural3D(g,p,field){
     const x=cos(a)*(c?7.1:4.9)*taper;
     const b=(c?-16.65:-17.7)+(c?4.65:3.9)*taper*sin(a);
     const indent=sin(a)>0?field.overlap([x,y,b-.95,.95]):0;
+    canalPush=max(canalPush,min(1,indent/4.6));
     canal=max(canal,indent>0?indent>.3?2:1:0);
     return [x,y,b-indent]
    }));
@@ -248,7 +292,7 @@ function neural3D(g,p,field){
    neural('neural',mirror(path),18,{k,name:p.down,role:'descending'});
   }
  }
- return {roots,canal};
+ return {roots,canal,canalPush,canalSqueeze};
 }
 function camera(cam,w,h){
  const {yaw:a,pitch:b,zoom,bones}=cam;
@@ -263,10 +307,12 @@ function camera(cam,w,h){
 function raster(scene,cam,w,h,data,fast,bonePass){
  const {right:R,up:U,eye:E,sc,cx,cy}=camera(cam,w,h);
  const depth=new Float32Array(w*h).fill(-1000),surfaceId=new Uint8Array(w*h);
- for(const {v,t,id,screen:a,color} of scene.parts){
+ for(const part of scene.parts){
+  const {v,id,screen:a,color}=part,t=fast?part.quick:part.t;
   if((id<6)!==bonePass)continue;
   if(id<3&&!cam.bones||id>=3&&id<6&&cam.bones!==2)continue;
   if(cam.nerves===false&&id>=8&&id<=11)continue;
+  if(fast&&id===7)continue;
   for(let i=0;i<v.length;i+=6){
    const x=v[i],y=v[i+1],z=v[i+2],nx=v[i+3],ny=v[i+4],nz=v[i+5];
    a[i]=cx+sc*(R[0]*x+R[2]*z);a[i+1]=cy-sc*(U[0]*x+U[1]*y+U[2]*z);
@@ -389,14 +435,15 @@ function paint(scene,cam,w,h,data,fast){
   if(cam.nerves!==false&&scene.parts.some(m=>m.name==='focus')){
    rootGlow(softPixels,soft.surfaceId,w,h,camera(cam,w,h).sc);
   }
-  const bonePixels=cam.bones?new Uint8ClampedArray(w*h*4):null;
+  const bonePixels=cam.bones&&(!fast||t<1)?new Uint8ClampedArray(w*h*4):null;
   const hard=bonePixels?raster(scene,cam,w,h,bonePixels,fast,true):null;
   scene.layers=layers={key,soft,hard,softPixels,bonePixels};
  }
  const {soft,hard,softPixels,bonePixels}=layers;
  data.set(softPixels);
  if(!hard||t===1)return soft;
- const depth=soft.depth.slice(),surfaceId=soft.surfaceId.slice();
+ const depth=fast?soft.depth:soft.depth.slice(),surfaceId=fast?soft.surfaceId:soft.surfaceId.slice();
+ if(fast)scene.layers=null;
  for(let k=0;k<depth.length;k++){
   if(hard.depth[k]<=depth[k])continue;
   const j=k*4,bg=t*data[j+3]/255,alpha=1-t+bg;
@@ -413,11 +460,121 @@ function paint(scene,cam,w,h,data,fast){
 }
 
 
+// WebGL draws the same indexed surfaces directly. Each pass retains only the
+// nearest sample, so bone opacity stays constant even across overlapping arches.
+function makeRenderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
+ if(!gl)return null;
+ const shader=(type,body)=>{
+  const s=gl.createShader(type);
+  gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+body);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  return s;
+ };
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+  layout(location=0) in vec3 point;
+  layout(location=1) in vec3 normal;
+  uniform mat3 basis;
+  uniform vec4 placement;
+  uniform float expand;
+  out vec3 norm;
+  void main(){
+   vec3 p=basis*point;
+   norm=basis*normal;
+   gl_Position=vec4((p.xy+expand*norm.xy)*placement.xy+placement.zw,-p.z/128.,1.);
+  }`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+  in vec3 norm;
+  uniform vec4 color;
+  uniform float opacity;
+  uniform int material;
+  uniform float expand;
+  out vec4 pixel;
+  void main(){
+   vec3 n=norm*inversesqrt(max(dot(norm,norm),.00001));
+   if(n.z<0.)n=-n;
+   float key=max(0.,dot(n,vec3(-.41,.59,.695)));
+   float fill=max(0.,dot(n,vec3(.83,.45,.12)));
+   float spec=pow(max(0.,dot(n,vec3(-.226,.318,.92))),32.);
+   float shine=spec*color.w+pow(max(0.,1.-n.z),2.)*23.;
+   float grain=material<6?(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))-.5)*.068:0.;
+   vec3 rgb=color.rgb*(.44+.649*key+.22*fill+.065*n.y+grain)+shine+vec3(0.,fill*5.,fill*19.+(1.-key)*10.);
+   if(material==11)rgb.r=max(240.,rgb.r+40.);
+   if(expand>0.)rgb=vec3(255.,20.,38.);
+   pixel=vec4(clamp(rgb/255.,0.,1.)*opacity,opacity);
+  }`));
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const loc=name=>gl.getUniformLocation(program,name);
+ const basis=loc('basis'),placement=loc('placement'),material=loc('material'),color=loc('color'),opacity=loc('opacity'),expand=loc('expand');
+ const slots=new Map();
+ function drawPart(m){
+  let entry=slots.get(m.id);
+  if(!entry){
+   entry={vao:gl.createVertexArray(),vertices:gl.createBuffer(),indices:gl.createBuffer()};
+   slots.set(m.id,entry);
+   gl.bindVertexArray(entry.vao);
+   gl.bindBuffer(gl.ARRAY_BUFFER,entry.vertices);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,entry.indices);
+   for(let i=0;i<2;i++){
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);
+   }
+  }
+  gl.bindVertexArray(entry.vao);
+  if(entry.mesh!==m){
+   gl.bindBuffer(gl.ARRAY_BUFFER,entry.vertices);
+   gl.bufferData(gl.ARRAY_BUFFER,m.v,gl.DYNAMIC_DRAW);
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.t,gl.DYNAMIC_DRAW);
+   entry.mesh=m;
+  }
+  gl.uniform1i(material,m.id);gl.uniform4fv(color,m.color);
+  gl.drawElements(gl.TRIANGLES,m.t.length,gl.UNSIGNED_INT,0);
+ }
+ gl.enable(gl.DEPTH_TEST);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ return (scene,cam,w,h)=>{
+  const {right:R,up:U,eye:E,sc,cx,cy}=camera(cam,w,h);
+  gl.viewport(0,0,w,h);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix3fv(basis,false,[R[0],U[0],E[0],R[1],U[1],E[1],R[2],U[2],E[2]]);
+  gl.uniform4f(placement,2*sc/w,2*sc/h,2*cx/w-1,1-2*cy/h);
+  gl.uniform1f(opacity,1);gl.uniform1f(expand,0);
+  const bone=[];
+  let red;
+  for(const m of scene.parts){
+   if(m.id<6){if(cam.bones===2||cam.bones&&m.id<3)bone.push(m);continue}
+   if(!cam.nerves&&m.id<=11&&m.id>=8)continue;
+   if(m.id===11)red=m;
+   drawPart(m);
+  }
+  if(red){
+   gl.enable(gl.BLEND);gl.depthMask(false);
+   for(let i=1;i<=4;i++){
+    gl.uniform1f(expand,.42*i);gl.uniform1f(opacity,.12/i);drawPart(red);
+   }
+   gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(expand,0);
+  }
+  if(cam.transparency<100){
+   gl.colorMask(false,false,false,false);bone.forEach(drawPart);
+   gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);
+   gl.enable(gl.BLEND);gl.uniform1f(opacity,1-cam.transparency/100);
+   bone.forEach(drawPart);
+   gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);
+  }
+ };
+}
+
 // UI controls and labels
 const defaults=()=>({yaw:.68,pitch:.17,zoom:1,bones:2,transparency:65,nerves:true,preset:'oblique'});
-let cam=defaults(),scene,p,canvas,overlay,frame,timer,ctx;
+let cam=defaults(),scene,p,canvas,overlay,frame,timer,ctx,gpu;
+let layout=new Map(),nextYaw=0,nextPitch=0;
+function stopMotion(){nextYaw=nextPitch=0;cancelAnimationFrame(frame);clearTimeout(timer)}
 const $=id=>document.getElementById(id);
 function preset(name){
+ stopMotion();layout.clear();
  const side=scene.side;
  const [yaw,pitch]=({oblique:[(!p.z?1.29:p.z===3?1.1:p.c?1.16:.89)*side,p.z?.17:-.45],back:[0,0],side:[side*PI/2,0],top:[PI,-PI/2]})[name];
  Object.assign(cam,{yaw,pitch,zoom:name==='oblique'&&p.z?1.12:1,preset:name});
@@ -438,12 +595,16 @@ function render(fast=false){
  const W=canvas.clientWidth,H=canvas.clientHeight;
  const focus=clamp(1-1/cam.zoom,0,1),base=cam.bones===2?-13:-3;
  cam.center=[scene.peak[0]*focus,scene.peak[1]*focus,base+(scene.peak[2]-base)*focus];
- const scale=min(fast?1:2,max(1.6,devicePixelRatio),sqrt((fast?230000:1480000)/(W*H)));
+ const scale=gpu?min(2,max(1,devicePixelRatio),sqrt(1850000/(W*H))):
+  min(fast?1:2,max(1.6,devicePixelRatio),sqrt((fast?172000:1480000)/(W*H)));
  const w=round(W*scale),h=round(H*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- const img=ctx.createImageData(w,h);
- const {surfaceId,depth}=paint(scene,cam,w,h,img.data,fast);
- ctx.putImageData(img,0,0);
+ if(gpu)gpu(scene,cam,w,h);
+ else{
+  const img=ctx.createImageData(w,h);
+  paint(scene,cam,w,h,img.data,fast);
+  ctx.putImageData(img,0,0);
+ }
  const {sc,project,right,up,eye}=camera(cam,W,H);
  const small=W<590,fs=small?11:W<770?13:15;
  let out='';
@@ -451,43 +612,36 @@ function render(fast=false){
  for(const mark of scene.marks){
   if((!cam.bones&&mark.kind==='body')||(!cam.nerves&&['root','canal'].includes(mark.kind)))continue;
   if(small&&['body','disc'].includes(mark.kind))continue;
-  let x,y;
-  for(const site of mark.site?[mark.site,null]:[null]){
-   const [mx,my,mz]=project(site||mark.xyz);
-   const group=site?[12]:{body:[1,2,3],disc:[7,8],root:[9,12],canal:[10,11],lesion:[13,14]}[mark.kind];
-   const radius=site?2.7:({body:10,disc:6,root:4.5,lesion:7,canal:7})[mark.kind];
-   const r=round(sc*scale*radius),xx=round(mx*scale),yy=round(my*scale);
-   let score=Infinity;
-   const step=max(1,round(scale*1.2));
-   for(let j=max(2,yy-r);j<min(h-2,yy+r);j+=step){
-    for(let i=max(2,xx-r);i<min(w-2,xx+r);i+=step){
-     const idx=i+j*w,mat=surfaceId[idx];
-     if(!group.includes(mat)||abs(depth[idx]-mz)>radius*1.6)continue;
-     let cost=(i-xx)**2+(j-yy)**2;
-     if(mat!==surfaceId[idx+step]||mat!==surfaceId[idx-step]||mat!==surfaceId[idx+w*step]||mat!==surfaceId[idx-w*step])cost+=r*r*.22;
-     if(cost<score){score=cost;x=i/scale;y=j/scale}
-    }
+  if(mark.kind==='body'&&cam.transparency===100)continue;
+  // Use the same anatomical point throughout an orbit. Keep each callout in
+  // its original column and lane until the next explicit change of view.
+  const [x,y]=project(mark.xyz);
+  let lane=layout.get(mark.str);
+  if(!lane){
+   let column=x<W*.5?0:1;
+   if(cam.preset==='back'&&p.z){
+    if(mark.kind==='body'||mark.kind==='disc'||mark.kind==='lesion')column=scene.side>0?1:0;
    }
-   if(x!==undefined)break;
+   if(cam.preset==='oblique'){
+    if(mark.kind==='lesion')column=(p.z===1&&!p.c?scene.side<0:scene.side>0)?1:0;
+    if(mark.kind==='root'&&(p.z||p.centralSide))column=mark.str.endsWith('descending')?(scene.side>0?1:0):(scene.side>0?0:1);
+   }
+   lane={column,rank:y/H};layout.set(mark.str,lane);
   }
-  if(x===undefined)continue;
-  let k=x<W*.5?0:1;
-  if(cam.preset==='oblique'){
-   if(mark.kind==='lesion')k=(p.z===1&&!p.c?scene.side<0:scene.side>0)?1:0;
-   if(mark.kind==='root'&&(p.z||p.centralSide))k=mark.str.endsWith('descending')?(scene.side>0?1:0):(scene.side>0?0:1);
-  }
-  sideLabels[k].push({...mark,x,y});
+  const k=lane.column;
+  sideLabels[k].push({...mark,x,y,rank:lane.rank});
  }
  for(let k=0;k<2;k++){
-  const items=sideLabels[k].sort((a,b)=>a.y-b.y);
+  const items=sideLabels[k].sort((a,b)=>a.rank-b.rank);
   const gap=min(fs*2.45,(H-58)/max(1,items.length-1));
   let pos=small?48:70;
-  for(const m of items){m.ly=max(m.y,pos);pos=m.ly+gap}
+  for(const m of items){m.ly=max(m.rank*H,pos);pos=m.ly+gap}
   pos=H-19;
   for(let i=items.length-1;i>=0;i--){
    const m=items[i],ly=min(m.ly,pos),anchor=k?'end':'start',tx=k?W-12:12;
    const len=m.str.length*fs*.54+6;
-   const end=tx+(k?-len:len),bend=(m.x*2+end)/3;
+   const end=tx+(k?-len:len),bend=end+(m.x-end)*.62;
+   if(m.x<0||m.x>W||m.y<0||m.y>H)continue;
    pos=ly-gap;
    out+=`<g fill="${m.col}"><path d="M${m.x} ${m.y}L${bend} ${ly}H${end}" stroke="${m.col}" fill="none" stroke-width="1.2" opacity=".86"/><circle cx="${m.x}" cy="${m.y}" r="${small?1.8:2.5}" stroke="#171726"/><text x="${tx}" y="${ly}" text-anchor="${anchor}" font-size="${fs}" dominant-baseline="central" stroke="#0c0d15" stroke-linejoin="round" stroke-width="4" paint-order="stroke">${m.str}</text></g>`;
   }
@@ -505,18 +659,40 @@ function render(fast=false){
 }
 function redraw(moving=false){
  cancelAnimationFrame(frame);clearTimeout(timer);
- frame=requestAnimationFrame(()=>render(moving));
- if(moving)timer=setTimeout(()=>render(),160);
+ frame=requestAnimationFrame(function animate(){
+  const rotating=abs(nextYaw)+abs(nextPitch)>.0004;
+  if(rotating){
+   const f=gpu?.48:.78;
+   cam.yaw=(cam.yaw+nextYaw*f)%T;
+   cam.pitch=clamp(cam.pitch+nextPitch*f,-PI/2,PI/2);
+   nextYaw*=1-f;nextPitch*=1-f;
+   frame=requestAnimationFrame(animate);
+  }else{
+   cam.yaw+=nextYaw;cam.pitch=clamp(cam.pitch+nextPitch,-PI/2,PI/2);
+   nextYaw=nextPitch=0;
+  }
+  render(moving||rotating);
+  if(moving&&!rotating&&!gpu)timer=setTimeout(()=>render(),145);
+ });
 }
 function rotate(dx,dy){
- cam.yaw=(cam.yaw+dx)%T;cam.pitch=clamp(cam.pitch+dy,-PI/2,PI/2);cam.preset='';
- sync();redraw(true);
+ nextYaw+=dx;nextPitch+=dy;
+ if(cam.preset){cam.preset='';sync()}
+ redraw(true);
 }
 function zoom(factor){
  cam.zoom=clamp(cam.zoom*factor,.62,3.5);sync();redraw(true)
 }
 function init(){
- canvas=$('volume');ctx=canvas.getContext('2d');overlay=$('annotations');
+ canvas=$('volume');overlay=$('annotations');
+ try{gpu=makeRenderer(canvas)}catch(err){
+  const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);canvas=fresh;
+ }
+ if(!gpu)ctx=canvas.getContext('2d');
+ else{
+  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+  canvas.addEventListener('webglcontextrestored',()=>{gpu=makeRenderer(canvas);redraw()});
+ }
  new ResizeObserver(()=>redraw()).observe(canvas);
  const fingers=new Map();
  const span=()=>{const [a,b]=[...fingers.values()];return max(1,hypot(a[0]-b[0],a[1]-b[1]))};
@@ -529,9 +705,9 @@ function init(){
   const old=fingers.size===2?span():0;
   fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(old)zoom(span()/old);
-  else if(fingers.size===1)rotate((e.clientX-pos[0])*.011,(e.clientY-pos[1])*.009);
+  else if(fingers.size===1)rotate((e.clientX-pos[0])*.007,(e.clientY-pos[1])*.006);
  };
- canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))redraw()};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))redraw(true)};
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-100,100)*.002))},{passive:false});
  canvas.onkeydown=e=>{
   const k=e.key,steps={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]};
@@ -561,16 +737,17 @@ function init(){
 function show(next,resizing=false){
  if(!canvas)init();
  const orient=!p||next.z!==p.z||next.s!==p.s||next.centralSide!==p.centralSide||next.c!==p.c;
+ if(orient||p.level!==next.level||p.migration!==next.migration||p.morph!==next.morph)layout.clear();
  p=next;scene=build(p);
  if(orient&&['side','oblique'].includes(cam.preset))preset(cam.preset);
  if(p.blind)cam.nerves=true;
  sync();
  if(resizing){
   cancelAnimationFrame(frame);clearTimeout(timer);
-  render(true);timer=setTimeout(()=>render(),160);
+  render(true);if(!gpu)timer=setTimeout(()=>render(),160);
  }else redraw();
  return scene.response;
 }
-return {show,reset(){cam=defaults();p=null}};
+return {show,assess:p=>build(p,true),reset(){cam=defaults();p=null}};
 
 })();

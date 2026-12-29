@@ -7,7 +7,7 @@ const zones={l:['Central','Subarticular','Foraminal','Extraforaminal'],c:['Centr
 const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:3,size:75,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
 let state=initial(), quiz=null, drag=null;
 function scenario(){
- const {r,z,s,plane,labels}=state,size=state.size,norm=state.norm||(plane===3&&!size),i=state[r],c=r==='c',level=levels[r][i];
+ const {r,z,s,plane,labels}=state,size=state.size,norm=state.norm||!size,i=state[r],c=r==='c',level=levels[r][i];
  const ex=c?'C'+(i+3):'L'+(i+1),down=c?'':level.split('–')[1],high=!c&&i===0;
  const centralSide=c||z?0:state.centralSide, morph=c?'':state.morph;
  const migration=!norm&&!c&&z<=1&&morph==='extrusion'?state.migration:'none',moved=migration!=='none';
@@ -70,26 +70,34 @@ function draw(resizing=false){
  const p=scenario();
  const three=p.plane===3;
  let effect='';
- $('space').hidden=$('threeTools').hidden=!three;
+ $('space').hidden=$('angles').hidden=$('layers').hidden=$('boneFade').hidden=!three;
+ $('threeTools').hidden=!three&&!!quiz;
+ $('threeTools').classList.toggle('flat',!three);
+ sizeControl();
  model.style.display=three?'none':'block';
  $('stage').classList.toggle('three',three);
  if(three){
   $('volume').setAttribute('aria-label','Rotatable 3D model · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
-  sizeControl();
   const response=Spine3D.show(p,resizing);
   if(!p.norm&&!p.blind)effect=effectText(p,response);
  }else{
- const hit=p.plane===1||quiz?'':group(line(p.plane===2?'M-241 250H241':p.c?'M-170 213Q0 296 170 213':'M-226 176Q-146 256 0 236Q146 256 226 176','transparent',100,'class="hit" pointer-events="stroke"'),'translate(430 0)');
- model.innerHTML=diagram(p)+hit;
- model.setAttribute('aria-label',`${p.plane===2?'Coronal view':p.plane?(p.c?'Root course':'Sagittal view'):'Axial view'} at ${p.caption}. ${p.norm||p.blind?'':(p.moved?'Fragment at ':'At risk ')+p.name}`);
+ p.response=Spine3D.assess(p);
+ if(!p.norm&&!p.blind)effect=effectText(p,p.response);
+ const hit=p.plane===1||quiz?'':group(line(p.plane===2?(p.c?'M-192 250H192':'M-241 250H241'):p.c?'M-170 213Q0 296 170 213':'M-226 176Q-146 256 0 236Q146 256 226 176','transparent',100,'class="hit" pointer-events="stroke"'),'translate(430 0)');
+ if(!model.firstElementChild)model.innerHTML=defs()+'<g></g>';
+ model.lastElementChild.innerHTML=diagram(p,false)+hit;
+ model.setAttribute('aria-label',`${p.plane===2?'Coronal view':p.plane?'Sagittal view':'Axial view'} at ${p.caption}. ${p.norm||p.blind?'':(p.moved?'Fragment at ':'At risk ')+p.name}`);
  }
  $('acq').textContent=p.caption;
  $('hint').textContent=three?'Drag to rotate · Pinch or scroll to zoom':p.plane===1?(p.z||p.centralSide?'Oblique side view':'Midline view'):quiz?'Patient right is on screen left':p.moved&&p.plane===0?'Disc of origin':p.plane===2?'Drag across the disc':'Drag along the back of the disc';
  const key=$('key');key.hidden=three||!p.zones||p.plane===1;
  key.innerHTML=key.hidden?'':['CCZ','SAZ','FZ','EFZ'].map((code,i)=>`<span class="${!p.norm&&i===p.z?'active':''}"><b>${code}</b> ${zones.l[i]}</span>`).join('');
- const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':three&&p.z&&!p.moved&&!quiz?'At risk · '+p.name:p.name;
+ const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':p.z&&!p.moved&&!quiz?'At risk · '+p.name:p.name;
  const badge=p.norm||p.blind?'':`<span class="badge${p.z&&!p.moved?'':' neutral'}">${p.badge}</span>`;
- $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}${effect}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ const summary=`<div class="resultHead"><h2>${h}</h2>${badge}${effect}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the roots beside the orange disc material. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ if($('answer').dataset.summary!==summary){
+  $('answer').innerHTML=summary;$('answer').dataset.summary=summary;
+ }
 }
 function mini(z,s){
  const x=[state.r==='l'&&state.centralSide&&state.z===0?3:0,7,13,17][z],y=[22,21,18,13][z];
@@ -120,8 +128,8 @@ function render(){
  $('zoneHeading').textContent=lumbar?'Axial zone':'Herniation location';
  $('shape').hidden=!lumbar;
  $('travel').hidden=!lumbar||z>1||state.morph!=='extrusion';
- $('sagittal').textContent=lumbar?'Sagittal':'Root course';
- $('coronal').hidden=!lumbar;
+ $('sagittal').textContent='Sagittal';
+ $('coronal').hidden=false;
  $('overlay').hidden=!lumbar||!!quiz||plane===3;
  $('overlay').querySelector('span').textContent=plane===1?'Levels':plane===2?'Grid':'Zones';
  press('overlay',state.zones);
@@ -133,7 +141,7 @@ function render(){
   });
  }
  $('mid').hidden=lumbar||!!z;
- press('labels',labels);press('normal',norm||plane===3&&!state.size);press('quiz',!!quiz);
+ press('labels',labels);press('normal',norm||!state.size);press('quiz',!!quiz);
  $('normal').hidden=!!quiz;$('labels').hidden=!!quiz&&!quiz.done;
  $('controls').hidden=!!quiz;$('practice').hidden=!quiz;
  $('quiz').querySelector('span').textContent=quiz?'Exit quiz':'Quiz';
@@ -142,11 +150,11 @@ function render(){
 }
 let sizeFrame;
 $('herniaSize').oninput=e=>{
- if(quiz||state.plane!==3)return;
+ if(quiz)return;
  state.size=Number(e.target.value);state.norm=false;
  press('normal',!state.size);sizeControl();
  cancelAnimationFrame(sizeFrame);
- sizeFrame=requestAnimationFrame(()=>{if(!quiz&&state.plane===3)draw(true)});
+ sizeFrame=requestAnimationFrame(()=>{if(!quiz)draw(true)});
 };
 function locate(e){
  const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(model.getScreenCTM().inverse()).x-430;
@@ -217,12 +225,12 @@ document.addEventListener('click',e=>{
  }else if(b.id==='reset'){Spine3D.reset();state=initial();quiz=null}
  else if(b.id==='overlay')state.zones=!state.zones;
  else if(b.id==='normal'){
-  if(!state.size){state.size=75;state.norm=state.plane!==3&&!state.norm}
+  if(!state.size){state.size=75;state.norm=false}
   else state.norm=!state.norm;
  }
  else if(b.id==='labels')state.labels=!state.labels;
  else if('plane' in d)state.plane=Number(d.plane);
- else if('region' in d){state.r=d.region;state.z=Math.min(state.z,zones[state.r].length-1);if(state.r==='c'&&state.plane===2)state.plane=1;if(state.r==='c'){state.centralSide=0;state.migration='none'}}
+ else if('region' in d){state.r=d.region;state.z=Math.min(state.z,zones[state.r].length-1);if(state.r==='c'){state.centralSide=0;state.migration='none'}}
  else if('level' in d)state[state.r]=Number(d.level);
  else if('zone' in d){
   state.z=Number(d.zone);state.norm=false;state.centralSide=0;

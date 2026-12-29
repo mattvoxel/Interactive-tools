@@ -63,59 +63,92 @@ function lumbarCourse(p){
  }else if(labels){
   out+=callout(-1,250,-119,250,level,discLine,compact);
  }
- const tip=z===3?136:75;
+ const fraction=norm?0:(p.size??75)/100, breadth=Math.sqrt(fraction);
+ const canal=impact(p,'canal',p.s),desc=impact(p,down,p.s),exit=impact(p,ex,p.s);
+ const force=central?canal:lateral?exit:desc;
+ // Keep the projected dome beside the same root as the axial and 3D models.
+ // A smaller disc can occupy the gap without touching the root.
+ const gap=central?13:lateral?(z===3?15:10):10;
+ const growth=central?(migrated?29:38):lateral?(z===3?31:40):migrated?26:38;
+ const reach=force.grade?Math.max(gap,growth*fraction):Math.min(gap-.5,growth*fraction);
+ const tip=z===3?136:75,base=z===3?243:235;
+ const width=(extrusion?21:18)*breadth;
+ let nerves='',notes='',exiting='';
  if(central){
   const Y=center;
-  const dist=norm?0:migrated?27:extrusion?30:23;
-  // Indentation of the thecal sac and displacement of its contents.
-  const vertical=(x,bend)=>`M${x} 34V${Y-74}C${x} ${Y-35} ${x+bend} ${Y-31} ${x+bend} ${Y}S${x} ${Y+32} ${x} ${Y+79}`;
+  const dist=Math.max(0,reach-6);
+  // Thecal sac indentation precedes displacement of the enclosed roots.
+  const vertical=(x,bend)=>`M${x} 34V${Y-74}C${x} ${Y-35} ${x+bend} ${Y-31} ${x+bend} ${Y}C${x+bend} ${Y+31} ${x} ${Y+32} ${x} ${Y+79}`;
   const caudal=sacral?'Q32 442 112 497Q159 509 134 469Q89 397 84 343':'V514H84';
   out+=path(vertical(6,dist)+caudal+'V34Z',url('csf'),'#789cb3',2.5);
-
-  out+=repeat(6,i=>{
-   const x=15+i*12;
+  const bend=Math.max(0,reach-gap);
+  nerves+=repeat(6,i=>{
+   const x=16+i*12,dx=bend*(1-i*.17);
    const curve=sacral?`Q${x+11} 428 ${109+i*4} ${494-i*6}`:'V512';
-   const d=vertical(x,dist*(1-i*.17))+curve;
-   return cable(d,4.6);
+   const d=vertical(x,dx)+curve;
+   return i===0?swollenCable(d,5.5,[x+dx,Y],canal,blind):cable(d,4.6);
   });
   if(high){
    // The conus position varies. This example tapers near the L1–L2 disc.
    const shift=direction<0?dist*.68:direction===0?dist*.5:0;
-   out+=path(`M20 34H70V135Q71 187 ${47+shift} 250Q${20+shift} 186 20 135Z`,url('cord'),'#ebcfa6',2);
-   out+=line(`M30 36V132Q31 193 ${47+shift} 238`,'#fff1bd',2.6,'opacity=".5"');
+   nerves+=path(`M20 34H70V135Q71 187 ${47+shift} 250Q${20+shift} 186 20 135Z`,url('cord'),'#ebcfa6',2);
+   nerves+=line(`M30 36V132Q31 193 ${47+shift} 238`,'#fff1bd',2.6,'opacity=".5"');
   }
-  if(display)out+=callout(1,121,high?46:51,134,high?'Conus':'Cauda equina',butter,compact);
+  if(display)notes+=callout(1,121,high?46:51,134,high?'Conus':'Cauda equina',butter,compact);
  }else{
-  const bend=!norm&&z===1?(extrusion?37:30):14;
-  const stem=`M14 34V${center-72}C14 ${center-34} ${bend} ${center-33} ${bend} ${center}C${bend} ${center+32} 15 ${center+36} 18 344`;
+  const bend=18+(desc.grade?Math.max(0,reach-10)-5*desc.squeeze:0);
+  const stem=`M18 34V${center-72}C18 ${center-34} ${bend} ${center-33} ${bend} ${center}C${bend} ${center+32} 16 ${center+36} 18 344`;
   const lowerPath=sacral?'C20 371 35 383 60 387Q98 395 175 423':'C20 384 55 391 85 394Q125 399 193 422';
-  out+=cable(stem+lowerPath,15,!norm&&z===1&&!migrated);
-  const through=!norm&&lateral?
-    (z===3?'C58 214 88 207 128 206Q158 204 195 228':'C54 197 69 192 100 200Q136 215 195 239'):
-    'C63 219 84 220 114 226Q160 235 195 254';
-  out+=cable('M37 34C37 114 33 175 48 198'+through,15,!norm&&lateral);
+  nerves+=swollenCable(stem+lowerPath,15,[bend,center],desc,blind);
+  // The exiting root arches over the lateral annulus. A cranial fragment
+  // can also reach this root in the infrapedicular region.
+  const lift=lateral?Math.max(0,reach-gap)-5*exit.squeeze:0;
+  const contactY=base-gap-8-lift;
+  const cranial=direction===-1;
+  const turn=cranial?40+exit.push*11:40;
+  const exitStart=`M40 34C40 118 ${turn} 158 ${turn} 196`;
+  const through=cranial?
+   `C${turn} 217 89 221 136 228Q166 233 195 252`:
+   z===3?`C60 216 104 ${contactY-4} 136 ${contactY}Q166 ${contactY+3} 195 252`:
+   `C46 208 59 ${contactY-2} 75 ${contactY}C112 ${contactY+4} 166 ${235-lift*.5} 195 252`;
+  exiting=swollenCable(exitStart+through,15,cranial?[turn,196]:[tip,contactY],exit,blind);
   if(display){
-   out+=callout(1,133,173,!norm&&lateral?(z===3?215:230):243,ex+' exiting',butter,compact);
-   out+=callout(1,461,20,351,down+' descending',butter,compact);
+   const exitLabelY=cranial?243:z===3?239-lift*.47:242-lift*.26;
+   notes+=callout(1,133,179,exitLabelY,ex+' exiting',butter,compact);
+   notes+=callout(1,461,20,351,down+' descending',butter,compact);
   }
  }
  if(!norm){
-  // A protrusion has a broad base. The extrusion has a narrow attachment
-  // and a larger dome. Migration changes position without requiring a gap.
-  const broad='M-13 -18Q1 -19 11 -15C32 -11 32 11 11 15Q1 19 -13 18Z';
-  const narrow='M-12 -7H5C9 -21 28 -24 33 -9C39 6 31 22 19 19Q10 18 5 7H-12Z';
-  const track='M-12 -6Q3 -8 9 5Q12 13 12 23C16 20 27 23 30 33C36 50 28 65 16 61C5 59 3 47 4 35L3 15Q2 6 -12 6Z';
-  const d=migrated?track:extrusion?narrow:broad;
-  const transform=lateral?`translate(${tip} ${z===3?241:231}) rotate(-90) scale(1 1.45)`:`translate(0 250) scale(1 ${direction||1})`;
-  const cx=migrated?18:extrusion?20:11,cy=migrated?42:0;
-  const tissue=path(d,'#d74e47','#ff9f83',1)+path(d,url('lesion'),'none',0,'opacity=".4"')+el(cx,cy,extrusion?13:12,extrusion?16:11,url('lesionCore'))+path(d,url('silk'));
-  out+=group(tissue,transform);
-  if(!migrated)out+=target(lateral?tip:extrusion?33:26,lateral?(z===3?211:201):250,22);
+  // A protrusion has a broad base. An extrusion has a narrow attachment
+  // and a wider dome. Both profiles end exactly at the selected reach.
+  const broad='M-.32 -1C.43 -1 1 -.72 1 0C1 .72 .43 1 -.32 1Z';
+  const narrow='M-.32 -.33H.2C.39 -1.46 1 -1.03 1 0C1 1.03 .39 1.46 .2 .33H-.32Z';
+  const shape=extrusion?narrow:broad;
+  const tissue=d=>path(d,'#ec813d','#ffa875',1,'vector-effect="non-scaling-stroke"')+path(d,url('lesion'));
+  let ax,ay;
+  if(migrated){
+   const top=!central&&direction===-1;
+   const lobe=top?Math.min(32,fraction*97)+exit.push*11+exit.squeeze*5:reach;
+   const shape=`M-9 ${-6*breadth}Q4 ${-8*breadth} ${reach*.28} 18C${reach*.3} 27 ${reach} ${42-width} ${reach} 42Q${reach} ${42+width} ${reach*.47} ${42+width*.95}Q1 ${42+width*.84} 1 42L1 20Q1 ${7*breadth} -9 ${6*breadth}Z`;
+   out+=group(tissue(shape),`translate(0 250) scale(1 ${direction})`);
+   if(top){
+    // The cranial shoulder crosses in front of the descending root in
+    // this oblique projection and lies deep to the exiting root.
+    const h=8*breadth;
+    nerves+=path(`M${reach*.44} 202Q${lobe} ${196+h*.56} ${lobe} 196Q${lobe} ${196-h*1.4} ${reach*.48} ${196-h*.7}Q1 193 ${reach*.44} 202Z`,url('lesion'),'#ffac74',.85);
+   }
+   ax=reach*.55;ay=center;
+  }else{
+   const transform=lateral?`translate(${tip} ${base}) rotate(-90)`:'translate(0 250)';
+   out+=group(tissue(shape)+el(.54,0,.36,.56,url('lesionCore')),`${transform} scale(${reach} ${width})`);
+   ax=lateral?tip:reach*.54;ay=lateral?base-reach*.54:center;
+  }
   if(labels){
    const label=migrated?'Migrated disc':extrusion?'Extrusion':'Protrusion';
-   out+=callout(1,migrated?center+63:304,lateral?tip:cx,lateral?(z===3?241:231)-cx:center,label,hot,compact);
+   notes+=callout(1,migrated?center+63:304,ax,ay,label,hot,compact);
   }
  }
+ out+=nerves+exiting+notes;
  const side=central?p.centralSide:p.s;
  const view=side===1?'Left':side===-1?'Right':'Midline';
  return out+txt(-296,53,'Anterior',pale,size)+txt(294,53,'Posterior',pale,size)+txt(-296,493,view,pale,size);

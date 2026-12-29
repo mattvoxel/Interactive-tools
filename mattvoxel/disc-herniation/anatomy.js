@@ -8,7 +8,7 @@ const both=f=>[-1,1].map(s=>group(f(s),`scale(${s} 1)`)).join('');
 const line=(d,col,w=1,extra='')=>path(d,'none',col,w,extra);
 const url=id=>'url(#'+id+')';
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const butter='#ffd77b',hot='#ff8b83',ice='#aed9f2';
+const butter='#ffd77b',hot='#ffac77',ice='#aed9f2';
 function defs(){
  const grad=(type,k,colors,params='')=>`<${type}Gradient id="${k}" ${params}>`+colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')+`</${type}Gradient>`;
  const rg=(k,c)=>grad('radial',k,c,'cx=".43" cy=".4" r=".65"');
@@ -23,12 +23,11 @@ function defs(){
  ${rg('core',['#d5e5ed','#b6cbdd','#9ab6cd','#6f8ba6'])}
  ${rg('csf',['#567996','#405f7b','#2b485e','#132837'])}
  ${lg('cord',['#f6e4b2','#c5a980','#786148'])}
- ${lg('lesion',['#9d324600','#ec5b55','#ff7a66','#c23841'])}
- ${rg('lesionCore',['#ffb299','#ff7861','#f74e4c','#9d253d'])}
+ ${lg('lesion',['#a14b1a','#f98e43','#ffb062','#d65c24'])}
+ ${rg('lesionCore',['#ffe09e','#ffa85a','#fe873d','#bd461c'])}
  ${rg('bundle',['#fff1b5','#fed380','#b67f41','#684327'])}
  ${rg('artery',['#f99083','#b32d3f','#5e192f'])}
  ${rg('vein',['#81bfff','#3665ae','#1c3e84'])}
- ${rg('focus',['#ff89515c','#ff694d22','#ff6d4d00'])}
  <pattern id="matrix" x="0" y="0" width="72" height="72" patternUnits="userSpaceOnUse">${mesh}</pattern>
  <pattern id="silk" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M1 0V6" stroke="#fff" opacity=".07"/><path d="M3 0V6" stroke="#000" opacity=".055"/></pattern>
  </defs>`;
@@ -47,9 +46,6 @@ function callout(side,y,x0,y0,label,col='#d8dce5',large=false){
  const end=side*228, elbow=side*Math.min(222,Math.abs(x0)+48);
  return line(`M${x0} ${y0}L${elbow} ${y}H${end}`,col,1.25,'opacity=".8"')+el(x0,y0,3.5,3.5,col,'#13131e',1)+
  txt(side*238,y,label,col,large?21.5:18,side<0?'end':'start');
-}
-function target(x,y,r=23){
- return el(x,y,r*1.7,r*1.7,url('focus'))+el(x,y,r,r,'none','#ffcec6',1.9,'stroke-dasharray="4 4"');
 }
 function disc(c){
  const d=c?'M-154 188C-158 140-108 102-17 102C75 98 143 125 153 176C159 210 151 239 125 241C83 244 62 229 0 232C-60 231-87 243-126 240Q-154 233-154 188Z':
@@ -83,22 +79,6 @@ function cord(x,y,scale=1){
  const horn='M0 -4Q9 -3 23 -18Q20 -9 13 -2Q15 4 27 16Q16 10 9 6L0 5Z';
  return group(path('M0 -29C13 -34 55 -27 55 -1C55 24 18 32 0 30C-22 31-54 24-54 0C-53-26-16-34 0-29Z',url('cord'),'#f7db9f',2.4)+both(()=>path(horn,'#80614bab'))+line('M0 -30L0 -20M0 30V23','#755940',1.8),`translate(${x} ${y}) scale(${scale})`);
 }
-function sac(c,central,high){
- const roof=central?255:228;
- const d=`M-91 280Q-93 240 -57 234Q0 ${roof*2-234} 57 234Q93 240 91 280Q93 342 0 353Q-92 342-91 280Z`;
- return path(d,url('csf'),'#19262f',9)+path(d,'none','#84a8c1',3)+
- (c?cord(0,central?297:288,1.19):both(()=>[[19,12],[45,4],[62,19],[36,26],[56,39],[25,44],[13,60],[38,56],[71,-2],[52,-14],[8,29]].map(([x,y],i)=>{
- if(high&&x<37&&y<40)return '';
- return el(x,268+y+(central&&y<15?12:0),5.7+i%2,5.2+i%3,url('bundle'),'#122531',1.9)
- }).join(''))+(high?cord(0,central?292:284,.64):''));
-}
-
-
-// Disc surface and roots are rendered from the same zone coordinates.
-function locationAt(c,z){
- return (c?[[0,262,83,52,0],[94,271,67,50,-7],[148,255,53,42,-23]]:
- [[0,266,89,67,0],[92,266,73,56,-3],[159,244,65,53,-32],[204,205,61,50,-55]])[z];
-}
 function fragment(x,y,w,h,angle){
  const d='M-47 -12C-48 6-35 18-30 32C-18 65 28 64 35 30C39 11 49 4 48 -12Q5 -34-47 -12Z';
  const blob=path(d,url('lesion'),'#ff8e8230',1.5)+
@@ -107,113 +87,192 @@ function fragment(x,y,w,h,angle){
  line('M-15 23Q-9 38 8 36','#ffd8b1',4,'opacity=".47"')+path(d,url('silk'));
  return group(blob,`translate(${x} ${y}) rotate(${angle}) scale(${w/96} ${h/56}) translate(0 -56)`);
 }
+// Cervical views. Distances are illustrative, the contact stage is shared.
+function cervicalSize(p){
+ const u=p.norm?0:p.size/100,e=impact(p,p.z?p.ex:'canal');
+ const t=Math.min(1,u/[.347,.30,.184][p.z]);
+ return {u,e,w:Math.sqrt(u/.75),t};
+}
 function axial(p){
- const {c,z,s,ex,down,norm,labels,blind,high}=p;
- const active=!norm,mid=z===0&&active,compact=p.compact;
- const [x,y,w,h,angle]=locationAt(c,z);
- const affected=active&&z!==0;
- const gold=blind?'Nerve':ex+' exiting';
- const va=c&&!['C6–C7','C7–T1'].includes(p.level);
- let out=arch(c,va)+sac(c,mid,high);
+ const {z,s,ex,norm,labels,blind,compact}=p;
+ const {e,w,t}=cervicalSize(p),central=!z;
+ const va=!['C6–C7','C7–T1'].includes(p.level);
+ const x=[0,94,145][z],base=[230,235,230][z],gap=[22,15,10][z];
+ const dy=23*e.push;
+ const tip=base+gap*t+dy+(z?4*e.squeeze:0);
+ const angle=[0,-7,-14][z],height=(tip-base)/Math.cos(angle*Math.PI/180);
+ const shift=central?dy:0;
+ let out=arch(true,va);
+ const sacPath=`M-91 280Q-93 240 -57 234Q0 ${222+shift*2} 57 234Q93 240 91 280Q93 342 0 353Q-92 342-91 280Z`;
+ out+=path(sacPath,url('csf'),'#19262f',9)+path(sacPath,'none','#84a8c1',3);
+ out+=group(cord(0,0,1.19),`translate(0 ${288+shift*.59}) scale(1 ${1-shift*.011})`);
+ out+=disc(true);
+ if(!norm)out+=group(fragment(x,tip,[86,63,51][z]*w,height,angle),`scale(${s} 1)`);
  out+=both(k=>{
-  const on=affected&&s===k,near=on&&z===1,foram=on&&z===2,far=on&&z===3;
-  let fiber=c?`M52 280Q74 277 95 ${near?280:258}C120 ${near?279:244} 134 ${foram?265:246} 168 ${foram?269:247}S233 226 272 219`:
-  `M118 259C147 249 151 ${foram?255:228} 170 ${foram?250:220}C191 ${foram?247:far?216:210} 229 ${far?216:191} 268 166`;
-  let bundle=c?line(`M48 299Q73 305 109 ${near?281:254}`,'#e0bf80',5)+line('M49 286Q61 288 70 278','#d7a765',3):'';
-  bundle+=cable(fiber,c?16:18,on&&(c||z>=2));
-  if(!c)bundle+=nerveEnd(92,near?274:254,near?14:11,near?8:12,near);
-  return bundle;
+  const a=impact(p,ex,k),d=a.push*23;
+  const near=z===1?d:0,far=z===2?d:0;
+  const fiber=`M52 ${280+shift*.5}Q74 277 94 ${258+near}C112 ${243+near} 127 ${248+far} 145 ${248+far}Q198 ${246+far*.4} 272 219`;
+  return line(`M48 ${299+shift*.4}Q73 305 102 ${261+near}`,'#e0bf80',5)+line('M49 286Q61 288 70 278','#d7a765',3)+
+   swollenCable(fiber,16,[x,(z===1?258:248)+d],a,blind);
  });
- out+=disc(c);
- if(active)out+=group(fragment(x,y,w,h,angle),`scale(${s} 1)`);
- if(active)out+=target(s*x,y,z===0?26:22);
  if(labels){
-   const lab=(side,yy,xx,py,label,color)=>callout(side,yy,xx,py,label,color,compact);
-   const other=-s;
-   if(!compact&&!blind){
-    out+=lab(other,78,other*56,c?164:121,'Disc','#d6e4fa');
-    out+=lab(other,c?338:342,other*(c?160:131),c?314:303,'Facet joint');
-    out+=lab(s,401,s*38,318,c?'Spinal cord':high?'Conus region':'Thecal sac',ice);
+  const lab=(k,yy,xx,py,label,color)=>callout(k,yy,xx,py,label,color,compact);
+  if(!blind){
+   if(!compact){
+    out+=lab(-s,78,-s*56,164,'Disc','#d6e4fa')+lab(-s,338,-s*160,314,'Facet joint');
+    if(va)out+=lab(-s,149,-s*203,194,'Vertebral artery','#e9c4b3');
    }
-   const showRoot=!blind||norm;
-   if(showRoot){
-    if(c){
-     out+=lab(other,compact?138:417,other*116,249,ex+' root',butter);
-     if(!compact&&va)out+=lab(other,149,other*203,194,'Vertebral artery','#e9c4b3');
-     if(compact)out+=lab(s,415,s*25,298,'Cord',butter);
-    }else{
-     out+=lab(other,131,other*175,217,gold,butter);
-     out+=lab(other,compact?365:410,other*92,254,down+' descending',butter);
-    }
-    if(affected)out+=lab(s,c?348:345,s*x,y+7,c?ex+' root':z===1?down+' descending':ex+' exiting',butter);
-   }
-   if(active)out+=lab(s,113,s*(x-(z>1?10:2)),y-(z>1?16:25),'Herniation',hot);
-   if(compact&&!c&&mid&&!blind)out+=lab(s,350,s*39,309,high?'Conus region':'Thecal sac',ice);
+   for(const k of [-1,1])out+=lab(k,compact?354:k===s?348:417,k*(k===s&&z?x:145),k===s&&z?(z===1?258:248)+dy:248,(k===1?'Left ':'Right ')+ex+' root',butter);
+   out+=lab(s,413,s*31,301+shift*.5,'Cord',ice);
+  }
+  if(!norm)out+=lab(s,113,s*(x-height*.08),tip-height*.45,'Herniation',hot);
  }
  return out+txt(-375,259,'R','#999fad',compact?26:18)+txt(375,259,'L','#999fad',compact?26:18)+txt(0,18,'A','#989fb3',compact?20:15)+txt(0,535,'P','#989fb3',compact?20:15);
 }
 function course(p){
- const {c,z,s,ex,down,norm,labels,blind,high,level,compact}=p;
- const hit=!norm,central=z===0&&hit,sub=hit&&!c&&z===1,foram=hit&&z>0&&!sub;
- 
+ const {z,s,ex,norm,labels,blind,level,compact}=p;
+ const {e,w,t}=cervicalSize(p);
  const [top,bottom]=level.split('–');
- let out='',w=compact?25:18;
+ let out='',fs=compact?24:18;
  const box='M-169 -56Q-164 -63-144 -59Q-84 -53-19 -59Q-5 -60-7 -43Q-13 -12-5 35Q-1 53-14 56Q-82 51-160 57Q-175 59-172 45Q-164 -12-169 -56Z';
  const joint='M-170 -15Q-95 -21-4 -15Q9 -7-4 16Q-87 22-169 17Q-176 5-170 -15Z';
  const archPath='M68 -33Q84 -45 113 -33L140 -16L202 6Q227 17 211 35L125 26Q107 33 91 44L74 38Q46 12 68 -33Z';
  const discAt=y=>group(path(joint,url('disc'),'#95acc7',2)+repeat(5,i=>line('M-162 '+(i*5-11)+'q75 5 153 0','#c0d5ec',1.3,'opacity=".38"')),`translate(0 ${y})`);
  out+=line('M-206 250H230','#8070b5',1.8,'stroke-dasharray="5 6"');
- for(let i=-1;i<=1;i++){
-   const yy=325+i*150;
-   const sacral=bottom==='S1'&&i>=0;
-   if((sacral&&i===1)||(bottom==='L5'&&i===1)){if(bottom==='L5')out+=group(bone('M-165 -57Q-70 -53-12 -59Q55 -33 78 23L92 70L-20 70Q-140 37-165 -57Z'),'translate(0 475)');continue;}
-   out+=group((sacral?bone('M-165 -57Q-70 -53-12 -59Q55 -33 78 23L111 155Q115 177 82 178Q12 126-35 89Q-140 37-165 -57Z'):bone(box))+
-   (!sacral&&z!==0?bone(archPath,5)+el(72,-4,17,21,'#4a3e38','#c2ae93',5):'')+
-   (i===1?'':txt(-91,0,i===-1?top:bottom,'#fff4d8',compact?32:26)),`translate(0 ${yy})`);
- }
- if(!c&&bottom==='S1')out+=el(46,357,30,23,'#0c1017','#c6ae90',5);
- out+=(top==='C2'?'':discAt(100))+discAt(250)+(bottom==='S1'?'':discAt(400));
- if(z===0){
-  out+=path('M7 29H86V516H7Z',url('csf'),'#557894',3);
-  if(c||high)out+=path(c?`M21 31H67V514H21V310Q${central?64:22} 250 21 190Z`:`M21 32H69V155Q67 219 ${central?57:44} 298Q20 238 21 154Z`,url('cord'),'#f4d797',2);
-  if(!c)out+=repeat(6,i=>{let xx=16+i*11;return cable(`M${xx} ${high?193:32}Q${xx+5} ${high?199:171} ${xx} 207Q${xx+(central?52-7*i:4)} 250 ${xx} 314L${xx+4} 518`,4)});
-  if(hit)out+=fragment(41,250,62,59,-90)+target(41,250);
-  if(labels&&!blind)out+=callout(1,165,52,166,c?'Spinal cord':high?'Conus':'Cauda equina',butter,compact);
+ for(let i=-1;i<=1;i++)out+=group(bone(box)+(z?bone(archPath,5)+el(72,-4,17,21,'#4a3e38','#c2ae93',5):'')+(i===1?'':txt(-91,0,i===-1?top:bottom,'#fff4d8',compact?32:26)),`translate(0 ${325+i*150})`);
+ out+=(top==='C2'?'':discAt(100))+discAt(250)+discAt(400);
+ let ax,ay;
+ if(!z){
+  const d=22*e.push,end=21*t+d;
+  out+=path('M7 29H86V516H7Z',url('csf'),'#557894',3)+path(`M21 31H67V514H21V310Q${21+2*d} 250 21 190Z`,url('cord'),'#f4d797',2);
+  if(!norm)out+=fragment(end,250,61*w,end+2,-90);
+  ax=end*.64;ay=250;
+  if(labels&&!blind)out+=callout(1,165,52,166,'Spinal cord',butter,compact);
  }else{
-  if(c)out+=path('M10 32H43V520H10Z',url('cord'),'#d8bd8c',2);
-  const contactX=z===3?140:z===2?74:37;
-  const exitPath=c?`M28 218C66 233 84 231 116 235L190 249`:`M22 38Q22 194 55 215C86 231 123 230 198 248`;
-  const exitOn=c?`M28 213Q${contactX} 200 126 225L190 248`:`M24 38Q18 161 55 205Q${contactX} ${z===3?202:185} 198 244`;
-  if(foram && z>=2){
-   const edge=z===3?125:67;
-   out+=path(`M-20 233Q${edge} 220 ${edge+13} 236Q${edge+24} 254 ${edge+5} 264Q${edge-22} 277 -20 267Z`,url('disc'),'#a3b5cb',1.6,'opacity=".88"');
-  }
-  if(!c){
-   const lower=bottom==='S1'?'C16 340 37 355 53 360L159 392':'C17 343 30 365 66 370L199 391';
-   out+=cable('M12 32C11 192 11 213 '+(sub?28:15)+' 230Q'+(sub?47:16)+' 251 18 304'+lower,16,sub);
-  }else out+=cable('M31 370Q98 376 173 405',12);
-  out+=cable(foram?exitOn:exitPath,15,foram);
-  if(hit){
-   if(sub)out+=fragment(31,250,57,49,-90)+target(31,250);
-   else{
-    // Oblique surface of the lateral disc behind the exiting root.
-    const tip=z===3?132:z===2?76:40,yy=c?(z===2?214:211):z===3?219:205;
-    out+=group(path('M-40 36Q-27 19-19 10Q3-12 21 12Q31 30 25 43Q-5 51-40 36Z',url('lesion'),'#fa7568',1.1)+el(0,20,16,15,url('lesionCore')), `translate(${tip} ${yy})`)+target(tip,yy);
-   }
-  }
-  if(labels&&!blind){
-   out+=callout(1,145,166,c?239:240,ex+(c?' root':' exiting'),butter,compact);
-   if(!c)out+=callout(1,450,bottom==='S1'?25:22,334,down+' descending',butter,compact);
-  }
+  const x=z===1?50:95,y=z===1?222:232,bend=25*e.push;
+  const rootY=y-bend,tip=251-(251-y-8)*t-bend-4.8*e.squeeze;
+  out+=path('M10 32H43V520H10Z',url('cord'),'#d8bd8c',2);
+  out+=path(`M-18 238Q${x} 244 ${x+15} 254Q${x+23} 276 -17 267Z`,url('disc'),'#a3b5cb',1.6);
+  if(!norm)out+=fragment(x,tip,50*w,258-tip,180);
+  const fiber=`M28 218C${x-12} 218 ${x-14} ${rootY} ${x} ${rootY}C${x+29} ${rootY} ${x+22} 236 190 249`;
+  out+=swollenCable(fiber,15,[x,rootY],e,blind)+cable('M31 370Q98 376 173 405',12);
+  if(labels&&!blind)out+=callout(1,145,x,rootY,ex+' exiting',butter,compact);
+  ax=x;ay=(tip+253)/2;
  }
  if(labels){
   out+=callout(-1,250,-121,250,level,'#ddd0ff',compact);
-  if(hit)out+=callout(1,318,central?19:sub?10:z===3?130:z===2?72:36,foram?(c?234:z===3?240:225):250,'Herniation',hot,compact);
+  if(!norm)out+=callout(1,318,ax,ay,'Herniation',hot,compact);
  }
- return out+txt(-310,65,'Anterior','#a4a8bb',w)+txt(310,65,'Posterior','#a4a8bb',w);
-}
-function diagram(p){
- const render=p.c?(p.plane?course:axial):[lumbarAxial,lumbarCourse,lumbarCoronal][p.plane];
- return defs()+group(render(p),'translate(430 0)');
+ return out+txt(-310,65,'Anterior','#a4a8bb',fs)+txt(310,65,'Posterior','#a4a8bb',fs)+txt(-300,478,z?(s>0?'Left':'Right'):'Midline','#a4a8bb',fs);
 }
 
+function cervicalCoronal(p){
+ const {level,z,s,ex,norm,labels,blind,compact}=p;
+ const {e,w,t}=cervicalSize(p);
+ const [upper,lower]=level.split('–');
+ const box='M-151 -52Q-174 -46 -159 -23L-158 38Q-157 58 -136 54Q0 45 136 54Q157 58 158 38L159 -23Q174 -46 151 -52Q0 -43 -151 -52Z';
+ let out='';
+ for(let i=0;i<3;i++){
+  const cy=177+i*146;
+  out+=group(bone(box)+both(()=>el(145,-4,29,27,'#493828','#ead2ac',5)+el(145,-4,24,21,url('marrow'))+el(145,-4,24,21,url('matrix'))),`translate(0 ${cy})`);
+  if(i<2)out+=txt(-102,cy,i?lower:upper,'#fff3d8',compact?26:22);
+ }
+ for(const y of upper==='C2'?[250,396]:[104,250,396])out+=group(path('M-157 -19Q-169 0 -157 19Q0 27 157 19Q169 0 157 -19Q0 -27 -157 -19Z',url('disc'),'#a3b5cb',2)+repeat(6,i=>line(`M-155 ${i*5-13}q155 ${i*3-8} 310 0`,'#d9ecff',1.2,'opacity=".35"')),`translate(0 ${y})`);
+ out+=path('M-88 52H88V516H-88Z',url('csf'),'#a7d6fa',2,'opacity=".81"');
+ const bend=z?0:10*e.push;
+ out+=path(`M-54 52H54V190Q${54+bend} 250 54 310V516H-54V310Q${-54-bend} 250 -54 190Z`,url('cord'),'#ffd9a2',2);
+ const x=[0,94,145][z],y=z===2?239:229;
+ if(!norm){
+  const h=z?16*t+10*e.push:22*w,cy=z?y+24:250;
+  out+=el(s*x,cy,(z?28:45)*w,h,url('lesion'),'#ffb279',1.6,'opacity=".9"')+el(s*x,cy,17*w,h*.68,url('lesionCore'));
+ }
+ out+=both(k=>{
+  const a=impact(p,ex,k),d=9*a.push;
+  const location=z?x:94;
+  const fiber=`M48 217C65 218 ${location-19} ${y-d} ${location} ${y-d}C${location+30} ${y-d} 183 258 257 271`;
+  return swollenCable(fiber,16,[location,y-d],a,blind)+cable('M48 363Q119 370 250 415',13);
+ });
+ if(labels){
+  if(!blind){
+   for(const k of [-1,1])out+=callout(k,160,k*(z?x:94),y-9*impact(p,ex,k).push,(k===1?'Left ':'Right ')+ex+' root',butter,compact);
+   out+=callout(-s,78,0,90,'Spinal cord',ice,compact);
+  }
+  if(!norm)out+=callout(s,337,s*x,z?y+24:250,'Herniation',hot,compact);
+  out+=callout(-s,319,-s*118,254,level,'#daeaff',compact);
+ }
+ return out+txt(-355,43,'R',ice,22)+txt(355,43,'L',ice,22);
+}
+function diagram(p,withDefs=true){
+ const render=(p.c?[axial,course,cervicalCoronal]:[lumbarAxial,lumbarCourse,lumbarCoronal])[p.plane];
+ return (withDefs?defs():'')+group(render(p),'translate(430 0)');
+}
+
+// All projections use the same collision field and pressure response.
+function impact(p,name,k=p.s){
+ const response=p.response||(p.response=Spine3D.assess(p));
+ const state=name==='canal'?{grade:response.canal,push:response.canalPush,squeeze:response.canalSqueeze}:
+  response.roots.find(a=>a.k===k&&a.name===name);
+ return {...(state||{grade:0,push:0,squeeze:0}),broad:p.plane===2};
+}
+
+// Sample absolute SVG curves to vary the nerve diameter along its course.
+function cablePoints(d){
+ const tokens=d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
+ let i=0,a=[0,0],prev=null,cmd,old;
+ const n=()=>Number(tokens[i++]),pair=()=>[n(),n()],pts=[];
+ while(i<tokens.length){
+  if(/^[A-Za-z]$/.test(tokens[i]))cmd=tokens[i++];
+  const controls=[a];
+  if(cmd==='C'||cmd==='Q')controls.push(pair());
+  if(cmd==='S'||cmd==='T'){
+   const reflected=prev&&(cmd==='S'?['C','S']:['Q','T']).includes(old);
+   controls.push(reflected?[2*a[0]-prev[0],2*a[1]-prev[1]]:a);
+  }
+  if(cmd==='C'||cmd==='S')controls.push(pair());
+  const b=cmd==='V'?[a[0],n()]:cmd==='H'?[n(),a[1]]:pair();
+  if(cmd==='M')pts.push(b);
+  else{
+   const count=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));
+   for(let j=1;j<=count;j++){
+    const t=j/count,u=1-t;
+    pts.push([0,1].map(k=>controls.length===3?
+     u**3*a[k]+3*u*u*t*controls[1][k]+3*u*t*t*controls[2][k]+t**3*b[k]:
+     controls.length===2?u*u*a[k]+2*u*t*controls[1][k]+t*t*b[k]:u*a[k]+t*b[k]));
+   }
+  }
+  prev=controls.at(-1);old=cmd;a=b;
+ }
+ return pts;
+}
+function swollenCable(d,w,at,e,blind){
+ if(e.grade!==3||!e.squeeze)return cable(d,w);
+ const pts=cablePoints(d);
+ let near=Infinity,mid=0;
+ const distance=[0];
+ for(let i=0;i<pts.length;i++){
+  const [x,y]=pts[i],r=(x-at[0])**2+(y-at[1])**2;
+  if(i)distance[i]=distance[i-1]+Math.hypot(x-pts[i-1][0],y-pts[i-1][1]);
+  if(r<near){near=r;mid=distance[i]}
+ }
+ const strength=e.squeeze;
+ const extent=Math.max(6,w*(.48+.38*strength));
+ const rows=pts.map(([x,y],i)=>{
+  const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+  const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+  const ds=Math.abs(distance[i]-mid);
+  const focal=Math.exp(-((ds/(extent*1.1))**4));
+  const swell=Math.exp(-(((ds-extent-w*1.04)/(.78*w))**2));
+  const radius=.5*w*(1+strength*(.53*swell+(e.broad?.66:-.68)*focal));
+  return [x,y,(a[1]-b[1])*radius/l,(b[0]-a[0])*radius/l,ds<=extent];
+ });
+ const strip=(arr,start,end,col)=>{
+  const point=([x,y,nx,ny],f)=>(x+nx*f).toFixed(1)+' '+(y+ny*f).toFixed(1);
+  return path('M'+arr.map(q=>point(q,start)).join('L')+'L'+arr.slice().reverse().map(q=>point(q,end)).join('L')+'Z',col);
+ };
+ let out=strip(rows,-1.16,1.16,'#17141c')+strip(rows,-1,1,'#af7e3e')+strip(rows,-.88,.69,'#e0b864')+strip(rows,-.68,.04,'#f8da91')+strip(rows,-.5,-.32,'#fff1bc');
+ if(!blind){
+  const red=rows.filter(q=>q[4]);
+  if(red.length>1)out+=strip(red,-1.46,1.46,'#ff1a3438')+strip(red,-1.12,1.12,'#c8092b')+strip(red,-.94,.73,'#ff243b')+strip(red,-.69,-.24,'#ff9294');
+ }
+ return out;
+}

@@ -49,41 +49,81 @@ function lumbarFragment(x,y,depth,angle,width,extruded){
  return group(body,`translate(${x} ${y}) rotate(${angle}) scale(${width/66} ${depth/56}) translate(0 -56)`);
 }
 
+// A transverse section shows widening across the compressed root and
+// flattening along the AP axis. The red core is restricted to that section.
+function axialRoot(x,y,rx,ry,e,blind){
+ const flatten=Math.sqrt(e.squeeze);
+ const a=rx*(1+.65*flatten),b=ry*(1-.54*flatten);
+ if(blind||e.grade!==3)return nerveEnd(x,y,a,b,false);
+ return el(x,y,a+5,b+5,'#ff14302c')+el(x,y,a+2,b+2,'#ff233b54')+
+  el(x,y,a,b,'#ff233b','#ff8189',1.4)+
+  repeat(6,i=>el(x+a*.54*Math.cos(i*1.047),y+b*.5*Math.sin(i*1.047),a*.16,b*.21,'#99112799','#ffb593a0',.5));
+}
+
+// Composite section through the sac. Deflect the ventral contour and the
+// adjacent rootlets together, including for eccentric central examples.
+function axialSac(p,cx,tip,e){
+ const bend=Math.max(0,tip-228);
+ const amount=x=>Math.exp(-(((x-cx)/35)**2));
+ const roof=x=>228+.00155*x*x+bend*amount(x);
+ const edge='M-78 280Q-78 242 -54 '+roof(-54)+
+  repeat(18,i=>{const x=-48+6*i;return 'L'+x+' '+roof(x)})+
+  'Q78 242 78 280Q79 342 0 353Q-79 342-78 280Z';
+ let out=path(edge,url('csf'),'#19262f',9)+path(edge,'none','#84a8c1',3);
+ const rows=[[14,254],[39,255],[60,267],[29,281],[48,291],[18,310],[9,328],[36,321],[60,286],[45,309],[8,293]];
+ for(const k of [-1,1])rows.forEach(([u,v],i)=>{
+  if(p.high&&i>0&&u<36&&v<302)return;
+  const x=k*u,near=amount(x),affected=i<2&&near>.6;
+  const y=v+(affected?1:near)*Math.max(0,tip-248)*Math.max(0,(330-v)/76);
+  out+=affected?axialRoot(x,y,5.6,6,e,p.blind):
+   el(x,y,4.9+i%2,5.2+i%3,url('bundle'),'#122531',1.9);
+ });
+ if(p.high)out+=group(cord(0,0,.64),`translate(0 ${284+Math.max(0,tip-253)*amount(0)}) scale(.85 1)`);
+ return out;
+}
+
 function lumbarAxial(p){
  const {z,ex,down,norm,labels,blind,high,compact}=p;
- const side=z?p.s:p.centralSide||0, s=side||1;
- const migrated=!!p.migration&&p.migration!=='none';
- const central=!migrated&&!norm&&z===0;
- const extruded=p.morph==='extrusion';
- const [x,y,depth,angle,width]=[
-  side?[39,266,41,-6,65]:[0,264,44,0,76],
-  [99,267,31,0,53],[155,245,25,-28,58],[204,205,37,-56,61]
+ const side=z?p.s:p.centralSide||0,s=side||1;
+ const migrated=!!p.moved,active=!migrated&&!norm;
+ const extruded=p.morph==='extrusion',t=norm?0:(p.size??75)/100;
+ const rest={grade:0,push:0,squeeze:0};
+ const e=active?impact(p,z?(z===1?down:ex):'canal',s):rest;
+ // Radius, trajectory and projected clearance at the resting root.
+ // Contact and deformation follow the same response as the 3D model.
+ const [rx,ry,angle,width,gap,approach,travel]=[
+  [side?39:0,248,0,side?65:76,side?19:28,extruded?.35:.34,34],
+  [99,256,0,53,8,.26,18],
+  [156,235,-30,52,11,extruded?.23:.26,24],
+  [205,202,-48,57,27,.49,20]
  ][z];
- // The medial facet margin falls at x = 76, just medial to the
- // descending root and medial to the projected pedicle.
+ const theta=angle*Math.PI/180,dx=-Math.sin(theta),dy=Math.cos(theta);
+ const radius=[0,12,9,9][z];
+ const ox=rx-(gap+radius)*dx,oy=ry-(gap+radius)*dy;
+ const shift=e.push*travel;
+ const nx=rx+shift*dx,ny=ry+shift*dy;
+ const depth=e.grade?gap+shift+radius*(z===1?.54*Math.sqrt(e.squeeze):.48*e.squeeze):gap*Math.min(t/approach,1);
+ const x=ox+depth*dx,y=oy+depth*dy;
  let out=group(arch(false,false),'translate(0 10) scale(.85 1)');
- out+=group(sac(false,central&&!side,high),'scale(.85 1)');
- out+=both(k=>{
-  const affected=!norm&&!migrated&&side===k,sub=affected&&z===1;
-  const foram=affected&&z===2,far=affected&&z===3;
-  const fiber=foram?'M124 260C149 249 157 263 184 236Q217 205 269 164':
-   far?'M124 260C153 237 159 221 198 215Q224 211 269 164':
-   'M124 260C151 246 155 226 181 212Q226 194 269 164';
-  return cable(fiber,17,foram||far)+nerveEnd(99,sub?275:256,sub?14:11,sub?8:12,sub);
- });
+ out+=!z&&active?axialSac(p,s*x,y,e):axialSac(p,0,220,rest);
  out+=disc(false);
  if(p.zones)out+=lumbarZones(p,side);
- // A migrated fragment is localized in the longitudinal view. Mark
- // only the origin here to avoid suggesting contact at the disc level.
- const theta=angle*Math.PI/180;
- const originX=s*(x+depth*Math.sin(theta)),originY=y-depth*Math.cos(theta);
  if(!norm&&migrated){
+  // The migrated fragment itself lies outside this axial section.
   out+=group(path('M-16 -24Q0 -33 16 -24L10 3Q0 12 -10 3Z',url('lesion'))+
-   el(0,0,8,6,url('lesionCore'),'#fbb5a9',1.3),`translate(${originX} ${originY}) rotate(${s*angle})`);
- }else if(!norm){
-  out+=group(lumbarFragment(x,y,depth,angle,width,extruded),`scale(${s} 1)`);
-  out+=target(s*x,y,z===0?25:21);
+   el(0,0,8,6,url('lesionCore'),'#fbb5a9',1.3),`translate(${s*ox} ${oy}) scale(${Math.sqrt(t/.75)})`);
+ }else if(active){
+  out+=group(lumbarFragment(x,y,depth,angle,width*Math.sqrt(t/.75),extruded),`scale(${s} 1)`);
  }
+ out+=both(k=>{
+  const selected=active&&side===k,sub=selected&&z===1;
+  const exit=selected&&z>=2;
+  const [ax,ay]=exit&&z===2?[nx,ny]:[156,235];
+  const [bx,by]=exit&&z===3?[nx,ny]:[205,202];
+  const fiber=`M124 260C133 253 ${ax-14} ${ay+8} ${ax} ${ay}C${ax+13} ${ay-8} ${bx-14} ${by+11} ${bx} ${by}Q${bx+17} ${by-13} 269 164`;
+  return (exit?swollenCable(fiber,17,[nx,ny],e,blind):cable(fiber,17))+
+   axialRoot(99,sub?ny:256,11,12,sub?e:rest,blind);
+ });
  if(labels){
   const lab=(k,yy,xx,py,label,color)=>callout(k,yy,xx,py,label,color,compact);
   if(!blind){
@@ -98,12 +138,11 @@ function lumbarAxial(p){
      el(99,256,3.5,3.5,butter,'#13131e'),`scale(${-s} 1)`)+
      txt(-s*238,406,down+' descending',butter,18,s>0?'end':'start');
    }
-   if(z&&!norm&&!migrated)out+=lab(s,343,s*x,y+8,z===1?down+' descending':ex+' exiting',butter);
-   if(!compact||!z)out+=lab(s,compact?358:400,s*(high?9:34),high?(central&&!side?292:285):318,high?'Conus':'Thecal sac',ice);
+   if(z&&!migrated)out+=lab(s,343,s*nx,ny,z===1?down+' descending':ex+' exiting',butter);
+   if(!compact||!z)out+=lab(s,compact?358:400,s*(high?9:34),high?284:318,high?'Conus':'Thecal sac',ice);
   }
-  if(!norm&&migrated)out+=lab(s,113,originX,originY,'Origin',hot);
-  else if(!norm)out+=lab(s,113,s*(x-(z>1?10:0)),y-(z>1?14:19),extruded?'Extrusion':'Protrusion',hot);
+  if(!norm&&migrated)out+=lab(s,113,s*ox,oy,'Origin',hot);
+  else if(!norm)out+=lab(s,113,s*(ox+dx*depth*.58),oy+dy*depth*.58,extruded?'Extrusion':'Protrusion',hot);
  }
  return out+txt(-375,259,'R','#999fad',compact?26:18)+txt(375,259,'L','#999fad',compact?26:18)+txt(0,16,'A','#989fb3',compact?20:15)+txt(0,535,'P','#989fb3',compact?20:15);
 }
-
