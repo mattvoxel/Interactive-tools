@@ -20,16 +20,6 @@ const tools = [
     "116,184,255"
   ],
   [
-    "meningioma",
-    "Meningioma Locations",
-    "Skull base",
-    "3D model",
-    "Compare three anterior skull base attachment sites in 3D and in sagittal section.",
-    "meningioma/",
-    "tumor olfactory groove planum sphenoidale tuberculum sellae optic chiasm pituitary",
-    "232,153,124"
-  ],
-  [
     "ica",
     "ICA Aneurysm Atlas",
     "Vascular",
@@ -126,7 +116,7 @@ function changeView(isList){
 }
 changeView(read('rows',false));
 for(let id of ['grid','list'])$('#'+id).onclick=()=>{changeView(id==='list');write('rows',id==='list')};
-const filters=['All tools','Vascular','Spine','Skull base'].map(name=>{
+const filters=['All tools','Vascular','Spine'].map(name=>{
  let b=document.createElement('button');b.type='button';$('#filters').append(b);b.onclick=()=>{topic=name;render();b.scrollIntoView({block:'nearest',inline:'nearest'})};return {b,name}
 });
 function saveLabel(b,t){
