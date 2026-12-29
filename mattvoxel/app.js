@@ -73,8 +73,8 @@ const tools = [
     "disc",
     "Disc Herniation & Nerve Roots",
     "Spine",
-    "Simulator",
-    "Move a cervical or lumbar disc herniation and trace the nerve root at risk.",
+    "3D model",
+    "Rotate the cervical or lumbar spine and trace the nerve root at risk from a herniated disc.",
     "disc-herniation/",
     "radiculopathy cervical lumbar descending exiting nerve root foraminal lateral recess compression",
     "255,143,105"

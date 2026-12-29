@@ -136,3 +136,61 @@ dd{margin:1px 0 10px}
  #viewer.lumbar .extras button{min-height:29px;flex:1}
 }
 
+
+#space,#volume,#annotations{position:absolute;inset:0;width:100%;height:100%;display:block}
+#space{overflow:hidden}
+#volume{touch-action:none;cursor:grab;user-select:none}
+#volume:active{cursor:grabbing}
+#volume:focus-visible{outline:1px solid #9378d4;outline-offset:-3px}
+#annotations{pointer-events:none}
+#zoom{position:absolute;right:16px;top:12px;display:flex;gap:4px}
+#zoom button{font:20px Inter,sans-serif;background:#131420b8;border:1px solid #363849;border-radius:10px;height:33px;min-height:0;width:33px;padding:0}
+#zoom button:hover{background:#29283b}
+#zoom button:disabled{opacity:.4}
+#threeTools,#layers{display:flex;align-items:center;justify-content:center;gap:14px}
+#threeTools{padding:4px 12px 10px}
+#threeTools button,#bones{font:14px Inter,sans-serif;padding:7px 10px;min-height:32px}
+#threeTools .seg{padding:3px}
+#layers{gap:6px}
+#bones,#nerves{background:#14151f;border:1px solid #363848;border-radius:9px;color:#dcdeec;cursor:pointer;min-height:40px}
+#nerves:before{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;background:#626474}
+#nerves[aria-pressed=true]:before{background:#ffcf74;box-shadow:0 0 8px #ffcc7155}
+#threeTools #nerves{min-height:40px}
+#viewer .bar{flex-wrap:wrap;gap:6px}
+#views button{gap:5px}
+@media(max-width:1210px){
+ #viewer .bar .extras button{padding:7px 8px}
+ #viewer .bar #views button{padding:7px 9px}
+ #threeTools button,#bones{font-size:.84rem;padding:6px 7px}
+}
+@media(min-width:861px) and (max-width:1000px),(max-width:635px){
+ #viewer .bar #views button{font-size:.81rem;padding:6px}
+ #viewer .bar #views svg{display:none}
+ #viewer .bar .extras button{font-size:.8rem;padding:6px}
+ #threeTools{gap:5px}
+ #threeTools button,#bones{padding:6px;font-size:.8rem}
+ #viewer .bar .extras #normal svg,#viewer .bar .extras #overlay svg,#viewer .bar #labels span{display:none}
+}
+@media(max-width:635px){
+ #stage.three{height:min(86vw,48dvh);min-height:258px}
+ #threeTools{flex-wrap:wrap;gap:7px;padding:2px 5px 10px}
+ #threeTools .seg,#layers{width:min(97%,375px)}
+ #threeTools #nerves,#bones{min-height:34px;flex:1}
+ #threeTools button,#threeTools #bones{font-size:.84rem}
+ #threeTools #bones{text-align:center;text-align-last:center}
+ #viewer .bar #views button{padding:6px 5px;font-size:.78rem}
+ #viewer .bar .extras{gap:4px}
+ #viewer .bar{justify-content:space-between}
+ #viewer .bar #labels{width:31px}
+ #zoom{right:8px;top:8px}
+ #zoom button{font-size:17px;width:29px;height:29px}
+ #stage.three~#caption{flex-direction:column;gap:4px}
+ #stage.three~#caption #hint{display:block;font-size:.75rem}
+}
+@media(max-width:391px){
+ #viewer .bar:has(#overlay:not([hidden])) #views{width:100%}
+ #viewer .bar:has(#overlay:not([hidden])) .extras{width:100%}
+ #viewer .bar:has(#overlay:not([hidden])) .extras button{flex:1;min-height:30px}
+ #viewer .bar:has(#overlay:not([hidden])) #labels span{display:inline}
+}
+

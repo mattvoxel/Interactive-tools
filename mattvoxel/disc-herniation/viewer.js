@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), model=$('model');
 const levels={l:['L1–L2','L2–L3','L3–L4','L4–L5','L5–S1'],c:['C2–C3','C3–C4','C4–C5','C5–C6','C6–C7','C7–T1']};
 const zones={l:['Central','Subarticular','Foraminal','Extraforaminal'],c:['Central','Posterolateral','Foraminal']};
-const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:0,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
+const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:3,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
 let state=initial(), quiz=null, drag=null;
 function scenario(){
  const {r,z,s,plane,labels,norm}=state,i=state[r],c=r==='c',level=levels[r][i];
@@ -45,16 +45,25 @@ function scenario(){
 }
 function draw(){
  const p=scenario();
+ const three=p.plane===3;
+ $('space').hidden=$('threeTools').hidden=!three;
+ model.style.display=three?'none':'block';
+ $('stage').classList.toggle('three',three);
+ if(three){
+  $('volume').setAttribute('aria-label','Rotatable 3D model · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
+  Spine3D.show(p);
+ }else{
  const hit=p.plane===1||quiz?'':group(line(p.plane===2?'M-241 250H241':p.c?'M-170 213Q0 296 170 213':'M-226 176Q-146 256 0 236Q146 256 226 176','transparent',100,'class="hit" pointer-events="stroke"'),'translate(430 0)');
  model.innerHTML=diagram(p)+hit;
  model.setAttribute('aria-label',`${p.plane===2?'Coronal view':p.plane?(p.c?'Root course':'Sagittal view'):'Axial view'} at ${p.caption}. ${p.norm||p.blind?'':(p.moved?'Fragment at ':'At risk ')+p.name}`);
+ }
  $('acq').textContent=p.caption;
- $('hint').textContent=p.plane===1?(p.z||p.centralSide?'Oblique side view':'Midline view'):quiz?'Patient right is on screen left':p.moved&&p.plane===0?'Disc of origin':p.plane===2?'Drag across the disc':'Drag along the back of the disc';
- const key=$('key');key.hidden=!p.zones||p.plane===1;
+ $('hint').textContent=three?'Drag to rotate · Pinch or scroll to zoom':p.plane===1?(p.z||p.centralSide?'Oblique side view':'Midline view'):quiz?'Patient right is on screen left':p.moved&&p.plane===0?'Disc of origin':p.plane===2?'Drag across the disc':'Drag along the back of the disc';
+ const key=$('key');key.hidden=three||!p.zones||p.plane===1;
  key.innerHTML=key.hidden?'':['CCZ','SAZ','FZ','EFZ'].map((code,i)=>`<span class="${!p.norm&&i===p.z?'active':''}"><b>${code}</b> ${zones.l[i]}</span>`).join('');
  const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':p.name;
  const badge=p.norm||p.blind?'':`<span class="badge${p.z&&!p.moved?'':' neutral'}">${p.badge}</span>`;
- $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}</div><p>${p.blind?'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.':p.detail}</p>`;
+ $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the red disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
 }
 function mini(z,s){
  const x=[state.r==='l'&&state.centralSide&&state.z===0?3:0,7,13,17][z],y=[22,21,18,13][z];
@@ -87,7 +96,7 @@ function render(){
  $('travel').hidden=!lumbar||z>1||state.morph!=='extrusion';
  $('sagittal').textContent=lumbar?'Sagittal':'Root course';
  $('coronal').hidden=!lumbar;
- $('overlay').hidden=!lumbar||!!quiz;
+ $('overlay').hidden=!lumbar||!!quiz||plane===3;
  $('overlay').querySelector('span').textContent=plane===1?'Levels':plane===2?'Grid':'Zones';
  press('overlay',state.zones);
  for(const [k,v] of Object.entries({region:r,level:state[r],zone:z,side:sides,plane,morph:state.morph,migration:state.migration})){
@@ -133,7 +142,7 @@ function start(){
 }
 function question(){
  const [r,i,z]=quiz.cases[quiz.n];
- Object.assign(state,{centralSide:0,morph:"protrusion",migration:"none",r,[r]:i,z,s:Math.random()<.5?1:-1,norm:false,labels:true,plane:0});
+ Object.assign(state,{centralSide:0,morph:"protrusion",migration:"none",r,[r]:i,z,s:Math.random()<.5?1:-1,norm:false,labels:true,plane:quiz.before.plane===3?3:0});
  const p=scenario();
  let choices=p.c?[p.ex,p.ex==='C8'?'T1':'C'+(i+4),'C'+(i+2)]:[p.ex,p.down,i===4?'L4':i===3?'S1':'L'+(i+3)];
  quiz.options=shuffled(choices.map(k=>(p.z?(p.s>0?'Left ':'Right '):'')+k+' nerve root').concat(p.c?'Spinal cord':'Cauda equina'));
@@ -152,7 +161,7 @@ function practice(){
  pane.innerHTML=`<div class="questionHead"><span>Question ${n+1} of ${cases.length}</span><span>${score} correct</span></div>
  <h2>${p.caption} disc herniation</h2>`+
  options.map((v,i)=>`<button class="option ${done?(v===p.name?'correct':i===pick?'incorrect':''):''}" data-option="${i}" ${done?'disabled':''}>${v}</button>`).join('')+
- (done?`<p role="status">${options[pick]===p.name?'Correct.':'Review the circled contact point.'} ${p.name} is at risk.</p><button id="next" class="next">${n===cases.length-1?'See score':'Next question'}</button>`:'');
+ (done?`<p role="status">${options[pick]===p.name?'Correct.':'Review the disc and nearby roots.'} ${p.name} is at risk.</p><button id="next" class="next">${n===cases.length-1?'See score':'Next question'}</button>`:'');
 }
 const dialog=document.querySelector('dialog');
 document.addEventListener('click',e=>{
@@ -171,7 +180,7 @@ document.addEventListener('click',e=>{
  if('option' in d&&quiz&&!quiz.done){
   quiz.pick=Number(d.option);quiz.done=true;
   if(quiz.options[quiz.pick]===scenario().name)quiz.score++;
- }else if(b.id==='reset'){state=initial();quiz=null}
+ }else if(b.id==='reset'){Spine3D.reset();state=initial();quiz=null}
  else if(b.id==='overlay')state.zones=!state.zones;
  else if(b.id==='normal')state.norm=!state.norm;
  else if(b.id==='labels')state.labels=!state.labels;
