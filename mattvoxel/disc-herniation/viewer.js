@@ -4,10 +4,10 @@
 const $=id=>document.getElementById(id), model=$('model');
 const levels={l:['L1–L2','L2–L3','L3–L4','L4–L5','L5–S1'],c:['C2–C3','C3–C4','C4–C5','C5–C6','C6–C7','C7–T1']};
 const zones={l:['Central','Subarticular','Foraminal','Extraforaminal'],c:['Central','Posterolateral','Foraminal']};
-const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:3,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
+const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:3,size:75,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
 let state=initial(), quiz=null, drag=null;
 function scenario(){
- const {r,z,s,plane,labels,norm}=state,i=state[r],c=r==='c',level=levels[r][i];
+ const {r,z,s,plane,labels}=state,size=state.size,norm=state.norm||(plane===3&&!size),i=state[r],c=r==='c',level=levels[r][i];
  const ex=c?'C'+(i+3):'L'+(i+1),down=c?'':level.split('–')[1],high=!c&&i===0;
  const centralSide=c||z?0:state.centralSide, morph=c?'':state.morph;
  const migration=!norm&&!c&&z<=1&&morph==='extrusion'?state.migration:'none',moved=migration!=='none';
@@ -40,18 +40,44 @@ function scenario(){
   const trace=z===1?`Follow the descending ${down} and exiting ${ex} roots to check for contact with the fragment.`:'Assess the thecal sac and adjacent neural structures at the fragment’s final position.';
   detail='The extrusion extends '+(up?'above':'below')+' '+level+' behind '+(up?level.split('–')[0]:down)+'. '+(plane===0?'This view shows the disc of origin. Switch to sagittal or coronal to trace the fragment.':trace);
  }
+ if(plane===3&&!z&&!c&&!moved&&!high){
+  detail='The '+down+' and more caudal roots may be affected'+(centralSide?' near the '+side.toLowerCase()+' lateral recess.':' on either side.')+' Follow each root through the thecal sac to check for compression.';
+ }
  if(norm)detail=c?`The ${ex} root exits through the ${level} foramen. The cord lies posterior to the disc.`:`At ${level}, ${ex} exits through the foramen while ${down} descends through the lateral recess.`;
- return {c,z,s,ex,down,centralSide,morph,migration,moved,zones:!c&&state.zones&&!quiz,level,high,norm,labels,blind,plane,compact:model.clientWidth<620,name,badge,caption,detail};
+ return {size,c,z,s,ex,down,centralSide,morph,migration,moved,zones:!c&&state.zones&&!quiz,level,high,norm,labels,blind,plane,compact:model.clientWidth<620,name,badge,caption,detail};
 }
-function draw(){
+function sizeControl(){
+ const amount=state.norm?0:state.size;
+ $('sizeBox').hidden=!!quiz;
+ $('herniaSize').value=amount;
+ $('herniaSize').style.setProperty('--fill',amount+'%');
+ $('sizeValue').textContent=amount+'%';
+ $('herniaSize').setAttribute('aria-valuetext',amount?amount+'% of model maximum':'No herniation');
+}
+function effectText(p,response){
+ const {roots,canal}=response;
+ const target=roots.find(a=>a.k===p.s&&a.name===(p.z===1&&!p.c?p.down:p.ex));
+ const generic=p.moved||!p.z;
+ const degree=generic?Math.max(canal,...roots.map(a=>a.grade)):target.grade;
+ const stage=['No contact','Contact','Displaced','Compressed'][degree];
+ const shown=roots.filter(a=>a.grade>0).map(a=>(a.k===1?'Left ':'Right ')+a.name+' '+a.role+' '+['','in contact','displaced','compressed'][a.grade]);
+ let text=generic&&shown.length?shown.join(' · '):stage;
+ if(!p.z&&degree===2&&!shown.length)text=p.c?'Cord indentation':'Displacement';
+ if(!p.z&&!p.c&&degree===3&&!shown.length)text='Root compression';
+ return '<span id="effect" class="'+(degree===3?'pinched':'')+'">'+text+'</span>';
+}
+function draw(resizing=false){
  const p=scenario();
  const three=p.plane===3;
+ let effect='';
  $('space').hidden=$('threeTools').hidden=!three;
  model.style.display=three?'none':'block';
  $('stage').classList.toggle('three',three);
  if(three){
   $('volume').setAttribute('aria-label','Rotatable 3D model · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
-  Spine3D.show(p);
+  sizeControl();
+  const response=Spine3D.show(p,resizing);
+  if(!p.norm&&!p.blind)effect=effectText(p,response);
  }else{
  const hit=p.plane===1||quiz?'':group(line(p.plane===2?'M-241 250H241':p.c?'M-170 213Q0 296 170 213':'M-226 176Q-146 256 0 236Q146 256 226 176','transparent',100,'class="hit" pointer-events="stroke"'),'translate(430 0)');
  model.innerHTML=diagram(p)+hit;
@@ -61,9 +87,9 @@ function draw(){
  $('hint').textContent=three?'Drag to rotate · Pinch or scroll to zoom':p.plane===1?(p.z||p.centralSide?'Oblique side view':'Midline view'):quiz?'Patient right is on screen left':p.moved&&p.plane===0?'Disc of origin':p.plane===2?'Drag across the disc':'Drag along the back of the disc';
  const key=$('key');key.hidden=three||!p.zones||p.plane===1;
  key.innerHTML=key.hidden?'':['CCZ','SAZ','FZ','EFZ'].map((code,i)=>`<span class="${!p.norm&&i===p.z?'active':''}"><b>${code}</b> ${zones.l[i]}</span>`).join('');
- const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':p.name;
+ const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':three&&p.z&&!p.moved&&!quiz?'At risk · '+p.name:p.name;
  const badge=p.norm||p.blind?'':`<span class="badge${p.z&&!p.moved?'':' neutral'}">${p.badge}</span>`;
- $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ $('answer').innerHTML=`<div class="resultHead"><h2>${h}</h2>${badge}${effect}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the disc to the circled contact point. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
 }
 function mini(z,s){
  const x=[state.r==='l'&&state.centralSide&&state.z===0?3:0,7,13,17][z],y=[22,21,18,13][z];
@@ -107,13 +133,21 @@ function render(){
   });
  }
  $('mid').hidden=lumbar||!!z;
- press('labels',labels);press('normal',norm);press('quiz',!!quiz);
+ press('labels',labels);press('normal',norm||plane===3&&!state.size);press('quiz',!!quiz);
  $('normal').hidden=!!quiz;$('labels').hidden=!!quiz&&!quiz.done;
  $('controls').hidden=!!quiz;$('practice').hidden=!quiz;
  $('quiz').querySelector('span').textContent=quiz?'Exit quiz':'Quiz';
  draw();
  if(quiz)practice();
 }
+let sizeFrame;
+$('herniaSize').oninput=e=>{
+ if(quiz||state.plane!==3)return;
+ state.size=Number(e.target.value);state.norm=false;
+ press('normal',!state.size);sizeControl();
+ cancelAnimationFrame(sizeFrame);
+ sizeFrame=requestAnimationFrame(()=>{if(!quiz&&state.plane===3)draw(true)});
+};
 function locate(e){
  const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(model.getScreenCTM().inverse()).x-430;
  const d=Math.abs(x);
@@ -142,7 +176,7 @@ function start(){
 }
 function question(){
  const [r,i,z]=quiz.cases[quiz.n];
- Object.assign(state,{centralSide:0,morph:"protrusion",migration:"none",r,[r]:i,z,s:Math.random()<.5?1:-1,norm:false,labels:true,plane:quiz.before.plane===3?3:0});
+ Object.assign(state,{size:75,centralSide:0,morph:"protrusion",migration:"none",r,[r]:i,z,s:Math.random()<.5?1:-1,norm:false,labels:true,plane:quiz.before.plane===3?3:0});
  const p=scenario();
  let choices=p.c?[p.ex,p.ex==='C8'?'T1':'C'+(i+4),'C'+(i+2)]:[p.ex,p.down,i===4?'L4':i===3?'S1':'L'+(i+3)];
  quiz.options=shuffled(choices.map(k=>(p.z?(p.s>0?'Left ':'Right '):'')+k+' nerve root').concat(p.c?'Spinal cord':'Cauda equina'));
@@ -182,7 +216,10 @@ document.addEventListener('click',e=>{
   if(quiz.options[quiz.pick]===scenario().name)quiz.score++;
  }else if(b.id==='reset'){Spine3D.reset();state=initial();quiz=null}
  else if(b.id==='overlay')state.zones=!state.zones;
- else if(b.id==='normal')state.norm=!state.norm;
+ else if(b.id==='normal'){
+  if(!state.size){state.size=75;state.norm=state.plane!==3&&!state.norm}
+  else state.norm=!state.norm;
+ }
  else if(b.id==='labels')state.labels=!state.labels;
  else if('plane' in d)state.plane=Number(d.plane);
  else if('region' in d){state.r=d.region;state.z=Math.min(state.z,zones[state.r].length-1);if(state.r==='c'&&state.plane===2)state.plane=1;if(state.r==='c'){state.centralSide=0;state.migration='none'}}

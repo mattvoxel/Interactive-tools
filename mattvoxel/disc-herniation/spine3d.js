@@ -33,33 +33,46 @@ function geometry(){
   points.forEach((v,i)=>m.v.push(...v,...unit([n[3*i],n[3*i+1],n[3*i+2]])));
  }
  const ring=(k,fn)=>Array.from({length:k},(_,i)=>fn(T*i/k));
- function oval(mat,[x,y,z],[a,b,c]){
-  loft(mat,Array.from({length:15},(_,i)=>{
-   const t=PI*(i/14-.5);
-   return ring(24,u=>[x+a*cos(t)*cos(u),y+b*sin(t),z+c*cos(t)*sin(u)])
-  }));
+ function oval(mat,[x,y,z],[a,b,c],field){
+  const rows=Array.from({length:29},(_,i)=>{
+   const t=PI*(i/28-.5);
+   return ring(44,u=>[x+a*cos(t)*cos(u),y+b*sin(t),z+c*cos(t)*sin(u)])
+  });loft(mat,rows);field.add(rows);
  }
- function tube(mat,list,k=12){
+ function tube(mat,list,k=12,response,field){
   const pts=[],N=list.length-1;
   for(let j=0;j<N;j++){
    const a=list[max(j-1,0)],b=list[j],c=list[j+1],d=list[min(j+2,N)];
-   for(let i=0;i<4;i++){
-    const t=i/4;
+   const steps=response&&min(abs(b[1]),abs(c[1]))<15?max(4,Math.ceil(hypot(...diff(b,c))/.45)):4;
+   for(let i=0;i<steps;i++){
+    const t=i/steps;
     pts.push(b.map((x,f)=>x+.5*t*((c[f]-a[f])+t*(2*a[f]-5*x+4*c[f]-d[f]+t*(3*(x-c[f])+d[f]-a[f])))))
    }
   }
-  pts.push(list[N]);let ax;
+  pts.push(list[N].slice());let ax;
+  const rest=response?pts.map(p=>p.slice(0,3)):pts;
+  const result=response?deform(pts,response.field,response.blind):null;
   const rings=pts.map((p,j)=>{
-   const dir=unit(diff(pts[min(j+1,pts.length-1)],pts[max(0,j-1)]));
+   const dir=unit(diff(rest[min(j+1,pts.length-1)],rest[max(0,j-1)]));
    if(!ax)ax=abs(dir[2])>.91?[1,0,0]:[0,0,1];
    const ay=unit(cross(dir,ax));ax=unit(cross(ay,dir));
-   return ring(k,t=>[0,1,2].map(f=>p[f]+max(.001,p[3])*(ax[f]*cos(t)+ay[f]*sin(t))));
+   return ring(k,t=>[0,1,2].map(f=>p[f]+max(.001,p[3])*(f===2?(p[4]??1):1-.44*(1-(p[4]??1)))*(ax[f]*cos(t)+ay[f]*sin(t))));
   });
   const cap=p=>ring(k,()=>p.slice(0,3));
-  loft(mat,[cap(pts[0]),...rings,cap(pts.at(-1))]);
+  if(field)field.add(rings);
+  const closed=[cap(pts[0]),...rings,cap(pts.at(-1))];
+  let start=0,color=mat;
+  for(let j=0;j<pts.length;j++){
+   const next=pts[j][5]?'focus':mat;
+   if(next!==color){
+    loft(color,closed.slice(start,j+2));start=j+1;color=next;
+   }
+  }
+  loft(color,closed.slice(start));
+  return result;
  }
  const marks=[];
- function mark(str,xyz,col,kind){marks.push({str,xyz,col,kind})}
+ function mark(str,xyz,col,kind,site){marks.push({str,xyz,col,kind,site})}
  function finish(){
   const parts=groups.flatMap(({v,t},i)=>v.length?[{v:new Float32Array(v),t:new Uint32Array(t),id:i,name:ids[i],color:colors[ids[i]],screen:new Float32Array(v.length)}]:[]);
   return {parts,marks}
@@ -70,12 +83,32 @@ function surface(a,f=1){
  const u=sin(a),v=cos(a);
  return [22*u*f,4-(13*v+15*u*u*max(0,v)**2)*f];
 }
-function build(p){
- const g=geometry(),{loft,tube,oval,ring,mark}=g;
- const {c,z,ex,down,level,s,norm,high,centralSide,morph,migration}=p;
- const [upper,lower]=level.split('–'),sacral=lower==='S1',side=z?s:centralSide||1;
- const moved=p.moved,active=!norm&&!moved;
- const glow='#ff6978',gold='#ffda8c',bone='#ebdac1',blue='#b2d6ff',red='#ffb384';
+// The collision field follows the orange surface. Each sample is swept
+// against a root cross-section along the posterior direction.
+function contactField(){
+ const cloud=[];
+ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+ function add(rings){
+  for(const row of rings)for(const [x,y,z] of row){
+   cloud.push(x,y,z);
+   x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y);
+  }
+ }
+ function overlap([x,y,z,r]){
+  if(x<x0-r||x>x1+r||y<y0-r||y>y1+r)return 0;
+  let depth=0;
+  for(let i=0;i<cloud.length;i+=3){
+   const dx=x-cloud[i],dy=y-cloud[i+1],q=r*r-dx*dx-dy*dy;
+   if(q>0)depth=max(depth,z-cloud[i+2]+sqrt(q));
+  }
+  return depth;
+ }
+ return {add,overlap};
+}
+let fixed;
+function staticParts(p){
+ if(fixed?.level===p.level)return fixed.parts;
+ const g=geometry(),{ring,loft}=g;
  vertebrae3D(g,p);
  const discRing=(y,f)=>ring(80,a=>{const [x,b]=surface(a,f);return [x,y,b]});
  loft('annulus',[[4,.001],[4,.96],[3.7,1],[2.8,1.014],[1,1.026],[-1,1.026],[-2.8,1.014],[-3.7,1],[-4,.96],[-4,.001]].map(([h,r])=>discRing(h,r)));
@@ -83,84 +116,140 @@ function build(p){
   const y=k*.87,f=1.033-.002*y*y;
   loft('strand',[discRing(y-.11,f-.007),discRing(y,f),discRing(y+.11,f-.007)]);
  }
+ fixed={level:p.level,parts:g.finish().parts};
+ return fixed.parts;
+}
+function build(p){
+ const g=geometry(),{loft,tube,oval,ring,mark}=g;
+ const {c,z,ex,down,level,s,norm,high,centralSide,morph,migration,moved}=p;
+ const [upper,lower]=level.split('–'),side=z?s:centralSide||1;
+ const size=norm?0:clamp((p.size??75)/100,0,1),field=contactField();
+ const gold='#ffda8c',bone='#ebdac1',blue='#b2d6ff',orange='#ffb384';
  const angle=z===0?Math.asin(centralSide*4/22):s*Math.asin((c?[0,9.6,16]:[0,10.1,15.9,20.6])[z]/22);
  const [ox,oz]=surface(angle,1.016),isEx=morph==='extrusion',dy=migration==='cranial'?7.8:migration==='caudal'?-7.8:0;
- const lateral=z===3?.86:z===2?.46:0,vx=side*lateral,vz=-sqrt(1-lateral*lateral);
- const depth=z===0?5.6:z===1?4.7:z===2?4.5:4.9;
- let peak=[ox+vx*depth,dy,vz*depth+oz];
- if(!norm){
+ const lateral=z===3?.62:z===2?.32:0,vx=side*lateral,vz=-sqrt(1-lateral*lateral);
+ const depth=(z===0?8:z===1?6.45:z===2?6.3:8.1)*size;
+ const y0=(z===2?(c?1.6:3.25):z===3?-1:0)*min(1,size*2);
+ let peak=[ox+vx*depth,y0,vz*depth+oz],anchor;
+ if(size>0){
   if(moved){
-   peak=[ox,dy,-13.6];
-   tube('neck',[[ox,0,oz+1.8,1.8],[ox,0,-10.6,1.75],[ox,dy*.28,-12,1.6],[ox,dy*.83,-12,1.65]],18);
-   oval('lesion',[ox,dy,-12.6],[3.45,3.5,2.55]);
+   const r=sqrt(size),end=oz-6.55*size,mid=end+2.7*r;
+   peak=[ox,dy,end];anchor=[ox,dy,mid];
+   const path=[[ox,0,oz+1.5*r,1.85*r],[ox,0,oz-1.2*size,1.65*r],[ox,dy*.35,mid,1.45*r],[ox,dy*.88,mid,1.55*r]];
+   tube('neck',path,20,null,field);
+   oval('lesion',anchor,[3.8*r,3.9*r,2.7*r],field);
   }else{
-   const y0=z===2?2.9:z===3?-1:0;
-   const w=z===0?6:z===1?4.5:4.25;
+   const w=(z===0?6:z===1?4.5:4.25)*sqrt(size/.75);
    const profile=isEx?[[-.34,.4],[-.1,.36],[.15,.36],[.27,.53],[.4,.74],[.56,.84],[.72,.79],[.85,.66],[.96,.4],[1,.01]]:[[-.44,1.11],[0,1],[.23,.91],[.49,.79],[.7,.66],[.88,.46],[.98,.23],[1,.01]];
-   loft('lesion',profile.map(([r,k])=>ring(36,a=>{
-    const h=(isEx?4.35:3.45)*k*sin(a),t=w*k*cos(a);
-    return [ox+vx*depth*r-vz*t,h+y0*r,oz+vz*depth*r+vx*t];
-   })));
-   peak[1]=y0;
+   const rows=[];
+   for(let i=0;i<profile.length;i++){
+    const [to,b]=profile[i],[from,a]=profile[max(i-1,0)];
+    const steps=max(1,Math.ceil(max(abs(b-a)*w,(to-from)*depth)/.46));
+    for(let j=1;j<=steps;j++){
+     const r=from+(to-from)*j/steps,k=a+(b-a)*j/steps;
+     rows.push(ring(44,t=>{
+      const h=(isEx?4.35:3.45)*sqrt(size/.75)*k*sin(t),u=w*k*cos(t);
+      return [ox+vx*depth*r-vz*u,h+y0*r,oz+vz*depth*r+vx*u];
+     }));
+    }
+   }
+   loft('lesion',rows);field.add(rows);
+   anchor=[ox+vx*depth*.54,y0*.6,oz+vz*depth*.54];
   }
  }
- neural3D(g,p,ox,dy);
+ const response=neural3D(g,p,field);
  if(!p.blind&&p.labels){
   mark(upper,[side*17,16,5],bone,'body');
   mark(lower,[side*16,-16,6],bone,'body');
   mark(level+' disc',[side*21,0,3],blue,'disc');
-  mark(ex+(c?' root':' exiting'),[side*25,c?-.4:-1.7,c?-9.4:-6.5],active&&z&&(c||z>=2)?glow:gold,'root');
-  if(!c)mark(down+' descending',[side*10,-11,-14.6],active&&z===1?glow:gold,'root');
+  const both=!z&&!centralSide;
+  for(const root of response.roots){
+   if(!both&&root.k!==side)continue;
+   const label=(root.k>0?'Left ':'Right ')+root.name+' '+root.role;
+   const at=root.role==='descending'?[root.k*10,-11,-14.6]:[root.k*25,c?-.4:-1.7,c?-9.4:-6.5];
+   mark(label,at,gold,'root',root.grade===3?root.site:null);
+  }
   mark(c?'Cord':high?'Conus':'Cauda equina',[0,19,-18],gold,'canal');
  }
- if(!norm&&p.labels)mark(moved?'Migration':c?'Herniation':isEx?'Extrusion':'Protrusion',moved?peak:[ox+vx*depth*.54,peak[1]*.6,oz+vz*depth*.54],red,'lesion');
- return {...g.finish(),peak,side};
+ if(size&&p.labels)mark(moved?'Migration':c?'Herniation':isEx?'Extrusion':'Protrusion',anchor,orange,'lesion');
+ const out=g.finish();
+ return {parts:[...staticParts(p),...out.parts],marks:out.marks,peak,side,response};
 }
 
+// A root initially moves away from the disc. With further encroachment
+// it flattens locally in the AP direction. These are schematic proportions.
+function deform(pts,field,blind){
+ const gap=pts.map(field.overlap);
+ const peak=max(...gap),at=gap.indexOf(peak);
+ const grade=peak<=0?0:peak<.25?1:peak<1.05?2:3;
+ const loc=pts[at],site=loc.slice(0,3);
+ if(peak<=0)return {grade,site};
+ for(let i=0;i<pts.length;i++){
+  const a=pts[i],r=a[3],d=gap[i];
+  // Let the displacement taper into the adjacent, intact root.
+  let envelope=d;
+  for(let j=0;j<pts.length;j++){
+   if(gap[j]<=envelope)continue;
+   const b=pts[j],q=(b[0]-a[0])**2+(b[1]-a[1])**2+(b[2]-a[2])**2;
+   envelope=max(envelope,gap[j]*Math.exp(-q/19));
+  }
+  const squeeze=clamp((d-.98)/3,0,1);
+  a[4]=1-.74*squeeze;
+  a[5]=!blind&&d>=max(1.05,.66*peak);
+  a[6]=max(0,envelope-r*(1-a[4])*.83);
+ }
+ for(const a of pts)a[2]-=a[6];
+ site[2]=loc[2];
+ return {grade,site};
+}
 
-function neural3D(g,p,ox,dy){
- const {loft,tube,ring}=g,{c,high,z,s,norm,moved}=p,sacral=p.level==='L5–S1',active=!norm&&!moved;
+function neural3D(g,p,field){
+ const {loft,tube,ring}=g,{c,high,blind}=p,sacral=p.level==='L5–S1';
+ const roots=[];
+ let canal=0;
+ function neural(mat,path,n,report){
+  const res=tube(mat,path,n,{field,blind});
+  if(report)roots.push({...report,...res});
+  else canal=max(canal,res.grade);
+ }
  if(c||high){
   const rings=[];
-  for(let n=0;n<=36;n++){
-   const f=n/36,y=29-f*(c?58:34),taper=c?1:max(.008,1-f**3);
-   rings.push(ring(40,a=>{
+  for(let n=0;n<=58;n++){
+   const f=n/58,y=29-f*(c?58:34),taper=c?1:max(.008,1-f**3);
+   rings.push(ring(48,a=>{
     const x=cos(a)*(c?7.1:4.9)*taper;
-    const indent=active&&!z?2.35*Math.exp(-((y*y/29)+(x-ox)**2/32)):0;
-    return [x,y,(c?-16.65:-17.7)+(c?4.65:3.9)*taper*sin(a)-indent]
+    const b=(c?-16.65:-17.7)+(c?4.65:3.9)*taper*sin(a);
+    const indent=sin(a)>0?field.overlap([x,y,b-.95,.95]):0;
+    canal=max(canal,indent>0?indent>.3?2:1:0);
+    return [x,y,b-indent]
    }));
   }
-  loft('cord',[ring(40,()=>[0,29,-17]),...rings,ring(40,()=>[0,c?-29:-5,-17])]);
+  loft('cord',[ring(48,()=>[0,29,-17]),...rings,ring(48,()=>[0,c?-29:-5,-17])]);
  }else{
   for(let i=0;i<13;i++){
    const a=T*i/13,rx=5.7*cos(a),rz=-17.3+4.25*sin(a);
-   tube('thread',[29,18,9,1,-8,-19,-29].map((y,j)=>{
-    const d=!norm&&!z?3.6*Math.exp(-((y-dy)**2/62+(rx-ox)**2/34)):0;
-    return [rx*(1+.073*sin(j*2+i))+.65*sin(i+j),y,rz+.54*cos(i+j)-d,.66+.12*sin(i)]
-   }),8)
+   neural('thread',[29,18,9,1,-8,-19,-29].map((y,j)=>
+    [rx*(1+.073*sin(j*2+i))+.65*sin(i+j),y,rz+.54*cos(i+j),.66+.12*sin(i)]),8)
   }
  }
- if(high)for(let i=-4;i<=4;i++)tube('thread',[[i*1.26,10,-17+sin(i)*3,.48],[i*1.2,-6,-18+sin(i)*3,.56],[i*1.05,-30,-18+sin(i)*3,.5]],8);
+ if(high)for(let i=-4;i<=4;i++)neural('thread',[[i*1.26,10,-17+sin(i)*3,.48],[i*1.2,-6,-18+sin(i)*3,.56],[i*1.05,-30,-18+sin(i)*3,.5]],8);
  for(const k of [-1,1]){
-  const hit=active&&s===k&&z>0,exit=hit&&(c||z>=2),sub=hit&&z===1&&!c;
-  const push=hit&&z===2?1.95:0;
-  const points=c?[[4.5,2,-16.7,1.16],[7,1.2,-15.8,1.42],[10,.3,hit&&z===1?-15.9:-13.84,1.53],[14,1+push,-12.65,1.68],[18,1.75+push,-11.45,1.96],[23,.2,-10,1.62],[29,-1,-8,1.33]]:
-  [[5.7,29,-17.6,1.21],[6.6,20,-16.4,1.38],[9.3,12,-14.6,1.52],[12.6,7.7,-13.4,1.64],[16.5,4.25+push*.56,-12.2-push*.43,2.05],[20.6,1.65,-10.4,1.88],[24,-1,hit&&z===3?-7.65:-7.03,1.71],[29,-4,-4.1,1.5],[33,-5.8,-2.5,1.34]];
+  const points=c?[[4.5,2,-16.7,1.16],[7,1.2,-15.8,1.42],[10,.3,-13.84,1.53],[14,1,-12.65,1.68],[18,1.75,-11.45,1.96],[23,.2,-10,1.62],[29,-1,-8,1.33]]:
+  [[5.7,29,-17.6,1.21],[6.6,20,-16.4,1.38],[9.3,12,-14.6,1.52],[12.6,7.7,-13.4,1.64],[16.5,4.25,-12.2,2.05],[20.6,1.65,-10.4,1.88],[24,-1,-7.03,1.71],[29,-4,-4.1,1.5],[33,-5.8,-2.5,1.34]];
   const mirror=arr=>arr.map(([x,...args])=>[k*x,...args]);
-  tube(exit&&!p.blind?'focus':'neural',mirror(points),18);
+  neural('neural',mirror(points),18,{k,name:p.ex,role:'exiting'});
   if(c){
-   for(let i=0;i<4;i++)tube('thread',mirror([[4,5-i*2,-15.4,.39],[7,2.4-i*.97,-15.3,.48],[10,1-i*.4,hit&&z===1?-15.9:-13.84,.55]]),8);
+   for(let i=0;i<4;i++)neural('thread',mirror([[4,5-i*2,-15.4,.39],[7,2.4-i*.97,-15.3,.48],[10,1-i*.4,-13.84,.55]]),8);
    tube('thread',mirror([[4,-26,-16,.8],[9,-27,-14,1.1],[16,-28,-12,1.3],[24,-29,-10,1.1]]));
   }else{
-   const path=[[3.6,29,-18.6,1.06],[5.1,19,-18,1.1],[7,10,-16.6,1.36],[9.9,1,sub?-15.88:-13.45,sub?1.16:1.44],[10.05,-6,-14.1,1.5],[10.1,-13,-14.6,1.59]];
+   const path=[[3.6,29,-18.6,1.06],[5.1,19,-18,1.1],[7,10,-16.6,1.36],[9.9,1,-13.45,1.44],[10.05,-6,-14.1,1.5],[10.1,-13,-14.6,1.59]];
    if(sacral)path.push([11,-19,-14,1.6],[14,-25,-11,1.74],[19,-28,-3,1.43]);
    else path.push([12.8,-21,-13.72,1.63],[16.5,-25,-11.8,1.96],[22,-29,-9.3,1.47],[29,-32,-5,1.37]);
-   tube(sub&&!p.blind?'focus':'neural',mirror(path),18);
+   neural('neural',mirror(path),18,{k,name:p.down,role:'descending'});
   }
  }
+ return {roots,canal};
 }
-
-
 function camera(cam,w,h){
  const {yaw:a,pitch:b,zoom,bones}=cam;
  const right=[-cos(a),0,-sin(a)],up=[-sin(a)*sin(b),cos(b),cos(a)*sin(b)],eye=[sin(a)*cos(b),sin(b),-cos(a)*cos(b)];
@@ -249,7 +338,7 @@ function rootGlow(data,surfaceId,w,h,sc){
   left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y);
  }
  if(right<left)return;
- const radius=clamp(round(sc*1.38),3,36),pad=radius*2+2;
+ const radius=clamp(round(sc*.82),2,24),pad=radius*2+2;
  left=max(0,left-pad);top=max(0,top-pad);
  const width=min(w,right+pad+1)-left,height=min(h,bottom+pad+1)-top;
  const mask=new Float32Array(width*height),tmp=new Float32Array(mask.length);
@@ -330,8 +419,8 @@ let cam=defaults(),scene,p,canvas,overlay,frame,timer,ctx;
 const $=id=>document.getElementById(id);
 function preset(name){
  const side=scene.side;
- const [yaw,pitch]=({oblique:[(!p.z?1.29:p.z===3?1.1:.68)*side,p.z?.17:-.45],back:[0,0],side:[side*PI/2,0],top:[PI,-PI/2]})[name];
- Object.assign(cam,{yaw,pitch,zoom:1,preset:name});
+ const [yaw,pitch]=({oblique:[(!p.z?1.29:p.z===3?1.1:p.c?1.16:.89)*side,p.z?.17:-.45],back:[0,0],side:[side*PI/2,0],top:[PI,-PI/2]})[name];
+ Object.assign(cam,{yaw,pitch,zoom:name==='oblique'&&p.z?1.12:1,preset:name});
 }
 function sync(){
  document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.camera===cam.preset));
@@ -362,24 +451,31 @@ function render(fast=false){
  for(const mark of scene.marks){
   if((!cam.bones&&mark.kind==='body')||(!cam.nerves&&['root','canal'].includes(mark.kind)))continue;
   if(small&&['body','disc'].includes(mark.kind))continue;
-  const [mx,my,mz]=project(mark.xyz);
-  const group={body:[1,2,3],disc:[7,8],root:[9,12],canal:[10,11],lesion:[13,14]}[mark.kind];
-  const radius=({body:10,disc:6,root:4.5,lesion:7,canal:7})[mark.kind];
-  const r=round(sc*scale*radius),xx=round(mx*scale),yy=round(my*scale);
-  let x,y,score=Infinity;
-  const step=max(1,round(scale*1.2));
-  for(let j=max(2,yy-r);j<min(h-2,yy+r);j+=step){
-   for(let i=max(2,xx-r);i<min(w-2,xx+r);i+=step){
-    const idx=i+j*w,mat=surfaceId[idx];
-    if(!group.includes(mat)||abs(depth[idx]-mz)>radius*1.6)continue;
-    let cost=(i-xx)**2+(j-yy)**2;
-    if(mat!==surfaceId[idx+step]||mat!==surfaceId[idx-step]||mat!==surfaceId[idx+w*step]||mat!==surfaceId[idx-w*step])cost+=r*r*.22;
-    if(cost<score){score=cost;x=i/scale;y=j/scale}
+  let x,y;
+  for(const site of mark.site?[mark.site,null]:[null]){
+   const [mx,my,mz]=project(site||mark.xyz);
+   const group=site?[12]:{body:[1,2,3],disc:[7,8],root:[9,12],canal:[10,11],lesion:[13,14]}[mark.kind];
+   const radius=site?2.7:({body:10,disc:6,root:4.5,lesion:7,canal:7})[mark.kind];
+   const r=round(sc*scale*radius),xx=round(mx*scale),yy=round(my*scale);
+   let score=Infinity;
+   const step=max(1,round(scale*1.2));
+   for(let j=max(2,yy-r);j<min(h-2,yy+r);j+=step){
+    for(let i=max(2,xx-r);i<min(w-2,xx+r);i+=step){
+     const idx=i+j*w,mat=surfaceId[idx];
+     if(!group.includes(mat)||abs(depth[idx]-mz)>radius*1.6)continue;
+     let cost=(i-xx)**2+(j-yy)**2;
+     if(mat!==surfaceId[idx+step]||mat!==surfaceId[idx-step]||mat!==surfaceId[idx+w*step]||mat!==surfaceId[idx-w*step])cost+=r*r*.22;
+     if(cost<score){score=cost;x=i/scale;y=j/scale}
+    }
    }
+   if(x!==undefined)break;
   }
   if(x===undefined)continue;
   let k=x<W*.5?0:1;
-  if(cam.preset==='oblique'&&(mark.kind==='lesion'||mark.str.endsWith('descending')))k=scene.side>0?1:0;
+  if(cam.preset==='oblique'){
+   if(mark.kind==='lesion')k=(p.z===1&&!p.c?scene.side<0:scene.side>0)?1:0;
+   if(mark.kind==='root'&&(p.z||p.centralSide))k=mark.str.endsWith('descending')?(scene.side>0?1:0):(scene.side>0?0:1);
+  }
   sideLabels[k].push({...mark,x,y});
  }
  for(let k=0;k<2;k++){
@@ -393,7 +489,7 @@ function render(fast=false){
    const len=m.str.length*fs*.54+6;
    const end=tx+(k?-len:len),bend=(m.x*2+end)/3;
    pos=ly-gap;
-   out+=`<g fill="${m.col}"><path d="M${m.x} ${m.y}L${bend} ${ly}H${end}" stroke="${m.col}" fill="none" stroke-width="1.2" opacity=".86"/><circle cx="${m.x}" cy="${m.y}" r="3" stroke="#171726"/><text x="${tx}" y="${ly}" text-anchor="${anchor}" font-size="${fs}" dominant-baseline="central" stroke="#0c0d15" stroke-linejoin="round" stroke-width="4" paint-order="stroke">${m.str}</text></g>`;
+   out+=`<g fill="${m.col}"><path d="M${m.x} ${m.y}L${bend} ${ly}H${end}" stroke="${m.col}" fill="none" stroke-width="1.2" opacity=".86"/><circle cx="${m.x}" cy="${m.y}" r="${small?1.8:2.5}" stroke="#171726"/><text x="${tx}" y="${ly}" text-anchor="${anchor}" font-size="${fs}" dominant-baseline="central" stroke="#0c0d15" stroke-linejoin="round" stroke-width="4" paint-order="stroke">${m.str}</text></g>`;
   }
  }
  // Patient orientation widget with a depth-sorted triad.
@@ -462,13 +558,18 @@ function init(){
  $('nerves').onclick=()=>{cam.nerves=!cam.nerves;sync();redraw()};
  document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>{preset(b.dataset.camera);sync();redraw()});
 }
-function show(next){
+function show(next,resizing=false){
  if(!canvas)init();
  const orient=!p||next.z!==p.z||next.s!==p.s||next.centralSide!==p.centralSide||next.c!==p.c;
  p=next;scene=build(p);
  if(orient&&['side','oblique'].includes(cam.preset))preset(cam.preset);
  if(p.blind)cam.nerves=true;
- sync();redraw();
+ sync();
+ if(resizing){
+  cancelAnimationFrame(frame);clearTimeout(timer);
+  render(true);timer=setTimeout(()=>render(),160);
+ }else redraw();
+ return scene.response;
 }
 return {show,reset(){cam=defaults();p=null}};
 
