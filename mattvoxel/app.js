@@ -111,6 +111,20 @@ function read(k,fallback){try{return JSON.parse(localStorage.getItem('mattvoxel.
 function write(k,v){try{localStorage.setItem('mattvoxel.public.'+k,JSON.stringify(v))}catch{}}
 let saved=new Set(read('saved',[])),topic='All tools',onlySaved=false;
 const clean=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'');
+// Keep external teaching resources separate from the MattVoxel tool count and bookmarks.
+const related=document.createElement('aside');
+related.className='card';
+related.style.marginTop='22px';
+related.setAttribute('aria-label','Related resource');
+related.innerHTML=`<a class="details" href="https://breensmachines.github.io/" target="_blank" rel="noopener noreferrer">
+  <span style="color:var(--lav);font-size:.85rem;font-weight:700">Related resource</span>
+  <h2 style="display:flex;align-items:center;gap:8px;margin-top:6px">Anatomy Playgrounds
+    <svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(--lav)"><path d="M6 18 18 6M7 6h11v11"/></svg>
+  </h2>
+  <p>Explore Matt Breen’s interactive 3D neuroanatomy models built from hand-segmented scans.</p>
+</a>`;
+catalog.after(related);
+const relatedKeywords=clean(related.textContent+' BreensMachines Matt Breen neuroanatomy brain gyri sulci');
 function changeView(isList){
  catalog.classList.toggle('rows',isList);$('#grid').setAttribute('aria-pressed',!isList);$('#list').setAttribute('aria-pressed',isList);
 }
@@ -147,12 +161,14 @@ function render(){
  menu.options[i].text=name+' ('+(i===0?pool.length:pool.filter(t=>t.cat===name).length)+')';
  b.innerHTML=name+(i===0?'<span>'+pool.length+'</span>':'');b.setAttribute('aria-pressed',name===topic)});
  $('#clear').hidden=!q.value;$('kbd').hidden=!!q.value;
- catalog.replaceChildren(...current.map(card));$('#empty').hidden=current.length>0;
+ catalog.replaceChildren(...current.map(card));
+ related.hidden=onlySaved||topic!=='All tools'||!terms.every(s=>relatedKeywords.includes(s));
+ $('#empty').hidden=current.length>0||!related.hidden;
  let none=onlySaved&&!saved.size;
  $('#empty h2').textContent=none?'No saved tools yet':'No matching tools';
  $('#empty p').textContent=none?'Select the bookmark on a tool to keep it here in this browser.':'Try a different term or clear your filters.';
  $('#empty button').textContent=none?'Browse all tools':'Clear filters';
- $('#status').textContent=current.length+(current.length===1?' tool':' tools')+' shown.';
+ $('#status').textContent=current.length+(current.length===1?' tool':' tools')+' shown.'+(related.hidden?'':' One related resource.');
 }
 function section(s){
  onlySaved=s;topic='All tools';q.value='';
