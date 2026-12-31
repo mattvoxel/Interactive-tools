@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a0f">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Head CT Anatomy | MattVoxel</title>
 <style>*{box-sizing:border-box}
 :root{--bg:#090a0f;--fg:#f4f5fb;--muted:#aaadbe;--line:#292b36;--lav:#bca3ff;--gold:#ffce71;--card:#12131b;--edge:clamp(14px,2.2vw,42px);color-scheme:dark;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
@@ -84,12 +84,6 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 #percent{width:4ch;text-align:right;color:#dfd7fd}
 @media(max-width:960px){.layers strong{display:none}.layers select{width:185px}.layers{gap:5px}.layers button{padding:4px 7px}}
 @media(max-width:760px){.layers{display:grid;grid-template-columns:1fr 1fr;margin:1px 0 6px}.layers select,.layers label{width:100%;min-width:0;font-size:12px}.layers label{gap:4px}.layers button{gap:5px;font-size:12px;padding:4px}.layers select{padding:4px}#strength{min-width:32px;width:100%;flex:1}}
-#openStudy{width:min(92vw,465px);padding:26px;border:1px solid #39394d;background:#13141f;border-radius:16px}
-#openStudy h2{font-size:1.6rem;margin:5px 0 10px}
-#openStudy p{margin:12px 0;color:#cdccdf;overflow-wrap:anywhere}
-#openStudy button{background:var(--lav);color:#171128;font-weight:650;margin:8px 0;min-height:40px;padding-inline:18px}
-#openStudy progress{display:block;width:100%}
-#openStudy #loadNote{margin:4px 0;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -98,7 +92,7 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 <b>Matt<span>Voxel</span></b></a>
  <h1>Head CT Anatomy</h1>
  <div class="push"></div>
- <span class="edition">Local volume</span>
+ <span class="edition">Surface masked</span>
  <button id="help" title="Viewer guide" aria-label="Viewer guide" data-icon="help">Guide</button>
  <button id="reset" title="Reset view" aria-label="Reset view" data-icon="reset">Reset</button>
 </header>
@@ -138,25 +132,14 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 <dialog id="guide"><div class="dhead"><h2>Viewer guide</h2><button id="close" aria-label="Close guide" data-icon="x"></button></div>
 <h3>Explore a landmark</h3><p>Choose a structure in the index or select a label on the scan. The three views meet at the same voxel. Gold marks the selected point. Other labels identify landmarks within the displayed slab for the current window. For clarity, only a few names appear at once. Use the index to jump to any marked point.</p>
 <h3>Explore the overlays</h3><p>Teal marks the cisterns. Amber marks the Sylvian, interhemispheric and transverse cerebral fissures. Toggle either layer or press <b>O</b> to compare with the uncolored CT. Choose a structure in the overlay menu to isolate it and center all three views. Choose <b>Show all structures</b> to restore both layers.</p>
-<p>The colors are approximate teaching guides drawn on this scan. Each slab shows the overlay at its central slice. Only the colored edges are smoothed. The underlying CT is unchanged. Small branches and indistinct boundaries may be omitted. The interhemispheric fissure appears fainter in the sagittal plane to preserve detail. Adjust moves only the landmark point. Overlay boundaries stay fixed.</p>
+<p>The colors are approximate teaching guides drawn on this scan. Each slab shows the overlay at its central slice. Smoothing affects only the colored edges. Small branches and indistinct boundaries may be omitted. The interhemispheric fissure appears fainter in the sagittal plane to preserve detail. Adjust moves only the landmark point. Overlay boundaries stay fixed.</p>
 <h3>Navigate the scan</h3><p>Scroll over a view, drag its slider or use the arrow keys to step through slices. Colored ticks indicate labeled slices. Drag on the CT to move all three views. Double-click a panel or use its expand button to study it alone. Zoom centers on the crosshairs.</p>
 <p>On a phone, switch planes above the image. Use the slider to scroll. Keyboard shortcuts include <b>L</b> for labels, <b>C</b> for crosshairs, <b>/</b> to search and <b>Esc</b> to return.</p>
 <h3>Review the labels</h3><p>Choose <b>Adjust</b> to relocate a point. Use two views to set its position, then save. Edits stay in this browser where local storage is available. Export your corrections as JSON to keep a copy. Reset restores the view without deleting your edits.</p>
-<h3>About the data</h3><p>Noncontrast head CT · Hr36 · 512 × 512 × 321 · 230 mm field of view. Axial images are ordered from inferior to superior. Coronal and sagittal views use a 0.5 mm image interval and 0.449 mm in-plane spacing. Slice numbers start at 1.</p><p>Thin shows one sample. Thicker views average adjacent samples. This teaching volume retains soft tissue detail and compresses values outside the brain range. It is unsuitable for diagnosis or quantitative measurements. Each marker identifies a single point within a structure.</p>
-<p>This edition reads the matching teaching volume locally. The selected file stays on your device. The anatomy overlays load from MattVoxel.</p></dialog>
+<h3>About the data</h3><p>Noncontrast head CT · Hr36 · 512 × 512 × 321 · 230 mm field of view. Axial images are ordered from inferior to superior. Coronal and sagittal views use a 0.5 mm image interval and 0.449 mm in-plane spacing. Slice numbers start at 1.</p><p>Thin shows one sample. Thicker views average adjacent samples. The facial surface and external ears have been masked. This teaching volume retains soft tissue detail and compresses values outside the brain range. It is unsuitable for diagnosis or quantitative measurements. Each marker identifies a single point within a structure.</p>
+<p>The CT and overlays load from MattVoxel. No patient headers are included. Label adjustments stay in this browser.</p></dialog>
 <div id="notice" role="status" hidden></div>
-<div id="loading">
- <section id="openStudy">
-  <span class="kicker">MattVoxel</span>
-  <h2>Head CT Anatomy</h2>
-  <p>Explore 74 landmarks in linked axial, coronal and sagittal views. Toggle the basal cisterns and major fissures.</p>
-  <p>Choose the saved <strong>MattVoxel_Head_CT_Anatomy.html</strong> file. The scan stays in your browser.</p>
-  <input hidden id="studyFile" type="file" accept=".html,text/html">
-  <button id="pickStudy">Open teaching volume</button>
-  <progress hidden max="321" value="0"></progress>
-  <p id="loadNote" role="status"></p>
- </section>
-</div>
+<div id="loading"><div class="spinner"></div><b>Preparing CT views</b><progress max="321" value="0"></progress></div>
 
 <script>
 'use strict';
@@ -590,52 +573,33 @@ document.addEventListener('keydown',e=>{
 });
 new ResizeObserver(requestDraw).observe($('planes'));
 window.addEventListener('resize',()=>{if(mobile())view.large=-1;render()});
-async function readAtlas(file){
- if(!file||file.size>26000000)throw Error('Wrong file');
- const text=await file.text(),raw=text.match(/<script type="application\/json" id="data">([^<]+)</)?.[1];
- if(!raw)throw Error('Missing scan');
- const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
- const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
- if(hex!=="3ead9cabed435fd5c0fcf45c3be018f941e68284c17ba3a3b13cf9f35d8a8b2b")throw Error('Wrong scan');
- return JSON.parse(raw);
-}
-async function loadVolume(payload){
+async function loadVolume(){
+ const payload={levels:[-1024, -984, -944, -904, -864, -824, -784, -744, -704, -664, -624, -584, -544, -504, -464, -424, -384, -344, -304, -264, -224, -184, -144, -104, -64, -24, -23, -22, -21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 142, 169, 196, 223, 250, 277, 304, 331, 358, 385, 412, 439, 466, 493, 520, 547, 574, 601, 628, 655, 682, 709, 736, 763, 790, 817, 844, 871, 898, 925, 952, 979, 1006, 1033, 1060, 1087, 1114, 1141, 1168, 1195, 1222, 1249, 1276, 1303, 1330, 1357, 1384, 1411, 1438, 1465, 1492, 1519, 1546, 1573, 1600, 1627, 1654, 1681, 1708, 1735, 1762, 1789, 1816, 1843, 1870, 1897, 1924, 1951, 1978, 2005, 2032, 2059, 2086, 2113, 2140, 2167, 2194, 2221, 2248, 2275, 2302, 2329, 2356, 2383, 2410, 2437, 2464, 2491, 2518, 2545, 2572]};
+ await loadFields();
  readBuffer=new Uint8Array(512*512*321);levels=new Int16Array(payload.levels);
- let off=0;
+ let off=0,next=0;
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=4096;const ctx=canvas.getContext('2d',{willReadFrequently:true});
- for(let k=0;k<payload.blocks.length;k++){
- const src=payload.blocks[k];const im=new Image();im.src='data:image/webp;base64,'+src;await im.decode();
- ctx.drawImage(im,0,0);
- const rgba=ctx.getImageData(0,0,512,im.naturalHeight).data;
- for(let i=0;i<rgba.length;i+=4)readBuffer[off++]=rgba[i];
- payload.blocks[k]=null;$('loading').querySelector('progress').value=off/262144;
- if(k%6===0)await new Promise(r=>setTimeout(r,0));
+ async function loadBlocks(){
+  while(next<41){
+   const k=next++,im=new Image();
+   im.src='./volume/'+String(k).padStart(2,'0')+'.webp';
+   await im.decode();
+   if(im.naturalWidth!==512||im.naturalHeight!==(k===40?512:4096))throw Error('Incomplete frame');
+   ctx.drawImage(im,0,0);
+   const rgba=ctx.getImageData(0,0,512,im.naturalHeight).data;
+   let pos=k*8*262144;
+   for(let i=0;i<rgba.length;i+=4)readBuffer[pos++]=rgba[i];
+   off+=rgba.length/4;
+   im.removeAttribute('src');
+   $('loading').querySelector('progress').value=off/262144;
+  }
  }
+ await Promise.all(Array.from({length:4},loadBlocks));
  if(off!==readBuffer.length)throw Error('Incomplete volume');
  canvas.width=canvas.height=1;
  view.loaded=true;render();draw();$('loading').hidden=true
 }
-ticks();render();
-const choose=$('pickStudy'),input=$('studyFile'),note=$('loadNote'),progress=$('loading').querySelector('progress');
-const background=document.querySelectorAll('header,main');
-background.forEach(el=>el.inert=true);
-choose.onclick=()=>input.click();
-input.onchange=async()=>{
- const file=input.files[0];if(!file)return;
- input.value='';choose.disabled=true;progress.value=0;progress.hidden=false;
- note.textContent='Checking the teaching volume…';
- try{
-  const payload=await readAtlas(file);
-  note.textContent='Preparing the three views…';
-  await loadFields();
-  await loadVolume(payload);
-  background.forEach(el=>el.inert=false);
-  panes[0].stage.focus({preventScroll:true});
- }catch(err){
-  note.textContent=err.message==='Missing overlay'?'Overlay download failed. Check the connection and try again.':'Choose the original MattVoxel Head CT Anatomy HTML file for this atlas.';
-  choose.disabled=false;progress.hidden=true;
- }
-};
+ticks();render();loadVolume().catch(()=>{$('loading').innerHTML='<b>The CT could not be decoded.</b><span>Check your connection and reload the page.</span>'});
 
 </script>
 </body></html>
