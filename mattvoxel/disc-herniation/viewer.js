@@ -180,8 +180,8 @@ function draw(resizing=false){
  const three=p.plane===3;
  let effect='';
  $('space').hidden=$('angles').hidden=$('layers').hidden=$('boneFade').hidden=!three;
- $('threeTools').hidden=!three&&!!quiz;
- $('threeTools').classList.toggle('flat',!three);
+ $('threeTools').hidden=!three;
+ if(!three)$('threeTools').open=false;
  sizeControl();
  model.style.display=three?'none':'block';
  $('stage').classList.toggle('three',three);
@@ -236,7 +236,12 @@ function render(){
  const sides=center?state.centralSide:s;
  $('controls').classList.toggle('lumbar',lumbar);
  $('viewer').classList.toggle('lumbar',lumbar);
- $('zoneHeading').textContent=lumbar?'Axial zone':'Herniation location';
+ $('regionPickText').textContent=lumbar?'Lumbar':'Cervical';
+ $('levelPickText').textContent=levels[r][state[r]];
+ $('zonePickText').textContent=zones[r][z];
+ $('zoneIcon').innerHTML=mini(z,s);
+ $('shapeText').textContent=state.morph==='extrusion'?'Extrusion':'Protrusion';
+ $('travelText').textContent={none:'None',cranial:'Cranial',caudal:'Caudal'}[state.migration];
  $('shape').hidden=!lumbar;
  $('travel').hidden=!lumbar||z>1||state.morph!=='extrusion';
  $('sagittal').textContent='Sagittal';
@@ -316,11 +321,41 @@ function practice(){
  options.map((v,i)=>`<button class="option ${done?(v===p.name?'correct':i===pick?'incorrect':''):''}" data-option="${i}" ${done?'disabled':''}>${v}</button>`).join('')+
  (done?`<p role="status">${options[pick]===p.name?'Correct.':'Review the disc and nearby roots.'} ${p.name} is at risk.</p><button id="next" class="next">${n===cases.length-1?'See score':'Next question'}</button>`:'');
 }
+let focused=false;
+function dismissMenus(restore=false,except=null){
+ for(const panel of document.querySelectorAll('details[open]')){
+  if(panel===except)continue;
+  panel.open=false;
+  if(restore)panel.querySelector('summary').focus({preventScroll:true});
+ }
+}
+function focusMode(value){
+ focused=value;
+ dismissMenus();
+ press('focusView',value);
+ const caption=value?'Exit focus':'Focus on anatomy';
+ $('focusView').setAttribute('title',caption);
+ $('focusView').setAttribute('aria-label',caption);
+ $('focusView').querySelector('span').textContent=value?'Exit focus':'Focus';
+}
+document.addEventListener('pointerdown',e=>dismissMenus(false,e.target.closest('details')));
+document.addEventListener('focusin',e=>dismissMenus(false,e.target.closest('details')));
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ if(document.querySelector('details[open]'))dismissMenus(true);
+ else if(focused){focusMode(false);$('focusView').focus({preventScroll:true})}
+});
+
 const dialog=document.querySelector('dialog');
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b)return;
  const d=b.dataset;
+ if(b.id==='focusView'){focusMode(!focused);return}
+ if(b.id==='quiz'||b.id==='reset')focusMode(false);
+ const menu=b.closest('details');
+ if(menu&&menu.id!=='threeTools')dismissMenus(true);
+ if('camera' in d)dismissMenus(true);
  if(b.id==='guide')return dialog.showModal();
  if(b.id==='close')return dialog.close();
  if(b.id==='quiz')return quiz?exit():start();

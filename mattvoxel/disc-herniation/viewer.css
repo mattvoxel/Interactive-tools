@@ -10,8 +10,6 @@ button{color:inherit;font:inherit;font-size:.9rem;justify-content:center;gap:8px
 button:hover{background:#252635;color:white}button:focus-visible,a:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
 button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none}
 nav{margin-left:auto;gap:4px}nav button{color:#cecedd}#quiz,.next{background:var(--lav);color:#1c1035;font-weight:700;margin-left:10px}#quiz:hover,.next:hover{background:#d9c8ff}
-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,28vw,405px);max-width:1900px;margin:auto}
-#viewer{display:flex;min-width:0;flex-direction:column;position:sticky;align-self:start;top:0;height:calc(100dvh - 70px);min-height:600px;background:radial-gradient(ellipse 56% 53% at 50% 44%,#181c28 0%,#090b12 85%,#090a10 100%)}
 .bar{justify-content:space-between;padding:20px 24px 0;gap:10px}
 .seg{border:1px solid var(--line);background:#0c0d15;border-radius:11px;padding:4px;gap:3px}
 .seg button{flex:1;white-space:nowrap;color:#bfc1d1;min-height:36px;padding:7px 14px;border-radius:7px}
@@ -47,31 +45,11 @@ dialog p,.refs,#practice p{font-size:1rem;line-height:1.5;margin-top:9px;color:#
 #practice h2{font-size:1.32rem;line-height:1.35;letter-spacing:-.03em}#practice{gap:17px}.option{justify-content:flex-start;min-height:48px;font-size:1rem}
 .option.correct{color:#b6f6ce;background:#123028;border-color:#378a68}.option.incorrect{background:#3e212c;color:#ffbaba;border-color:#ac656c}.option:disabled{cursor:default}
 .next{margin:0;min-height:44px}#practice p{margin:0}.endScore{font-size:2rem;color:var(--gold)}
-@media(max-height:795px) and (min-width:861px){
- header{height:58px}#viewer{height:calc(100dvh - 58px);min-height:515px}aside{min-height:calc(100dvh - 58px);padding:17px 20px 12px;gap:15px}.section h2{margin-bottom:8px}.bar{padding:14px 19px 0}#zones button{min-height:42px;padding:4px 12px}#zones svg{height:32px}#answer{min-height:112px;padding:16px 22px}#levels button{min-height:35px;padding:6px}.credit{font-size:.75rem}#caption{padding:3px 20px 12px}
-}
-@media(max-width:1100px){#hint{display:none}.bar{padding-inline:15px}.extras button{padding:8px 10px}#answer{padding:18px 21px}.resultHead{gap:9px}#answer p{font-size:.95rem}header{padding:0 18px;gap:16px}h1{padding-left:16px;font-size:1.03rem}}
-@media(max-width:860px){
- header{padding:0 14px;height:57px;gap:12px}.brand{font-size:1.1rem}.brand img{width:28px;height:28px;margin-right:6px}h1{font-size:.95rem;padding:0 0 0 12px}nav{gap:0}nav button{padding:7px 10px}nav button:not(#quiz) span{display:none}#quiz{margin-left:3px}
- main{display:block}#viewer{height:auto;min-height:0;position:relative}#stage{flex:none;height:min(63vw,54dvh)}.bar{padding:12px 14px 0}#caption{justify-content:center;padding:1px 12px 9px}#answer{min-height:0;padding:14px 18px 17px}#answer p{font-size:.94rem;margin-top:5px}
- aside{border:none;border-top:1px solid var(--line);padding:18px;min-height:0}#controls{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}#controls .section:nth-child(3){grid-column:2;grid-row:1/4}#zones button{min-height:52px}.credit{grid-column:1/-1}#practice{display:grid;grid-template-columns:1fr 1fr;gap:10px}#practice>:not(.option){grid-column:1/-1}.section h2{margin-bottom:8px}
-}
-@media(max-width:635px){
- header{gap:8px;padding:0 10px}h1{font-size:.87rem;line-height:1.2;max-width:160px;border:none;padding:0}.brand{font-size:0}.brand img{width:29px;height:29px;margin:0}#quiz{font-size:.84rem;padding:7px 10px;min-height:34px}#quiz svg{display:none}nav button{padding:6px 7px}
- .bar{padding:10px 10px 0;gap:4px}.bar button{font-size:.82rem;padding:6px 9px;min-height:32px;gap:5px}.bar .seg{padding:3px}.extras{gap:5px}.extras button{min-height:38px}.extras svg{width:17px;height:17px}#labels span{display:none}#labels{width:38px}
- #stage{height:68vw;min-height:210px;overflow:hidden}#model{width:108%;left:-4%}#caption{font-size:.78rem}
- #answer{padding:12px 15px 14px}#answer h2{font-size:1.15rem}#answer p{font-size:.89rem;line-height:1.42}.badge{font-size:.77rem;padding:4px 7px}
- #controls{display:flex;gap:14px;padding:14px 15px 20px}.section h2{font-size:.88rem;margin-bottom:7px}#zones{grid-template-columns:1fr 1fr}#zones button{font-size:.83rem;gap:6px;min-height:46px;padding:5px 8px;justify-content:center}#zones button:after{display:none}#zones svg{width:31px;height:27px}#levels button{flex:1 0 14%;font-size:.85rem;min-height:38px;padding:5px 0}#levels{gap:5px}#levels.c button{flex-basis:29%}#practice{padding:14px}#practice h2{font-size:1.1rem}#practice p{font-size:.91rem}.option{font-size:.88rem;padding:8px 10px}
-}
-@media(max-width:374px){#zones button{padding:4px;font-size:.76rem}#zones svg{width:25px}#levels button{font-size:.77rem}#normal svg{display:none}#answer h2{font-size:1rem}}
-
-
 /* Fardon zone and level controls */
 #key{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:8px 10px 12px;font-size:.84rem;color:#aeb2c4}
 #key b{color:#d0bfef;font-size:.78rem;margin-right:2px}
 #key .active,#key .active b{color:#f4eaff}
 #key .active b{border-bottom:2px solid #bca3fc}
-#controls.lumbar{gap:clamp(13px,2.1vh,25px)}
 #shape svg{width:28px;height:22px}
 #shape button,#travel button{padding:7px 4px;gap:5px}
 #sides button{padding-inline:6px}
@@ -80,63 +58,6 @@ dialog p,.refs,#practice p{font-size:1rem;line-height:1.5;margin-top:9px;color:#
 dl{margin:12px 0 0;font-size:.96rem;line-height:1.5;color:#c3c6d6}
 dt{font-weight:bold;color:#e5dafa}
 dd{margin:1px 0 10px}
-#viewer.lumbar .bar{gap:7px}
-#viewer.lumbar .extras{gap:6px}
-#viewer.lumbar .extras button{padding-inline:10px}
-@media(min-width:861px){
- #controls.lumbar .section h2{margin-bottom:8px}
- #controls.lumbar{padding-block:19px}
- #controls.lumbar #zones button{min-height:45px;padding-block:5px}
-}
-@media(min-width:861px) and (max-height:855px){
- #controls.lumbar #zones{grid-template-columns:repeat(2,minmax(0,1fr))}
- #controls.lumbar #zones button{gap:5px;font-size:.85rem;padding-inline:5px;justify-content:center}
- #controls.lumbar #zones button:after{display:none}
- #controls.lumbar #zones svg{width:30px}
- #controls.lumbar{gap:14px}
-}
-@media(min-width:861px) and (max-height:740px){
- #controls.lumbar{gap:10px;padding-block:12px}
- #controls.lumbar .section h2{margin-bottom:5px;font-size:.88rem}
- #controls.lumbar .seg button{min-height:32px;padding-block:5px}
- #controls.lumbar #zones button{min-height:37px;padding-block:1px}
- #key{padding-block:5px}
-}
-@media(max-width:1150px){
- .lumbar .extras #labels span,.lumbar .extras #normal svg{display:none}
- #viewer.lumbar .extras button{padding-inline:8px}
- .lumbar #views button{padding-inline:10px}
- #key{gap:5px 11px;font-size:.79rem}
-}
-@media(min-width:636px) and (max-width:860px){
- #controls.lumbar #shape{grid-column:1;grid-row:4}
- #controls.lumbar #travel{grid-column:2;grid-row:4}
-}
-@media(max-width:635px){
- #viewer.lumbar .bar{flex-wrap:wrap;row-gap:7px;justify-content:space-between;padding-inline:9px}
- #viewer.lumbar #views button{padding-inline:7px;font-size:.81rem}
- #viewer.lumbar .extras{gap:4px}
- #viewer.lumbar .extras button{padding-inline:7px}
- .lumbar .extras #overlay svg{display:none}
- .lumbar .extras #labels{width:31px}
- #key{display:grid;grid-template-columns:auto auto;padding:2px 0 10px;gap:4px 20px;font-size:.79rem}
- #key b{font-size:.73rem}
- #controls.lumbar{gap:13px}
- .lumbar #caption{text-align:center}
-}
-@media(max-width:402px){
- #viewer.lumbar #views button{padding-inline:5px;font-size:.78rem}
- #viewer.lumbar .extras button{padding-inline:5px;font-size:.78rem}
- #viewer.lumbar .bar{padding-inline:6px;gap:4px}
-}
-@media(max-width:355px){
- #viewer.lumbar .bar{justify-content:center;gap:5px}
- #viewer.lumbar #views{width:100%}
- #viewer.lumbar .extras{width:100%;justify-content:center}
- #viewer.lumbar .extras button{min-height:29px;flex:1}
-}
-
-
 #space,#volume,#annotations{position:absolute;inset:0;width:100%;height:100%;display:block}
 #space{overflow:hidden}
 #volume{touch-action:none;cursor:grab;user-select:none}
@@ -147,56 +68,10 @@ dd{margin:1px 0 10px}
 #zoom button{font:20px Inter,sans-serif;background:#131420b8;border:1px solid #363849;border-radius:10px;height:33px;min-height:0;width:33px;padding:0}
 #zoom button:hover{background:#29283b}
 #zoom button:disabled{opacity:.4}
-#threeTools,#layers{display:flex;align-items:center;justify-content:center;gap:14px}
-#threeTools{padding:4px 12px 10px}
-#threeTools button,#bones{font:14px Inter,sans-serif;padding:7px 10px;min-height:32px}
-#threeTools .seg{padding:3px}
-#layers{gap:6px}
 #bones,#nerves{background:#14151f;border:1px solid #363848;border-radius:9px;color:#dcdeec;cursor:pointer;min-height:40px}
 #nerves:before{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;background:#626474}
 #nerves[aria-pressed=true]:before{background:#ffcf74;box-shadow:0 0 8px #ffcc7155}
 #threeTools #nerves{min-height:40px}
-#viewer .bar{flex-wrap:wrap;gap:6px}
-#views button{gap:5px}
-@media(max-width:1210px){
- #viewer .bar .extras button{padding:7px 8px}
- #viewer .bar #views button{padding:7px 9px}
- #threeTools button,#bones{font-size:.84rem;padding:6px 7px}
-}
-@media(min-width:861px) and (max-width:1000px),(max-width:635px){
- #viewer .bar #views button{font-size:.81rem;padding:6px}
- #viewer .bar #views svg{display:none}
- #viewer .bar .extras button{font-size:.8rem;padding:6px}
- #threeTools{gap:5px}
- #threeTools button,#bones{padding:6px;font-size:.8rem}
- #viewer .bar .extras #normal svg,#viewer .bar .extras #overlay svg,#viewer .bar #labels span{display:none}
-}
-@media(max-width:635px){
- #stage.three{height:min(86vw,48dvh);min-height:258px}
- #threeTools{flex-wrap:wrap;gap:7px;padding:2px 5px 10px}
- #threeTools .seg,#layers{width:min(97%,375px)}
- #threeTools #nerves,#bones{min-height:34px;flex:1}
- #threeTools button,#threeTools #bones{font-size:.84rem}
- #threeTools #bones{text-align:center;text-align-last:center}
- #viewer .bar #views button{padding:6px 5px;font-size:.78rem}
- #viewer .bar .extras{gap:4px}
- #viewer .bar{justify-content:space-between}
- #viewer .bar #labels{width:31px}
- #zoom{right:8px;top:8px}
- #zoom button{font-size:17px;width:29px;height:29px}
- #study:has(#stage.three)~#caption{flex-direction:column;gap:4px}
- #study:has(#stage.three)~#caption #hint{display:block;font-size:.75rem}
-}
-@media(max-width:391px){
- #viewer .bar:has(#overlay:not([hidden])) #views{width:100%}
- #viewer .bar:has(#overlay:not([hidden])) .extras{width:100%}
- #viewer .bar:has(#overlay:not([hidden])) .extras button{flex:1;min-height:30px}
- #viewer .bar:has(#overlay:not([hidden])) #labels span{display:inline}
-}
-
-
-#threeTools{flex-wrap:wrap;gap:9px 16px}
-#sliders{display:flex;gap:22px;order:-1;width:min(94%,660px)}
 .range{display:grid;grid-template-columns:1fr auto;align-items:center;min-width:0;flex:1;--track:#bca0fc;--thumb:#ddcaff;--text:#d1baff}
 #sizeBox{--track:#fc9866;--thumb:#ffc09b;--text:#ffb889}
 .range label{grid-column:1;grid-row:1;color:#e4e5f4;font-size:.86rem;white-space:nowrap;cursor:pointer}
@@ -210,38 +85,6 @@ dd{margin:1px 0 10px}
 #effect{color:#e2d2ff;font-size:.85rem}
 #effect.pinched{color:#ff8991}
 #effect.pinched:before{content:"";display:inline-block;width:7px;height:7px;vertical-align:2px;border-radius:50%;background:#ff394e;box-shadow:0 0 7px #ff364d;margin-right:7px}
-@media(min-width:636px){
- #threeTools{display:grid;grid-template-columns:auto auto;justify-content:center}
- #sliders{grid-column:1/-1;justify-self:center;width:100%}
-}
-@media(max-width:1100px){
- #threeTools{gap:4px 12px}
-}
-@media(max-width:635px){
- #sliders{width:min(97%,375px);gap:16px}
- .range label,.range output{font-size:.76rem}
- .range input{height:30px}
- #effect{font-size:.77rem}
-}
-@media(max-width:355px){
- #sliders{flex-direction:column;gap:0}
- .range{display:flex;gap:8px}
- .range label{min-width:112px}
- .range output{order:3;min-width:36px}
-}
-#threeTools.flat{display:flex;padding:2px 20px 6px}
-#threeTools.flat #sliders{width:min(100%,460px)}
-#threeTools.flat #sizeBox{display:flex;gap:15px;align-items:center}
-#threeTools.flat output{order:3;min-width:42px}
-#threeTools.flat input{flex:1}
-#annotations text{user-select:none}
-@media(max-width:635px){
- #threeTools.flat{padding:2px 12px 6px}
- #threeTools.flat #sizeBox{gap:8px}
- #threeTools.flat .range label{font-size:.8rem}
-}
-
-
 /* Linked dermatome map */
 #study{display:flex;min-width:0;flex:1;min-height:0}
 #study #stage{min-width:0}
@@ -271,25 +114,6 @@ dd{margin:1px 0 10px}
 #dermaResult{font-size:1.1rem;margin:8px 0 5px}
 #dermaSites{display:grid;gap:5px;font-size:.93rem;line-height:1.35}
 #dermaDialog .dermaNote{font-size:.8rem;color:#b0b5cd;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
-@media(min-width:1051px){
- #viewer:has(#dermaPanel:not([hidden])){min-height:600px}
-}
-@media(max-width:1050px){
- #study{display:contents}
- #dermaPanel{order:2;flex:none;margin:0 14px 12px;height:137px}
- #dermaOpen{grid-template-columns:min(36%,180px) 1fr;grid-template-rows:auto 1fr;gap:5px 15px;padding:10px}
- #dermaBody{grid-row:1/3;grid-column:1}
- #dermaSummary{border:0;padding:0;align-self:center}
- #dermaHint{display:block;font-size:.8rem}
- .dermaBar{font-size:.87rem}
- #dermaTitle{font-size:.95rem}
-}
-@media(min-width:861px) and (max-width:1050px){
- #viewer:has(#dermaPanel:not([hidden])){min-height:745px}
- #dermaPanel{margin-top:6px;height:120px}
-}
-@media(max-width:635px){#dermaPanel{height:145px;margin:0 10px 8px}#dermaOpen{gap:5px 10px;padding:9px}}
-
 /* Keep each side and root together when more than one is involved. */
 #answer:has(.rootExam){padding-block:14px;display:grid;gap:12px;align-items:center;flex:none}
 #answer:has(.rootExam) p{font-size:.93rem;line-height:1.4;margin-top:6px}
@@ -311,17 +135,6 @@ dd{margin:1px 0 10px}
 .rootDetail dt{font-weight:700;color:#d2c2ff}
 .rootDetail dd{color:#e9ebf6}
 .rootDetail p{font-size:.84rem;line-height:1.4;border-top:1px solid #33364b;padding-top:8px}
-@media(min-width:1320px){
- #answer:has(.rootExam){grid-template-columns:minmax(0,1fr) minmax(460px,1.08fr);gap:20px;padding-inline:20px}
-}
-@media(min-width:861px){
- #viewer:has(.rootExam) #study{min-height:278px}
- #viewer:has(.rootExam) #stage{min-height:278px}
- #viewer:has(.rootExam) {height:auto;min-height:max(680px,calc(100dvh - 70px))}
-}
-@media(min-width:861px) and (max-width:1050px){
- #viewer:has(.rootExam){min-height:max(815px,calc(100dvh - 70px))}
-}
 @media(max-width:635px){
  #answer:has(.rootExam){padding:12px;gap:10px}
  #answer:has(.rootExam) p{font-size:.89rem}
@@ -332,4 +145,234 @@ dd{margin:1px 0 10px}
  .rootExam thead th:last-child{width:36%}
  .rootDetail{padding:10px}
  .rootDetail dl{gap:6px 9px}
+}
+
+/* Case selectors and anatomy workspace */
+body{--head:50px;--case:66px}
+header{height:var(--head);gap:16px;padding-inline:18px}
+.brand{font-size:1.12rem}.brand img{width:26px;height:26px}
+h1{font-size:1.01rem;padding-left:16px}
+nav button,#quiz{font-size:.85rem;min-height:34px;padding:6px 11px}
+main{max-width:1920px;margin:auto}
+#controls{display:flex;align-items:center;height:var(--case);gap:6px;background:#14151f;padding:7px 14px;border-bottom:1px solid #303341;position:relative;z-index:5}
+details{position:relative;min-width:0}
+summary{list-style:none;cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;line-height:1.22;white-space:nowrap;border-radius:9px;border:1px solid transparent}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
+summary:after{content:"";flex:none;width:6px;height:6px;border-right:1.6px solid #bab6cd;border-bottom:1.6px solid #bab6cd;transform:rotate(45deg);margin:0 2px 3px auto}
+details[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#controls details{flex:1 1 112px}
+#controls summary{padding:6px 10px;background:#1b1d2a;border-color:#313442}
+#controls summary:hover,#controls details[open]>summary,#threeTools[open]>summary,#threeTools summary:hover{background:#26223b;border-color:#776296}
+.fieldName{display:block;color:#b4b6cb;font-size:.73rem;font-weight:500;line-height:1.2}
+summary strong{display:block;font-size:.88rem;margin-top:3px}
+#controls #levelPick{flex-basis:96px}
+#controls #zonePick{flex-basis:182px}
+#controls #shape{flex-basis:135px}
+#zoneIcon{display:flex}
+#zoneIcon svg{width:35px;height:28px}
+#sidePick{flex:1 0 134px;padding:0 5px}
+#sidePick:has([data-side="0"]:not([hidden])){flex-basis:171px}
+#sidePick .fieldName{margin-bottom:2px}
+#sides{padding:2px;gap:2px;border-radius:8px}
+#sides button,#mid{min-height:27px;padding:4px 6px;font-size:.8125rem;border-radius:6px}
+#sizeBox{flex:1.8 1 197px;padding:2px 10px 0;gap:2px 4px}
+#sizeBox label span:last-child{display:none}
+#sizeBox label,#sizeValue{font-size:.82rem;font-weight:600}
+.choices{position:absolute;top:calc(100% + 6px);left:0;z-index:10;background:#191b29;border:1px solid #3b3f53;border-radius:13px;padding:9px;box-shadow:0 14px 38px #020309a8;width:245px;max-width:calc(100vw - 20px);max-height:60dvh;overflow:auto}
+.choices button{min-height:38px;font-size:.87rem}
+#levelPick .choices{width:265px}
+#zonePick .choices{width:236px}
+#shape .choices,#travel .choices{right:0;left:auto;width:264px}
+#zones{gap:5px}
+#zones button{min-height:41px;padding:5px 12px;font-size:.9rem}
+#zones svg{width:38px;height:28px}
+#viewer{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - var(--head) - var(--case));background:radial-gradient(ellipse 50% 56% at 40% 46%,#191d2a,#090b12 90%)}
+.bar{padding:9px 16px 0;gap:6px;position:relative;z-index:3}
+.bar .seg{padding:3px;gap:2px}
+.bar button,#threeTools summary{font-size:.84rem;min-height:34px;padding:6px 11px;gap:6px}
+.extras{gap:6px}
+#threeTools summary{border-color:#353647;background:#171924;color:#dbdbed}
+#threeTools summary svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;fill:none}
+#threeTools summary:after{margin-left:6px}
+#threeTools .choices{left:auto;right:0;width:348px;padding:14px}
+#threeTools .fieldName{font-size:.84rem;margin-bottom:7px}
+#angles button{font-size:.8rem;padding:5px 6px}
+#boneFade{margin:16px 1px 8px}
+#layers{display:flex;align-items:center;gap:10px}
+#layers>*{flex:1;padding:6px 9px;font-size:.85rem}
+#study{flex:1 0 320px;min-height:320px}
+#dermaPanel{flex-basis:clamp(244px,26vw,405px);margin:12px 16px 12px 6px}
+#dermaOpen{padding:13px}
+#dermaSummary{font-size:.88rem;line-height:1.32}
+#caption{padding:5px 18px 10px;gap:10px}
+#key{padding:3px 12px 7px;font-size:.8rem}
+#answer,#answer:has(.rootExam){padding:13px 19px;gap:14px;min-height:0;flex:none}
+#answer h2{font-size:1.15rem;letter-spacing:-.025em}
+#answer p,#answer:has(.rootExam) p{font-size:.88rem;line-height:1.4;margin-top:6px;max-width:94ch}
+.resultHead{gap:8px}
+.badge{padding:3px 7px;font-size:.77rem}
+#effect{font-size:.81rem}
+@media(min-width:960px){
+ #answer:has(.rootExam){grid-template-columns:1fr 1fr;gap:18px}
+}
+@media(min-width:861px){
+ main:has(#practice:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(282px,25vw,350px)}
+ main:has(#practice:not([hidden])) #viewer{min-height:calc(100dvh - var(--head))}
+ #practice{padding:20px 16px;gap:12px;min-height:0}
+ #practice h2{font-size:1.05rem}
+ #practice .option{font-size:.9rem;min-height:40px}
+ main:has(#practice:not([hidden])) #answer{grid-template-columns:1fr}
+ main:has(#practice:not([hidden])) #dermaPanel{flex-basis:clamp(190px,20vw,294px)}
+}
+@media(max-width:1100px){
+ #zoneIcon{display:none}
+ #controls #zonePick{flex-basis:148px}
+ #controls{padding-inline:9px;gap:4px}
+ #controls summary{padding:6px 7px;gap:5px}
+ #sizeBox{padding-inline:5px;flex-basis:157px}
+ #controls summary strong{font-size:.82rem}
+ #sidePick{padding-inline:1px;flex-basis:113px}
+ #sidePick:has([data-side="0"]:not([hidden])){flex-basis:158px}
+ #sides button{padding-inline:4px}
+ #shape .choices{right:0}
+ .bar{padding-inline:10px}
+ .bar button,#threeTools summary{padding:6px 9px}
+ .extras{gap:4px}
+ #dermaPanel{margin-right:10px}
+}
+@media(max-width:959px){
+ #controls #levelPick{flex-basis:80px}
+ #controls #regionPick{flex-basis:93px}
+ #controls #shape{flex-basis:109px}
+ #controls #travel{flex-basis:90px}
+ #controls #zonePick{flex-basis:131px}
+ #sizeBox label,#sizeValue{font-size:.75rem}
+ #controls #sizeBox{flex-basis:143px}
+ #controls .fieldName{font-size:.7rem}
+ #answer,#answer:has(.rootExam){gap:9px;padding:10px 14px}
+ #dermaPanel{flex-basis:215px}
+ #dermaSummary{font-size:.8rem}
+ #focusView span,#labels span,#normal svg{display:none}
+ .bar button,#threeTools summary{padding-inline:7px}
+ #hint{display:none}
+}
+@media(max-width:860px){
+ body{--head:46px;--case:115px}
+ header{gap:12px;padding:0 12px}
+ h1{font-size:.94rem;padding-left:12px}
+ nav{gap:2px}
+ nav button,#quiz{margin-left:0;padding:6px 8px}
+ nav button:not(#quiz) span{display:none}
+ #controls{height:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px 7px;padding:6px 10px}
+ #regionPick,#levelPick{grid-column:span 3}
+ #zonePick{grid-column:span 6}
+ #sidePick,#shape{grid-column:span 3}
+ #travel{grid-column:span 2}
+ #controls #sizeBox{grid-column:7/-1;grid-row:2}
+ #controls:not(.lumbar) #sizeBox{grid-column-start:4}
+ #controls:has(#travel:not([hidden])) #sizeBox{grid-column-start:9}
+ #zoneIcon{display:flex}
+ #levelPick .choices{left:0}
+ #zonePick .choices{left:auto;right:0}
+ #shape .choices{right:auto;left:0}
+ #dermaPanel{margin:8px 9px 8px 0}
+ #dermaOpen{padding:9px;gap:5px}
+ #study{min-height:300px;flex-basis:300px}
+ #viewer{min-height:clamp(475px,calc(100dvh - var(--head) - var(--case)),790px)}
+ #practice{border:none;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:13px;gap:9px;min-height:0}
+ #practice>:not(.option){grid-column:1/-1}
+ #practice h2{font-size:1.05rem}
+ #practice .option,#practice p{font-size:.9rem}
+ #viewer:has(+ #practice:not([hidden])){min-height:0}
+ #caption{padding:4px 14px 7px}
+ .bar{padding-top:5px}
+ .bar #views button{font-size:.8rem;padding-inline:7px}
+ #key{gap:4px 10px}
+}
+@media(max-width:680px){
+ header{gap:8px;padding-inline:9px}
+ .brand{font-size:0}.brand img{width:25px;height:25px;margin:0}
+ h1{font-size:.89rem;padding-left:0;border:0;line-height:1.15}
+ #quiz svg,#views svg,#zoneIcon,#overlay svg,#threeTools summary svg{display:none}
+ #controls{padding:5px 7px;gap:4px}
+ #controls summary{padding:5px 7px}
+ #controls .fieldName{font-size:.67rem}
+ #controls summary strong{font-size:.79rem}
+ #controls #sidePick,#shape{grid-column:span 4}
+ #sides button,#mid{padding:3px 2px;font-size:.76rem}
+ #controls #sizeBox{grid-column:9/-1}
+ #controls:not(.lumbar) #sizeBox{grid-column:5/-1}
+ #controls:has(#travel:not([hidden])) #sizeBox{grid-column:1/-1;grid-row:3;display:flex;gap:8px}
+ #controls:has(#travel:not([hidden])) #sizeBox input{min-width:0;flex:1}
+ #travel{grid-column:span 4}
+ #controls #sidePick:has([data-side="0"]:not([hidden])){grid-column:span 5}
+ #controls:has([data-side="0"]:not([hidden])) #sizeBox{grid-column-start:10}
+ #controls:has([data-side="0"]:not([hidden])) #travel{grid-column:span 3}
+ #controls:has([data-side="0"]:not([hidden])) #travel:not([hidden])+#sizeBox{grid-column:1/-1}
+ #sizeBox label span:first-child{display:none}
+ #sizeBox label span:last-child{display:inline}
+ #sizeBox input{height:25px}
+ .bar{padding:5px 7px 0;gap:4px;flex-wrap:wrap}
+ .bar .seg{gap:1px;padding:2px}
+ .bar button,.bar #views button,#threeTools summary{font-size:.77rem;min-height:33px;gap:3px;padding:5px 6px}
+ #threeTools{position:static}
+ #threeTools .choices{right:8px;top:calc(100% + 3px);padding:10px}
+ #threeTools summary:after{margin-left:2px}
+ #angles{display:grid;grid-template-columns:1fr 1fr}
+ #focusView,#labels{width:32px;padding-inline:3px}
+ .extras{gap:3px}
+ #viewer{min-height:0}
+ #study{display:contents}
+ #stage{height:min(68vw,50dvh);min-height:223px;flex:none}
+ #stage.three{height:min(86vw,48dvh);min-height:265px}
+ #dermaPanel{order:2;margin:0 9px 8px;flex:none;height:120px}
+ #dermaOpen{grid-template-columns:min(38%,175px) 1fr;grid-template-rows:auto 1fr;gap:4px 12px;padding:8px}
+ #dermaBody{grid-row:1/3;grid-column:1}
+ #dermaSummary{border:none;padding:0;align-self:center}
+ #dermaHint{display:block;font-size:.8rem}
+ #dermaTitle{font-size:.91rem}
+ #zoom{top:6px;right:8px}
+ #caption{justify-content:center;font-size:.78rem;text-align:center}
+ #answer,#answer:has(.rootExam){padding:9px 11px}
+ #answer p,#answer:has(.rootExam) p{font-size:.85rem}
+ #answer h2{font-size:1rem}
+ #key{font-size:.75rem;display:grid;grid-template-columns:auto auto;padding:4px 5px 6px}
+ #key b{font-size:.71rem}
+ .resultHead{gap:5px 8px}
+}
+@media(max-width:450px){
+ #controls:has([data-side="0"]:not([hidden])) #sizeBox{grid-row:3;grid-column:1/-1;display:flex;gap:7px}
+ #controls:has([data-side="0"]:not([hidden])) #sizeBox input{min-width:0;flex:1}
+ #controls:has([data-side="0"]:not([hidden])):not(:has(#travel:not([hidden]))) #shape{grid-column:span 7}
+ #controls summary{gap:2px;padding-inline:5px}
+ .bar{gap:4px;justify-content:space-between}
+ .bar #views button,.bar button,#threeTools summary{font-size:.76rem;padding-inline:4px}
+ #normal span{display:none}#normal svg{display:block}
+ #threeTools summary:after{display:none}
+ .bar button svg{width:16px;height:16px}
+ #practice .option{padding:7px 9px}
+}
+@media(max-width:370px){
+ #controls summary strong,#controls .fieldName{font-size:.7rem}
+ #views{flex:1 0 100%}
+ .extras{flex:1;justify-content:space-between}
+ .extras #normal span,.extras #labels span,.extras #focusView span{display:block}
+ .extras #normal svg,.extras #labels svg,.extras #focusView svg{display:none}
+ .extras #labels,.extras #focusView{width:auto}
+ .extras>button,.extras>details{flex:1}
+ #threeTools summary{justify-content:center}
+ #sides button{font-size:.69rem}
+}
+/* Focus preserves the current slice, case, zoom and rotation. */
+#focusView[aria-pressed=true]{background:#382a54;color:#f3edff;border-color:#8c70c7}
+body:has(#focusView[aria-pressed=true]) :is(header,#controls,#answer,#caption,#key,#dermaPanel,#practice){display:none}
+body:has(#focusView[aria-pressed=true]) main{display:block;max-width:none}
+body:has(#focusView[aria-pressed=true]) #viewer{height:100dvh;min-height:0}
+body:has(#focusView[aria-pressed=true]) #study{display:flex;min-height:0;flex:1}
+body:has(#focusView[aria-pressed=true]) #stage{height:auto;min-height:0;flex:1}
+@media(max-width:680px){
+ #controls #shape .choices,#controls #levelPick .choices,#controls #travel .choices{position:absolute;left:50%;right:auto;transform:translateX(-50%)}
+ #controls :is(#shape,#levelPick,#travel){position:static}
+ #controls #sizeBox{min-width:0}
 }
