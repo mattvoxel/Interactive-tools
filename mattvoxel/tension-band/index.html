@@ -85,7 +85,7 @@ body{background:var(--bg);color:#f4f5fa;margin:0}button,input{font:inherit;color
 <div class="casehead"><h2>Which fracture is potentially less stable?</h2><span class="muted">Illustrative case</span></div>
 <div class="cases" id="films"></div>
 <div class="casefoot"><button class="outline" data-answer="2">L2</button><button class="outline" data-answer="4">L4</button><span class="muted" id="prompt">Compare posterior spacing with body height. Select a diagram to enlarge it.</span></div>
-<div class="result" id="result" hidden aria-live="polite"><h3 id="answer"></h3><p class="casecopy"><b class="aqua">L2 region · B2</b> &nbsp;The horizontal fracture through the posterior elements and the widened L1–L2 interspinous space suggest distraction. The posterior ligamentous complex is also disrupted. Together these findings support posterior tension band failure.</p>
+<div class="result" id="result" hidden aria-live="polite"><h3 id="answer"></h3><p class="casecopy"><b class="aqua">L2 region · B2</b> &nbsp;The horizontal fracture through the posterior elements and the widened interspinous space suggest distraction. The posterior ligamentous complex is also disrupted. Together these findings support posterior tension band failure.</p>
 <p class="casecopy"><b class="gold">L4 · A4</b> &nbsp;The complete burst fracture involves both endplates and the posterior wall. In this schematic the posterior tension band remains continuous.</p>
 <p class="casecopy">These schematic examples are adapted from the lecture. A burst fracture can coexist with a tension band injury. Review the entire study and neurologic findings before assessing stability.</p>
 <div class="group"><button id="mark" class="outline">Hide annotations</button><button id="repeat" class="outline">Restart case</button><button class="primary" id="compare">Model the failure</button></div></div></div>
@@ -440,14 +440,14 @@ function film(i){
  const body=burst?`<g transform="translate(0 13)"><g transform="translate(0 145) scale(1 .68) translate(0 -145)" clip-path="url(#body${i})">${vb(145)}</g>
  <path d="M181 146l21 22 -9 13 13 22 M202 168l32 -6 24 9 M201 169l-28 6-17 -7-19 2 M220 165l6 14 -6 10" fill="none" stroke="#372c2a" stroke-width="4" stroke-linejoin="round"/></g>`:vb(145);
  const mark=burst?'<ellipse cx="196" cy="184" rx="78" ry="49"/>':'<ellipse cx="392" cy="234" rx="56" ry="64"/>';
- return `<svg role="img" aria-label="${tag} schematic" viewBox="20 0 470 394" style="aspect-ratio:470/394"><defs><clipPath id="body${i}"><rect x="100" y="129" width="157" height="104"/></clipPath><clipPath id="posterior${i}"><rect x="256" y="110" width="182" height="140"/></clipPath></defs>
+ return `<svg role="img" aria-label="${tag} schematic" viewBox="20 -11 470 394" style="aspect-ratio:470/394"><defs><clipPath id="body${i}"><rect x="100" y="129" width="157" height="104"/></clipPath><clipPath id="posterior${i}"><rect x="256" y="110" width="182" height="140"/></clipPath></defs>
  <g transform="rotate(${shift} 170 236)">
- ${plc([419,123],[419,228],aqua,.54)}${disc(121)}${vb(40)}
+ ${plc([419,burst?136:123],[419,228],aqua,.54)}${burst?`<g transform="translate(0 13)">${disc(121)}${vb(40)}</g>`:disc(121)+vb(40)}
  ${burst?'<g clip-path="url(#posterior'+i+')">'+vb(145)+'</g>':''}${body}
  ${burst?'':'<path d="M317 184l19 3 22 13 9 -3 24 11 24 3" fill="none" stroke="#493632" stroke-width="5"/>'}
  </g>
- ${disc(226,shift)}${vb(250)}
- ${burst?plc([419,228],[419,333],aqua):line(415,160,415,204,aqua,5)+line(419,282,419,339,aqua,5)+snap(415,204)+snap(419,282)}
+ ${burst?`<g transform="translate(0 -13)">${disc(226)}${vb(250)}</g>`:disc(226,shift)+vb(250)}
+ ${burst?plc([419,228],[419,320],aqua):line(415,160,415,204,aqua,5)+line(419,282,419,339,aqua,5)+snap(415,204)+snap(419,282)}
  <text x="47" y="194" fill="white" font-size="26" font-weight="600">${tag}</text>
  <g class="overlay" fill="none" stroke="${burst?gold:aqua}" stroke-width="3" stroke-dasharray="6 5">${mark}</g></svg>`;
 }
