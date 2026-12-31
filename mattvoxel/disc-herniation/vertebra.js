@@ -15,6 +15,7 @@ function vertebrae3D(g,p) {
  }
  const ids=p.level.split('–');
  for(let i=0;i<2;i++) {
+  if(p.single!=null&&p.single!==i)continue;
   const id=ids[i],c=p.c&&id!=='T1',sac=id==='S1',y=i?-15:15, h=y+4;
   // Vertebral body tapers in its middle and flares at the ring apophyses.
   // The posterior kidney-shaped contour matches the modeled disc margin.

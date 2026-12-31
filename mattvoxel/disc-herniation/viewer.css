@@ -187,7 +187,7 @@ summary strong{display:block;font-size:.88rem;margin-top:3px}
 #zones{gap:5px}
 #zones button{min-height:41px;padding:5px 12px;font-size:.9rem}
 #zones svg{width:38px;height:28px}
-#viewer{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - var(--head) - var(--case));background:radial-gradient(ellipse 50% 56% at 40% 46%,#191d2a,#090b12 90%)}
+#viewer{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - var(--head));background:radial-gradient(ellipse 50% 56% at 40% 46%,#191d2a,#090b12 90%)}
 .bar{padding:9px 16px 0;gap:6px;position:relative;z-index:3}
 .bar .seg{padding:3px;gap:2px}
 .bar button,#threeTools summary{font-size:.84rem;min-height:34px;padding:6px 11px;gap:6px}
@@ -279,7 +279,7 @@ summary strong{display:block;font-size:.88rem;margin-top:3px}
  #dermaPanel{margin:8px 9px 8px 0}
  #dermaOpen{padding:9px;gap:5px}
  #study{min-height:300px;flex-basis:300px}
- #viewer{min-height:clamp(475px,calc(100dvh - var(--head) - var(--case)),790px)}
+ #viewer{min-height:clamp(475px,calc(100dvh - var(--head)),790px)}
  #practice{border:none;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;padding:13px;gap:9px;min-height:0}
  #practice>:not(.option){grid-column:1/-1}
  #practice h2{font-size:1.05rem}
@@ -376,3 +376,39 @@ body:has(#focusView[aria-pressed=true]) #stage{height:auto;min-height:0;flex:1}
  #controls :is(#shape,#levelPick,#travel){position:static}
  #controls #sizeBox{min-width:0}
 }
+
+/* The builder stays below the image and opens back toward the image. */
+#controls{border-block:1px solid var(--line);flex:none;z-index:2}
+#controls details:not(.openDown) .choices{bottom:calc(100% + 6px);top:auto}
+#controls summary:after{transform:rotate(225deg);margin-top:6px}
+#controls details[open] summary:after{transform:rotate(45deg);margin-top:0}
+#field button{padding-inline:11px}
+#field [aria-pressed=true]{background:#1d354a;color:#c3e7ff;border-color:#395e80}
+#layers{gap:6px}
+#layers #xray,#layers #nerves{padding-inline:6px;white-space:nowrap}
+#layers #xray{background:#151620;border-color:#44475a;min-height:40px}
+#layers #xray[aria-pressed=true]{background:#203e52;color:#cdeeff;border-color:#5687a9}
+#layers #bones{flex:1.25;min-width:0;padding:6px}
+.bar{flex-wrap:wrap}
+@media(max-width:1000px){
+ #views button,#field button{font-size:.8rem;padding-inline:7px}
+ .extras #focusView span,.extras #labels span,.extras #normal svg{display:none}
+}
+@media(min-width:861px) and (max-width:1190px){
+ main:has(#practice:not([hidden])) .bar #field{order:3}
+ main:has(#practice:not([hidden])) .bar{justify-content:center}
+ main:has(#practice:not([hidden])) #threeTools{position:static}
+ main:has(#practice:not([hidden])) #threeTools .choices{right:10px}
+}
+@media(max-width:790px){
+ #viewer .bar #field{order:3;flex:1 0 100%;max-width:360px;margin:auto}
+ #viewer .bar #field button{padding-block:3px;min-height:27px}
+}
+@media(max-width:680px){
+ #controls{padding-block:6px}
+ #layers #bones{font-size:.78rem}
+ #field button{font-size:.78rem}
+ #stage.three{height:clamp(285px,50dvh,490px)}
+ #viewer:has(#wholeSpine[aria-pressed=true]) #stage.three{height:clamp(320px,54dvh,545px)}
+}
+body:has(#focusView[aria-pressed=true]) #viewer #study #stage.three{height:auto}

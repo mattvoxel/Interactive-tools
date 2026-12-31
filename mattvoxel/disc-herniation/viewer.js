@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id), model=$('model');
 const levels={l:['L1–L2','L2–L3','L3–L4','L4–L5','L5–S1'],c:['C2–C3','C3–C4','C4–C5','C5–C6','C6–C7','C7–T1']};
 const zones={l:['Central','Subarticular','Foraminal','Extraforaminal'],c:['Central','Posterolateral','Foraminal']};
-const initial=()=>({r:'l',l:3,c:3,z:1,s:1,plane:3,size:75,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
+const initial=()=>({r:'l',whole:true,l:3,c:3,z:1,s:1,plane:3,size:75,labels:true,norm:false,centralSide:0,morph:"protrusion",migration:"none",zones:true});
 let state=initial(), quiz=null, drag=null;
 function scenario(){
  const {r,z,s,plane,labels}=state,size=state.size,norm=state.norm||!size,i=state[r],c=r==='c',level=levels[r][i];
@@ -44,7 +44,7 @@ function scenario(){
   detail='The '+down+' and more caudal roots may be affected'+(centralSide?' near the '+side.toLowerCase()+' lateral recess.':' on either side.')+' Follow each root through the thecal sac to check for compression.';
  }
  if(norm)detail=c?`The ${ex} root exits through the ${level} foramen. The cord lies posterior to the disc.`:`At ${level}, ${ex} exits through the foramen while ${down} descends through the lateral recess.`;
- return {size,c,z,s,ex,down,centralSide,morph,migration,moved,zones:!c&&state.zones&&!quiz,level,high,norm,labels,blind,plane,compact:model.clientWidth<620,name,badge,caption,detail};
+ return {whole:state.whole,size,c,z,s,ex,down,centralSide,morph,migration,moved,zones:!c&&state.zones&&!quiz,level,high,norm,labels,blind,plane,compact:model.clientWidth<620,name,badge,caption,detail};
 }
 function sizeControl(){
  const amount=state.norm?0:state.size;
@@ -180,13 +180,16 @@ function draw(resizing=false){
  const three=p.plane===3;
  let effect='';
  $('space').hidden=$('angles').hidden=$('layers').hidden=$('boneFade').hidden=!three;
+ $('field').hidden=!three;
+ $('wholeSpine').textContent=p.c?'Full cervical':'Full lumbar';
+ press('wholeSpine',p.whole);press('discDetail',!p.whole);
  $('threeTools').hidden=!three;
  if(!three)$('threeTools').open=false;
  sizeControl();
  model.style.display=three?'none':'block';
  $('stage').classList.toggle('three',three);
  if(three){
-  $('volume').setAttribute('aria-label','Rotatable 3D model · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
+  $('volume').setAttribute('aria-label','Rotatable 3D model · '+(p.whole?$('wholeSpine').textContent:'Disc detail')+' · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
   const response=p.response=Spine3D.show(p,resizing);
   if(!p.norm&&!p.blind)effect=effectText(p,response);
  }else{
@@ -338,6 +341,14 @@ function focusMode(value){
  $('focusView').setAttribute('aria-label',caption);
  $('focusView').querySelector('span').textContent=value?'Exit focus':'Focus';
 }
+// Open toward the available space on short screens and scrolled pages.
+document.querySelectorAll('#controls details').forEach(menu=>menu.addEventListener('toggle',()=>{
+ if(!menu.open)return;
+ const el=menu.querySelector('.choices'),r=menu.querySelector('summary').getBoundingClientRect();
+ const top=r.top-12,bottom=window.innerHeight-r.bottom-12;
+ menu.classList.toggle('openDown',bottom>top);
+ el.style.maxHeight=Math.max(80,Math.max(top,bottom))+'px';
+}));
 document.addEventListener('pointerdown',e=>dismissMenus(false,e.target.closest('details')));
 document.addEventListener('focusin',e=>dismissMenus(false,e.target.closest('details')));
 document.addEventListener('keydown',e=>{
@@ -355,7 +366,14 @@ document.addEventListener('click',e=>{
  if(b.id==='quiz'||b.id==='reset')focusMode(false);
  const menu=b.closest('details');
  if(menu&&menu.id!=='threeTools')dismissMenus(true);
- if('camera' in d)dismissMenus(true);
+ if('camera' in d){
+  dismissMenus(true);
+  if(d.camera==='top'&&state.whole){state.whole=false;draw()}
+  return;
+ }
+ if(b.id==='wholeSpine'||b.id==='discDetail'){
+  state.whole=b.id==='wholeSpine';draw();return;
+ }
  if(b.id==='guide')return dialog.showModal();
  if(b.id==='close')return dialog.close();
  if(b.id==='quiz')return quiz?exit():start();

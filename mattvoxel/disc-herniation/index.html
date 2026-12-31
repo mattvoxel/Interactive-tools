@@ -7,15 +7,15 @@
 <meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in a rotatable 3D model and linked diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css?v=9">
+<link rel="stylesheet" href="viewer.css?v=10">
 <script defer src="anatomy.js?v=6"></script>
 <script defer src="lumbar-axial.js?v=6"></script>
 <script defer src="lumbar-course.js?v=6"></script>
 <script defer src="lumbar-coronal.js?v=6"></script>
-<script defer src="vertebra.js?v=6"></script>
-<script defer src="spine3d.js?v=6"></script>
+<script defer src="vertebra.js?v=10"></script>
+<script defer src="spine3d.js?v=10"></script>
 <script defer src="dermatome.js?v=1"></script>
-<script defer src="viewer.js?v=9"></script>
+<script defer src="viewer.js?v=10"></script>
 </head>
 <body>
 <header>
@@ -27,35 +27,24 @@
 <button id="quiz" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg><span>Quiz</span></button>
 </nav></header>
 <main>
-<section id="controls" aria-label="Disc settings">
-<details id="regionPick" name="case-setting"><summary><span><span class="fieldName">Region</span><strong id="regionPickText"></strong></span></summary><div class="choices"><div id="regions" class="seg" role="group" aria-label="Spine region"><button data-region="c">Cervical</button><button data-region="l">Lumbar</button></div></div></details>
-<details id="levelPick" name="case-setting"><summary><span><span class="fieldName">Disc level</span><strong id="levelPickText"></strong></span></summary><div class="choices"><div id="levels" role="group" aria-label="Disc level"></div></div></details>
-<details id="zonePick" name="case-setting"><summary><span id="zoneIcon" aria-hidden="true"></span><span><span class="fieldName">Zone</span><strong id="zonePickText"></strong></span></summary><div class="choices"><div id="zones" role="group" aria-label="Herniation location"></div></div></details>
-<div id="sidePick"><span class="fieldName">Patient side</span><div id="sides" class="seg" role="group" aria-label="Patient side"><button data-side="-1">Right</button><button data-side="0" hidden>Midline</button><button data-side="1">Left</button><span id="mid" hidden>Midline</span></div></div>
-<details id="shape" name="case-setting"><summary><span><span class="fieldName">Morphology</span><strong id="shapeText"></strong></span></summary><div class="choices"><div class="seg" role="group" aria-label="Morphology"><button data-morph="protrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M3 17Q16 -7 29 17Z" fill="#f37b72" stroke="none"/></svg>Protrusion</button><button data-morph="extrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M11 17C13 13 4 13 6 7C8 -1 24 -1 26 7C28 13 19 13 21 17Z" fill="#f37b72" stroke="none"/></svg>Extrusion</button></div></div></details>
-<details id="travel" name="case-setting" hidden><summary><span><span class="fieldName">Migration</span><strong id="travelText"></strong></span></summary><div class="choices"><div class="seg" role="group" aria-label="Migration"><button data-migration="none">None</button><button data-migration="cranial">Cranial</button><button data-migration="caudal">Caudal</button></div></div></details>
-<div id="sizeBox" class="range">
-<label for="herniaSize" aria-label="Herniation size"><span>Herniation size</span><span aria-hidden="true">Size</span></label>
-<output id="sizeValue" for="herniaSize">75%</output>
-<input id="herniaSize" aria-describedby="sizeNote" type="range" min="0" max="100" step="1" value="75">
-</div>
-</section>
-
 <section id="viewer" aria-label="Interactive spine illustration">
 <div class="bar">
 <div class="seg" id="views" role="group" aria-label="Diagram view"><button data-plane="3"><svg viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5m-10 5v10"/></svg>3D</button><button data-plane="0">Axial</button><button id="sagittal" data-plane="1">Sagittal</button><button id="coronal" data-plane="2">Coronal</button></div>
+<div id="field" class="seg" role="group" aria-label="3D field of view">
+<button id="wholeSpine" aria-pressed="true">Full lumbar</button>
+<button id="discDetail" aria-pressed="false">Disc detail</button></div>
 <div class="extras">
 <details id="threeTools" hidden>
-<summary title="Camera angle, bones and nerves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>3D tools</summary>
+<summary title="Camera angle, virtual X-ray, bones and nerves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>3D tools</summary>
 <div class="choices">
 <span class="fieldName">Camera angle</span>
 <div id="angles" class="seg" role="group" aria-label="Camera angle"><button data-camera="oblique">Oblique</button><button data-camera="back">Posterior</button><button data-camera="side">Lateral</button><button data-camera="top">Inferior</button></div>
 <div id="boneFade" class="range">
 <label for="transparency">Bone transparency</label>
-<input id="transparency" type="range" min="0" max="100" step="1" value="65">
-<output id="boneValue" for="transparency">65%</output>
+<input id="transparency" type="range" min="0" max="100" step="1" value="52">
+<output id="boneValue" for="transparency">52%</output>
 </div>
-<div id="layers"><select id="bones" aria-label="Bone visibility"><option value="1">Cutaway</option><option value="2" selected>Full bone</option><option value="0">Hide bone</option></select>
+<div id="layers"><button id="xray" aria-pressed="true" title="Toggle virtual X-ray bone overlay">X-ray</button><select id="bones" aria-label="Bone visibility"><option value="1">Cutaway</option><option value="2" selected>Full bone</option><option value="0">Hide bone</option></select>
 <button id="nerves" aria-pressed="true">Nerves</button></div>
 </div>
 </details>
@@ -79,6 +68,20 @@
 </div>
 <div id="key" hidden></div>
 <div id="caption"><span id="acq"></span><span id="hint">Select a point along the back of the disc</span></div>
+<section id="controls" aria-label="Disc settings">
+<details id="regionPick" name="case-setting"><summary><span><span class="fieldName">Region</span><strong id="regionPickText"></strong></span></summary><div class="choices"><div id="regions" class="seg" role="group" aria-label="Spine region"><button data-region="c">Cervical</button><button data-region="l">Lumbar</button></div></div></details>
+<details id="levelPick" name="case-setting"><summary><span><span class="fieldName">Disc level</span><strong id="levelPickText"></strong></span></summary><div class="choices"><div id="levels" role="group" aria-label="Disc level"></div></div></details>
+<details id="zonePick" name="case-setting"><summary><span id="zoneIcon" aria-hidden="true"></span><span><span class="fieldName">Zone</span><strong id="zonePickText"></strong></span></summary><div class="choices"><div id="zones" role="group" aria-label="Herniation location"></div></div></details>
+<div id="sidePick"><span class="fieldName">Patient side</span><div id="sides" class="seg" role="group" aria-label="Patient side"><button data-side="-1">Right</button><button data-side="0" hidden>Midline</button><button data-side="1">Left</button><span id="mid" hidden>Midline</span></div></div>
+<details id="shape" name="case-setting"><summary><span><span class="fieldName">Morphology</span><strong id="shapeText"></strong></span></summary><div class="choices"><div class="seg" role="group" aria-label="Morphology"><button data-morph="protrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M3 17Q16 -7 29 17Z" fill="#f37b72" stroke="none"/></svg>Protrusion</button><button data-morph="extrusion"><svg viewBox="0 0 32 22"><path d="M1 17H31"/><path d="M11 17C13 13 4 13 6 7C8 -1 24 -1 26 7C28 13 19 13 21 17Z" fill="#f37b72" stroke="none"/></svg>Extrusion</button></div></div></details>
+<details id="travel" name="case-setting" hidden><summary><span><span class="fieldName">Migration</span><strong id="travelText"></strong></span></summary><div class="choices"><div class="seg" role="group" aria-label="Migration"><button data-migration="none">None</button><button data-migration="cranial">Cranial</button><button data-migration="caudal">Caudal</button></div></div></details>
+<div id="sizeBox" class="range">
+<label for="herniaSize" aria-label="Herniation size"><span>Herniation size</span><span aria-hidden="true">Size</span></label>
+<output id="sizeValue" for="herniaSize">75%</output>
+<input id="herniaSize" aria-describedby="sizeNote" type="range" min="0" max="100" step="1" value="75">
+</div>
+</section>
+
 <section id="answer" aria-live="polite"></section>
 </section>
 <aside id="practice" hidden></aside>
@@ -89,10 +92,12 @@
 <h2 id="guideHeading">Finding the root at risk</h2>
 <p>Schematic anatomy · For teaching only</p>
 <h3>Exploring the 3D model</h3>
-<p>Open a setting above the model to change the case. Use <b>3D tools</b> for camera angles, bone transparency and nerve visibility. Select <b>Focus</b> for a larger anatomy view. Select <b>Exit focus</b> or press Escape to restore the case and findings.</p>
+<p>Build the case below the model. Choose the region, disc, zone and side, then adjust the herniation size. Use <b>3D tools</b> for camera angles, bone transparency and nerve visibility. Select <b>Focus</b> for a larger anatomy view. Select <b>Exit focus</b> or press Escape to restore the case and findings.</p>
+<p><b>Full lumbar</b> shows L1 through the upper sacrum. <b>Full cervical</b> shows the C1 ring through T1. The selected disc is blue. Choose <b>Disc detail</b> to isolate it and its two adjacent vertebrae. The inferior preset also opens this close view. The axial, sagittal and coronal drawings focus on the selected level.</p>
+<p><b>Virtual X-ray</b> is a schematic projection of the 3D bone surfaces. Overlapping contours appear brighter. The disc, herniation and neural tissues are colored teaching overlays. Turn off <b>X-ray</b> in 3D tools for shaded bone.</p>
 <p>Drag to rotate. Pinch or scroll to zoom. Use the arrow keys and + or − with the model focused. Double-click or press Home to return to the oblique view. The orientation letters follow the patient as you rotate.</p>
 <p id="sizeNote">Adjust <b>Herniation size</b> in any view to watch the orange disc material approach and displace nearby roots. A red segment marks the pinch. It widens across the root and flattens in the direction of pressure. The percentage controls relative size in this schematic. It does not measure stenosis or predict clinical compression. In this model the root swells on both sides of the pinch. Swelling varies in real cases. Switch views to follow the same root at the same size.</p>
-<p>Slide <b>Bone transparency</b> from 0% (opaque) to 100% (hidden) to trace the roots through the vertebrae. Cutaway removes the posterior arch. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
+<p>Slide <b>Bone transparency</b> from 0% (strongest overlay) to 100% (hidden) to trace the roots through the vertebrae. Cutaway removes the posterior arch. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
 <p>Choose a disc level and location, or drag along the posterior disc margin in the axial view. In axial and coronal views, the patient’s right is on screen left. Choose <b>Extrusion</b> in a central or subarticular zone to explore migration. Select <b>Normal</b> to compare the same level without a herniation.</p>
 <h3>Lumbar zones and levels</h3>
 <p>The lumbar maps follow Fardon et al., <i>Lumbar disc nomenclature, version 2.0</i> (NASS, ASSR and ASNR, 2014). Compare the axial and coronal zones in Figure 11 with the sagittal and coronal levels in Figure 12.</p>
