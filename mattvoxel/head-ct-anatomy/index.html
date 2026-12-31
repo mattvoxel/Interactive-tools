@@ -84,6 +84,36 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 #percent{width:4ch;text-align:right;color:#dfd7fd}
 @media(max-width:960px){.layers strong{display:none}.layers select{width:185px}.layers{gap:5px}.layers button{padding:4px 7px}}
 @media(max-width:760px){.layers{display:grid;grid-template-columns:1fr 1fr;margin:1px 0 6px}.layers select,.layers label{width:100%;min-width:0;font-size:12px}.layers label{gap:4px}.layers button{gap:5px;font-size:12px;padding:4px}.layers select{padding:4px}#strength{min-width:32px;width:100%;flex:1}}
+#lobes{--tone:#c4a7ff;--faint:#281f40}
+#lobes:before{background:conic-gradient(#5baaff 20%,#ffd14f 0 40%,#fc759c 0 60%,#9e7bff 0 80%,#6ee794 0);border:0;width:12px;height:12px}
+#lobeBar,#legend,#deepNav{display:flex;align-items:center;gap:6px}
+#lobeBar{flex-wrap:wrap;margin:-3px 0 10px}
+#lobeBar select,#deepNav button,#legend button{min-height:30px;font-size:12px;padding:4px 9px;border:1px solid #353645}
+#legend{flex-wrap:wrap}
+#legend button{--tint:#c8afff;gap:6px;color:#edeef8;background:#12131c}
+#legend button:not(:first-child):before{content:"";width:9px;height:9px;border-radius:3px;background:var(--tint)}
+#legend button[aria-pressed=true],#legend button:hover,#deepNav button[aria-pressed=true]{border-color:var(--tint,#bfa4ff);background:color-mix(in srgb,var(--tint,#c2a3ff) 15%,#15141d);color:white}
+#hemisphere{margin-left:auto}
+#lobeBar[aria-busy=true]{opacity:.62}
+#deepNav{gap:3px;color:#c2bdd1;font-size:12px;margin-left:6px}
+#deepNav button{font:600 12px/1.3 system-ui;padding:4px 8px;min-width:30px}
+#deepNav span{margin-right:4px}
+#deepNav button:before{display:none}
+#deepNav button:hover{background:#262331}
+@media(max-width:1100px){.layers strong{display:none}#deepNav{margin-left:0}.layers select{width:173px}.layers{gap:5px}.layers button{padding:4px 7px}#strength{width:95px}}
+@media(max-width:960px){#deepNav{order:5}.layers label{margin-left:0}#deepNav span{font-size:11px}.layers select{width:155px}#lobeBar{gap:5px}#legend button{padding:3px 6px}}
+@media(max-width:760px){
+ .layers{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .layers>button{grid-column:span 2;min-width:0}
+ .layers select,.layers label{grid-column:span 3;width:100%}
+ #deepNav{grid-column:span 6;justify-content:center;gap:6px}
+ #deepNav span{font-size:12px}#deepNav button{min-height:27px;padding:3px 12px}
+ #lobeBar{margin:2px 0 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #legend{grid-column:span 2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #hemisphere,#palette{width:100%}
+ #strength{width:100%;flex:1}
+}
+@media(max-width:370px){.layers>button{font-size:11px;gap:3px;padding:2px}.layers button:before{width:7px;height:7px}}
 </style>
 </head>
 <body>
@@ -109,8 +139,15 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
    <strong>Overlays</strong>
    <button id="cisterns" aria-pressed="true" title="Toggle the cistern overlay">Basal cisterns</button>
    <button id="fissures" aria-pressed="true" title="Toggle the fissure overlay">Major fissures</button>
-   <select id="isolate" title="Isolate a structure and center all three views" aria-label="Isolate one structure"><option value="0">Show all structures</option><option value="-1">Cisterns only</option><option value="-2">Fissures only</option><option value="-3">Overlays off</option></select>
+   <button id="lobes" aria-pressed="false" aria-expanded="false" aria-controls="lobeBar" title="Show the cerebral lobes">Lobes</button>
+   <select id="isolate" title="Isolate a structure and center all three views" aria-label="Isolate one structure"><option value="0">Show all structures</option><option value="-4">Lobes only</option><option value="-6">Cisterns + fissures</option><option value="-5" disabled>Custom layers</option><option value="-1">Cisterns only</option><option value="-2">Fissures only</option><option value="-3">Overlays off</option></select>
    <label for="strength">Opacity <input id="strength" type="range" min="0" max="90" step="1" value="48"><output class="mono" id="percent" for="strength">48%</output></label>
+   <div id="deepNav" role="group" aria-label="Basal ganglia detail"><span>Basal ganglia</span><button id="bgR" title="Zoom to right basal ganglia" aria-label="Right basal ganglia">R</button><button id="bgL" title="Zoom to left basal ganglia" aria-label="Left basal ganglia">L</button></div>
+ </section>
+ <section id="lobeBar" aria-label="Cerebral lobe settings" hidden>
+  <div id="legend" role="group" aria-label="Select a lobe"></div>
+  <select id="hemisphere" aria-label="Patient hemisphere"><option value="0">Both sides</option><option value="1">Right only</option><option value="2">Left only</option></select>
+  <select id="palette" aria-label="Lobe colors"></select>
  </section>
  <div class="small" id="tabs"></div>
  <div class="planes" id="planes"></div>
@@ -121,7 +158,7 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
  <div class="step"><button id="prev" data-icon="back" aria-label="Previous landmark"></button><span class="mono" id="progress"></span><button id="next" data-icon="next" aria-label="Next landmark"></button></div></div>
  </section>
  <div class="editline" hidden id="editing"><span>Move the crosshairs to the corrected position in any plane.</span><button id="undo">Original</button><button id="cancel">Cancel</button><button class="strong" id="save">Save point</button></div>
- <div class="instructions"><span data-icon="mouse">Scroll to change slices</span><span data-icon="point">Click or drag to position</span><span data-icon="expand">Double-click to enlarge</span><span class="push"></span><span>Noncontrast CT · 321 images · 0.75 mm</span></div>
+ <div class="instructions"><span data-icon="mouse">Scroll to change slices</span><span data-icon="point">Click or drag to position</span><span data-icon="expand">Double-click for detail</span><span class="push"></span><span>Noncontrast CT · 321 images · 0.75 mm</span></div>
  <section class="library" id="library" aria-label="Landmark index">
    <div class="libhead"><h2>Landmarks <span id="amount"></span></h2><span class="push"></span><button id="export" data-icon="down" hidden>Export edits</button><label class="find" data-icon="search"><input type="search" id="search" autocomplete="off" placeholder="Find a structure" aria-label="Find a structure"></label></div>
    <div id="filters"></div>
@@ -131,12 +168,15 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 </main>
 <dialog id="guide"><div class="dhead"><h2>Viewer guide</h2><button id="close" aria-label="Close guide" data-icon="x"></button></div>
 <h3>Explore a landmark</h3><p>Choose a structure in the index or select a label on the scan. The three views meet at the same voxel. Gold marks the selected point. Other labels identify landmarks within the displayed slab for the current window. For clarity, only a few names appear at once. Use the index to jump to any marked point.</p>
-<h3>Explore the overlays</h3><p>Teal marks the cisterns. Amber marks the Sylvian, interhemispheric and transverse cerebral fissures. Toggle either layer or press <b>O</b> to compare with the uncolored CT. Choose a structure in the overlay menu to isolate it and center all three views. Choose <b>Show all structures</b> to restore both layers.</p>
+<h3>Basal ganglia detail</h3><p>Choose <b>R</b> or <b>L</b> beside Basal ganglia for a close view of that side. At 175% zoom and above, the viewer can show more landmarks, including the putamen, globus pallidus, caudate and adjacent white matter. ALIC and PLIC denote the anterior and posterior limbs of the internal capsule. Some deep markers follow adjacent slices using estimated positions. Adjusting a marker replaces its track with one fixed point.</p>
+<h3>Cerebral lobes</h3><p>Select <b>Lobes</b> for a color map. Select a color to isolate a lobe and center the views. Choose <b>All</b> to restore the five regions. The side menu uses the patient’s right and left. Use the palette to change the colors. Cisterns and fissures can be added separately.</p>
+<p>The map includes underlying white matter. It approximates the central and lateral sulci and the medial parieto-occipital sulcus. The lateral occipital boundary is estimated toward the preoccipital notch. Deep nuclei, ventricles and posterior fossa are intentionally left uncolored. The map is for orientation only.</p>
+<h3>Explore the overlays</h3><p>Teal marks the cisterns. Amber marks the Sylvian, interhemispheric and transverse cerebral fissures. Toggle either layer or press <b>O</b> to compare with the uncolored CT. Choose a structure in the overlay menu to isolate it and center all three views. Choose <b>Show all structures</b> to restore all three layers.</p>
 <p>The colors are approximate teaching guides drawn on this scan. Each slab shows the overlay at its central slice. Smoothing affects only the colored edges. Small branches and indistinct boundaries may be omitted. The interhemispheric fissure appears fainter in the sagittal plane to preserve detail. Adjust moves only the landmark point. Overlay boundaries stay fixed.</p>
-<h3>Navigate the scan</h3><p>Scroll over a view, drag its slider or use the arrow keys to step through slices. Colored ticks indicate labeled slices. Drag on the CT to move all three views. Double-click a panel or use its expand button to study it alone. Zoom centers on the crosshairs.</p>
+<h3>Navigate the scan</h3><p>Scroll over a view, drag its slider or use the arrow keys to step through slices. Colored ticks indicate labeled slices. Drag on the CT to move all three views. Double-click or double-tap the CT to zoom to that spot. Repeat to return to 100%. Use the expand button to study one plane alone.</p>
 <p>On a phone, switch planes above the image. Use the slider to scroll. Keyboard shortcuts include <b>L</b> for labels, <b>C</b> for crosshairs, <b>/</b> to search and <b>Esc</b> to return.</p>
 <h3>Review the labels</h3><p>Choose <b>Adjust</b> to relocate a point. Use two views to set its position, then save. Edits stay in this browser where local storage is available. Export your corrections as JSON to keep a copy. Reset restores the view without deleting your edits.</p>
-<h3>About the data</h3><p>Noncontrast head CT · Hr36 · 512 × 512 × 321 · 230 mm field of view. Axial images are ordered from inferior to superior. Coronal and sagittal views use a 0.5 mm image interval and 0.449 mm in-plane spacing. Slice numbers start at 1.</p><p>Thin shows one sample. Thicker views average adjacent samples. The facial surface and external ears have been masked. This teaching volume retains soft tissue detail and compresses values outside the brain range. It is unsuitable for diagnosis or quantitative measurements. Each marker identifies a single point within a structure.</p>
+<h3>About the data</h3><p>Noncontrast head CT · Hr36 · 512 × 512 × 321 · 230 mm field of view. Axial images are ordered from inferior to superior. Coronal and sagittal views use a 0.5 mm image interval and 0.449 mm in-plane spacing. Slice numbers start at 1.</p><p>Thin shows one sample. Thicker views average adjacent samples. The facial surface and external ears have been masked. This teaching volume retains soft tissue detail and compresses values outside the brain range. It is unsuitable for diagnosis or quantitative measurements. Marker positions are approximate.</p>
 <p>The CT and overlays load from MattVoxel. No patient headers are included. Label adjustments stay in this browser.</p></dialog>
 <div id="notice" role="status" hidden></div>
 <div id="loading"><div class="spinner"></div><b>Preparing CT views</b><progress max="321" value="0"></progress></div>
@@ -215,6 +255,39 @@ group=3;
 both('Sylvian fissure','Sylvian fissure',[171,211,112],[343,222,125],887,887,'Follow the lateral fissure between the temporal lobe and the frontal and parietal opercula. The insula lies deep to it.');
 point('Interhemispheric fissure','Interhemispheric',253,130,143,877,'Look between the cerebral hemispheres along the falx. Follow the fissure above the corpus callosum.');
 point('Transverse cerebral fissure','Transverse fissure',261,344,122,779,'On the sagittal view, follow the cleft between the occipital lobes and the superior cerebellum along the tentorium.');
+// Append landmarks so pre-existing saved adjustments retain their original IDs.
+group=3;
+both('parietal lobe','parietal',[174,306,202],[337,306,202],777,777,'Trace the convexity behind the central sulcus and above the posterior Sylvian fissure.');
+group=2;
+both('globus pallidus','globus pallidus',[214,221,130],[296,221,130],989,989,'The globus pallidus lies medial to the putamen and lateral to the internal capsule. Together the putamen and pallidum form the lentiform nucleus.');
+both('anterior limb of internal capsule','ALIC',[222,206,130],[287,204,130],988,988,'The anterior limb runs between the caudate head medially and the lentiform nucleus laterally.');
+both('genu of internal capsule','IC genu',[236,220,130],[274,220,130],888,888,'Look for the bend between the anterior and posterior limbs of the internal capsule, near the lateral ventricle.');
+both('external capsule','ext. capsule',[188,223,130],[324,220,130],777,777,'Look for the thin white matter band immediately lateral to the putamen. Its margins can be subtle on CT.');
+both('caudate body','caudate body',[224,228,154],[286,228,154],988,988,'Follow the caudate posteriorly along the lateral wall of the body of the lateral ventricle.');
+// Short teaching tracks on adjacent axial sections, paired in patient right/left order.
+// Each anchor is [axial index, right x, right y, left x, left y].
+const tracks=[
+ [21,[[120,231,195,278,197],[130,230,193,279,190],[141,230,193,280,190],[149,227,198,282,198]]],
+ [23,[[116,202,214,309,212],[130,198,211,311,209],[141,204,216,308,214],[148,207,217,307,216]]],
+ [25,[[116,235,249,278,249],[130,233,254,280,254],[142,234,252,279,252],[150,235,254,278,254]]],
+ [27,[[119,215,242,297,242],[130,211,246,301,245],[141,211,242,301,242],[148,211,242,300,241]]],
+ [76,[[117,216,219,294,218],[130,214,221,296,221],[139,214,222,297,222]]],
+ [78,[[121,222,207,288,205],[130,222,206,287,204],[143,220,206,290,205]]],
+ [80,[[123,235,219,275,219],[130,236,220,274,220],[141,231,222,278,224]]],
+ [82,[[119,187,222,325,218],[130,188,223,324,220],[141,193,221,322,219]]],
+ [84,[[150,226,224,284,224],[154,224,228,286,228],[164,223,229,288,228]]]
+];
+const deepTrack=new Map();
+for(const [id,anchors] of tracks)for(let s=0;s<2;s++)deepTrack.set(id+s,anchors.map(a=>[a[1+s*2],a[2+s*2],a[0]]));
+function onTrack(pt,z){
+ const a=deepTrack.get(pt.id);
+ if(!a||edits[pt.id]||z<a[0][2]||z>a.at(-1)[2])return locationOf(pt);
+ for(let j=1;j<a.length;j++)if(z<=a[j][2]){
+  const l=a[j-1],h=a[j],t=(z-l[2])/(h[2]-l[2]);
+  return [Math.round(l[0]+t*(h[0]-l[0])),Math.round(l[1]+t*(h[1]-l[1])),z]
+ }
+ return locationOf(pt)
+}
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)], clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),pad=n=>String(n).padStart(2,'0');
 const icons={
  help:'M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M9 9a3 3 0 1 1 4.6 2.5q-1.6.9-1.6 2.5M12 17v.2',reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
@@ -269,7 +342,28 @@ function makeView(d,i){
  active(i);stage.setPointerCapture(e.pointerId);drag={rect:stage.getBoundingClientRect(),transform:p.g,pid:e.pointerId};p.hold=drag.transform;place(e)};
  stage.onpointermove=e=>{if(drag&&drag.pid===e.pointerId)place(e)};
  stage.onlostpointercapture=()=>{drag=null;p.hold=null;requestDraw()};
- stage.ondblclick=e=>{if(!e.target.closest('button'))expand(i)};
+ let touch=null,lastTap=null;
+ function detailZoom(e){
+  if(view.editing||!p.g||e.target.closest('button'))return;
+  active(i);
+  if(view.zoom>=1.75){zoom(0);return}
+  const rect=stage.getBoundingClientRect(),g=p.g;
+  const x=Math.floor((e.clientX-rect.left-g.left)/g.sx),y=Math.floor((e.clientY-rect.top-g.top)/g.sy);
+  view.xyz[u]=clamp(x,0,sizes[u]-1);view.xyz[v]=clamp(v===2?sizes[v]-1-y:y,0,sizes[v]-1);
+  view.zoom=2.75;render()
+ }
+ stage.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&!e.target.closest('button'))touch=[e.clientX,e.clientY,e.timeStamp]
+ });
+ stage.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='touch'||!touch)return;
+  const [x,y,t]=touch;touch=null;
+  if(Math.hypot(x-e.clientX,y-e.clientY)>12||e.timeStamp-t>350){lastTap=null;return}
+  if(lastTap&&t-lastTap[2]<330&&Math.hypot(x-lastTap[0],y-lastTap[1])<20){
+   lastTap=null;p.touchZoom=e.timeStamp;detailZoom(e)
+  }else lastTap=[x,y,t]
+ });
+ stage.ondblclick=e=>{if(p.touchZoom===undefined||e.timeStamp-p.touchZoom>500)detailZoom(e)};
  return p
 }
 const panes=defs.map(makeView);
@@ -283,9 +377,17 @@ function expand(i){
 }
 function setSlice(p,n){view.xyz[p.w]=clamp(n,0,sizes[p.w]-1);requestDraw()}
 function zoom(d){view.zoom=clamp(d===0?1:view.zoom+d,1,3);render()}
-function go(id,back=true){
+function go(id,back=true,anchor=null){
  if(view.editing)return;
- if(overlay.solo&&mapping[overlay.solo]!==id)overlay.solo=0;view.selected=id;const pt=points[id];view.xyz=[...locationOf(pt)];view.preset=pt.windowMode;render();
+ if(overlay.solo&&mapping[overlay.solo]!==id){
+  overlay.c=overlay.solo<20;overlay.f=!overlay.c;overlay.solo=0
+ }
+ if(lobar.on){
+  const idx=lobeIDs.findIndex(pair=>pair?.includes(id));
+  if(lobar.id)lobar.id=Math.max(0,idx);
+  if(idx>0&&lobar.side)lobar.side=points[id].side==='R'?1:2
+ }
+ view.selected=id;const pt=points[id];view.xyz=[...(anchor||locationOf(pt))];view.preset=pt.windowMode;render();
  if(back&&$('planes').getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
 }
 function advance(delta){const ids=matching().map(p=>p.id);if(!ids.length)return;const c=ids.indexOf(view.selected);go(ids[c===-1?(delta>0?0:ids.length-1):(c+delta+ids.length)%ids.length])}
@@ -337,12 +439,78 @@ function paintField(data,u,v,w,n,label,alpha){
 const overlay={c:true,f:true,solo:0,opacity:48,hidden:false};
 const colors=[[14,242,215],[255,146,48]];
 const mapping={1:17,2:18,3:19,4:20,5:62,6:63,7:64,8:65,9:66,10:67,11:68,12:69,20:70,21:71,22:72,23:73};
+const lobeNames=['All','Frontal','Parietal','Temporal','Occipital','Insula'];
+const lobeIDs=[null,[31,32],[74,75],[33,34],[37,38],[29,30]];
+const palettes={
+ Classic:['5baaff','ffd14f','fc759c','9e7bff','6ee794'],
+ Vivid:['ffed42','04edb0','ff5597','a27aff','54e4ff'],
+ Cool:['39e2e4','ad90ff','ffac66','82e38f','ff85c0'],
+ Contrast:['52b5ff','ff942e','a9e76b','f488dc','3fe8da']
+};
+const lobar={on:false,side:0,id:0,palette:'Classic'};
+let lobeMap=null,fetchingLobes=null;
+async function loadLobes(){
+ if(lobeMap)return;
+ if(fetchingLobes)return fetchingLobes;
+ fetchingLobes=(async()=>{
+  const im=new Image();im.src='./lobes.webp';await im.decode();
+  if(im.naturalWidth!==4096||im.naturalHeight!==2816)throw Error('Invalid lobe volume');
+  const map=new Uint8Array(161*65536),tile=document.createElement('canvas');tile.width=4096;tile.height=256;
+  const ctx=tile.getContext('2d',{willReadFrequently:true});
+  for(let row=0;row<11;row++){
+   ctx.drawImage(im,0,row*256,4096,256,0,0,4096,256);
+   const a=ctx.getImageData(0,0,4096,256).data;
+   for(let col=0;col<16&&row*16+col<161;col++){
+    let k=(row*16+col)*65536;
+    for(let y=0;y<256;y++){
+     let j=(y*4096+col*256)*4;
+     for(let x=0;x<256;x++,j+=4)map[k++]=a[j]
+    }
+   }
+  }
+  tile.width=tile.height=1;im.removeAttribute('src');lobeMap=map;
+ })();
+ try{await fetchingLobes}finally{fetchingLobes=null}
+}
+function ensureLobes(){
+ if(!lobar.on||lobeMap||fetchingLobes)return;
+ $('lobeBar').setAttribute('aria-busy','true');
+ loadLobes().catch(()=>{lobar.on=false;notify('Could not load the lobe map. Select Lobes to retry.')}).finally(()=>{
+  $('lobeBar').removeAttribute('aria-busy');syncLayers();requestDraw()
+ })
+}
+// Samples lie midway between pairs of CT voxel centers. Interpolate premultiplied
+// coverage and color separately so an isolated lobe fades at its own boundary.
+function paintLobes(data,u,v,w,n,alpha){
+ if(!lobeMap)return;
+ const stride=[1,256,65536],du=stride[u],dv=stride[v],dw=stride[w],U=sizes[u],V=sizes[v];
+ const lut=new Float32Array(1024);
+ for(let i=1;i<256;i++){
+  const id=i&7;if(!id||id>5||(lobar.id&&lobar.id!==id)||(lobar.side&&lobar.side!==((i&8)?2:1)))continue;
+  const rgb=parseInt(palettes[lobar.palette][id-1],16),weight=(i>>4)*alpha/(15*64);
+  lut[4*i]=weight;lut[4*i+1]=weight*(rgb>>16);lut[4*i+2]=weight*((rgb>>8)&255);lut[4*i+3]=weight*(rgb&255);
+ }
+ const w0=(n>>1)*dw,w1=n%2?dw:-dw,src=lobeMap;
+ if(n<2||n>=sizes[w]-2)return;
+ for(let y=2;y<V-2;y++){
+  const line=w0+(y>>1)*dv,dy=y%2?dv:-dv;
+  let p=4*((v===2?V-1-y:y)*U+2);
+  for(let x=2;x<U-2;x++,p+=4){
+   const i=line+(x>>1)*du,dx=x%2?du:-du;
+   const a=src[i]*4,b=src[i+dx]*4,c=src[i+dy]*4,d=src[i+dy+dx]*4,e=src[i+w1]*4,f=src[i+w1+dx]*4,g=src[i+w1+dy]*4,h=src[i+w1+dy+dx]*4;
+   if(!(a|b|c|d|e|f|g|h))continue;
+   const k=27*lut[a]+9*(lut[b]+lut[c]+lut[e])+3*(lut[d]+lut[f]+lut[g])+lut[h];
+   if(!k)continue;
+   for(let j=1;j<=3;j++)data[p+j-1]=data[p+j-1]*(1-k)+27*lut[a+j]+9*(lut[b+j]+lut[c+j]+lut[e+j])+3*(lut[d+j]+lut[f+j]+lut[g+j])+lut[h+j]
+  }
+ }
+}
 const samples=p=>view.slab===0?1:(view.slab===1?3:5)/step[p.w];
 const radius=p=>Math.ceil((samples(p)-1)/2);
 function slice(p){
  const {u,v,w,ct,ctx,pixels}=p,n=view.xyz[w],r=radius(p);
  const {c,f,solo,opacity,hidden}=overlay,alpha=hidden?0:opacity/100;
- const key=[n,view.slab,view.preset,c,f,solo,alpha].join('_');if(p.cache===key)return;
+ const key=[n,view.slab,view.preset,c,f,solo,alpha,lobar.on,lobar.id,lobar.side,lobar.palette,!!lobeMap].join('_');if(p.cache===key)return;
  const data=pixels.data,vx=readBuffer,decode=levels,N=sizes[w],U=sizes[u],V=sizes[v],du=strides[u],dv=strides[v],dw=strides[w];
  const lo=Math.max(n-r,0),hi=Math.min(n+r,N-1),count=hi-lo+1;
  // Use the fractional overlap of each end sample with the requested physical slab.
@@ -357,6 +525,7 @@ function slice(p){
  o+=4;
  }}
  if(alpha){
+  if(lobar.on)paintLobes(data,u,v,w,n,alpha);
   if(solo)paintField(data,u,v,w,n,solo,alpha);
   else{
    if(c)paintField(data,u,v,w,n,0,alpha);
@@ -376,6 +545,12 @@ function geom(p,W,H){
 function project(p,q){
  const {left,top,sx,sy}=p.g;return [left+(q[p.u]+.5)*sx,top+(p.v===2?sizes[p.v]-q[p.v]-.5:q[p.v]+.5)*sy]
 }
+function detailPoint(pt,p){
+ if(view.zoom<1.75||!deepTrack.has(pt.id)||edits[pt.id])return locationOf(pt);
+ const current=onTrack(pt,view.xyz[2]);
+ if(p.w===2||Math.abs(current[p.w]-view.xyz[p.w])<=radius(p))return current;
+ return locationOf(pt)
+}
 function callouts(p,W,H){
  const chosen=view.selected,[gx,gy]=project(p,view.xyz),r=radius(p);
  let lines='';const stroke=(d,c,sw,opacity=1,extra='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+sw+'" opacity="'+opacity+'" stroke-linejoin="round" '+extra+'/>';
@@ -385,21 +560,30 @@ function callouts(p,W,H){
  lines+=stroke(dy,'#000',2,.38)+stroke(dx,'#000',2,.38)+stroke(dy,cx,1,.68)+stroke(dx,cy,1,.68);
  if(view.editing||!view.tags||!view.xyz.every((v,i)=>v===locationOf(points[chosen])[i]))lines+='<circle cx="'+gx+'" cy="'+gy+'" r="4.6" fill="none" stroke="#fff" stroke-width="1.1"/>';
  }
+ const detailed=view.zoom>=1.75;
+ const regional=detailed&&view.xyz[0]>=163&&view.xyz[0]<=350&&view.xyz[1]>=165&&view.xyz[1]<=280&&view.xyz[2]>=111&&view.xyz[2]<=171;
  let opts=[];p.labels.replaceChildren();
  if(view.tags&&!view.editing){
  for(let pt of points){
  if(pt.id!==chosen&&pt.windowMode!==view.preset)continue;
- const q=locationOf(pt),delta=Math.abs(q[p.w]-view.xyz[p.w]);if(delta>r)continue;
+ if(!detailed&&pt.id!==chosen&&deepTrack.has(pt.id)&&![21,22,23,24].includes(pt.id))continue;
+ const q=detailPoint(pt,p),delta=Math.abs(q[p.w]-view.xyz[p.w]);if(delta>r)continue;
  const [x,y]=project(p,q);if(x<6||x>W-6||y<6||y>H-6)continue;
  const hit=pt.id===chosen;
  let score=hit?1000:+pt.rank[p.i]*10-2*delta+(view.preset===pt.windowMode?5:0);
+ const regionalPt=regional&&deepTrack.has(pt.id);
+ if(!hit&&regionalPt)score+=150-0.24*Math.hypot(x-gx,y-gy);
+ if(!hit&&lobar.on&&lobeIDs.some(pair=>pair?.includes(pt.id)))score+=24;
  const pos=pt.side?(pt.side==='R'?0:1):x<W*.5?0:1;
- opts.push({pt,x,y,score,hit,pos:p.i===2?+(x>=W*.5):pos});
+ const inner=regionalPt&&p.i!==2&&[21,22,25,26,76,77,80,81,84,85].includes(pt.id);
+ const focusSide=pt.side===(view.xyz[0]<256?'R':'L');
+ if(regionalPt&&!hit&&p.i!==2&&!focusSide&&Math.abs(view.xyz[0]-256)>18)continue;
+ opts.push({pt,q,x,y,score,hit,pos:p.i===2||detailed&&!regionalPt?+(x>=W*.5):inner?1-pos:pos});
  }}
  opts.sort((a,b)=>b.score-a.score);
- const limit=W<312?2:W>740?5:3,lanes=[[],[]],kept=[];
+ const limit=detailed?Math.min(Math.floor(H/54),W<340?3:W>740?6:4):1,lanes=[[],[]],kept=[];
  for(let a of opts){
- if(kept.some(b=>Math.hypot(a.x-b.x,a.y-b.y)<(W<340?15:21)))continue;
+ if(kept.some(b=>Math.hypot(a.x-b.x,a.y-b.y)<(detailed?13:W<340?15:21)))continue;
  let side=a.pos;if(lanes[side].length>=limit&&Math.abs(a.x-W/2)<W*.08)side=1-side;
  if(lanes[side].length>=limit)continue;
  lanes[side].push(a);kept.push(a);
@@ -409,9 +593,9 @@ function callouts(p,W,H){
  const lane=lanes[side];lane.sort((a,b)=>a.y-b.y);
  lane.forEach((a,j)=>{
  const {pt,x,y,hit}=a;
- const el=document.createElement('button');el.className='tag'+(hit?' chosen':'');el.title=pt.name;el.setAttribute('aria-label',pt.name+' in '+p.name);el.textContent=W>=670?pt.name:pt.tag;
+ const el=document.createElement('button');el.className='tag'+(hit?' chosen':'');el.title=pt.name;el.setAttribute('aria-label',pt.name+' in '+p.name);el.textContent=W>=850?pt.name:pt.tag;
  el.style[side?'right':'left']=(W>740?Math.max(16,(W-820)/2):10)+'px';
- el.onclick=e=>{e.stopPropagation();active(p.i);go(pt.id,false)};p.labels.append(el);
+ el.onclick=e=>{e.stopPropagation();active(p.i);go(pt.id,false,a.q)};p.labels.append(el);
  a.el=el;
  });
  }
@@ -471,6 +655,10 @@ function drawPlane(p){
 }
 function draw(){
  pending=0;
+ for(const [side,id] of [['R',23],['L',24]]){
+  const b=$('bg'+side);b.disabled=view.editing;
+  b.setAttribute('aria-pressed',String(view.zoom>=1.75&&view.xyz[2]>=112&&view.xyz[2]<=165&&Math.abs(view.xyz[1]-220)<56&&Math.abs(view.xyz[0]-points[id].xyz[0])<52))
+ }
  for(let p of panes){let n=view.xyz[p.w]+1;p.slider.value=n;p.slider.style.setProperty('--at',((n-1)/(sizes[p.w]-1)*100)+'%');p.readout.textContent=n+' / '+sizes[p.w];drawPlane(p)}
  const away=!view.xyz.every((v,i)=>v===locationOf(points[view.selected])[i]);
  $('center').hidden=!away||view.editing;
@@ -509,30 +697,81 @@ for(const [title,ids] of [['Isolate a cistern',[1,2,9,10,11,12,3,5,7,8,6,4]],['I
  for(const id of ids){const option=document.createElement('option');option.textContent=points[mapping[id]].name;option.value=id;g.append(option)}
  $('isolate').append(g)
 }
+const lobeButtons=lobeNames.map((name,id)=>{
+ const b=document.createElement('button');b.textContent=name;b.title=id?'Isolate '+name.toLowerCase()+' and center the views':'Show all cerebral lobes';
+ b.onclick=()=>{
+  lobar.id=lobar.id===id?0:id;overlay.hidden=false;overlay.opacity=overlay.opacity||48;
+  if(lobar.id)go(lobeIDs[lobar.id][lobar.side===2||(!lobar.side&&view.xyz[0]>256)?1:0],false);
+  else{syncLayers();requestDraw()}
+ };
+ $('legend').append(b);return b
+});
+for(const name of Object.keys(palettes))$('palette').add(new Option(name,name));
+$('palette').onchange=e=>{lobar.palette=e.target.value;syncLayers();requestDraw()};
+$('hemisphere').onchange=e=>{
+ lobar.side=+e.target.value;overlay.hidden=false;
+ if(lobar.side){
+  const pair=lobar.id||lobeIDs.findIndex(ids=>ids?.includes(view.selected));
+  if(pair>0){go(lobeIDs[pair][lobar.side-1],false);return}
+  if((view.xyz[0]<256)!==(lobar.side===1))view.xyz[0]=512-view.xyz[0]
+ }
+ syncLayers();requestDraw()
+};
 function syncLayers(){
  const {hidden,solo,c,f,opacity}=overlay;
- $('cisterns').setAttribute('aria-pressed',String(!hidden&&(solo?solo<20:c)));
- $('fissures').setAttribute('aria-pressed',String(!hidden&&(solo?solo>=20:f)));
- $('isolate').value=hidden?-3:solo||(c&&f?0:c?-1:f?-2:-3);$('isolate').disabled=view.editing;
- $('strength').value=opacity;$('percent').textContent=opacity+'%';
+ const cs=solo?solo<20:c,fs=solo?solo>=20:f,on=lobar.on;
+ $('cisterns').setAttribute('aria-pressed',String(!hidden&&cs));
+ $('fissures').setAttribute('aria-pressed',String(!hidden&&fs));
+ $('lobes').setAttribute('aria-pressed',String(!hidden&&on));
+ $('lobes').setAttribute('aria-expanded',String(on));$('lobeBar').hidden=!on;
+ $('lobeBar').inert=view.editing;
+ $('hemisphere').value=lobar.side;$('palette').value=lobar.palette;
+ lobeButtons.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(!hidden&&i===lobar.id));
+  if(i)b.style.setProperty('--tint','#'+palettes[lobar.palette][i-1])
+ });
+ const menu=$('isolate');
+ menu.value=hidden?-3:solo||(on?(c&&f?0:c||f?-5:-4):c&&f?-6:c?-1:f?-2:-3);
+ menu.disabled=view.editing;
+ $('strength').value=opacity;$('percent').textContent=opacity+'%';ensureLobes()
 }
 function switchLayer(key){
  const wasOn=$(key==='c'?'cisterns':'fissures').getAttribute('aria-pressed')==='true';
  if(overlay.solo||overlay.hidden){overlay.c=!overlay.hidden&&overlay.solo<20;overlay.f=!overlay.hidden&&overlay.solo>=20}
+ if(overlay.hidden)lobar.on=false;
  overlay.solo=0;overlay.hidden=false;overlay[key]=!wasOn;
  if(!wasOn&&!overlay.opacity)overlay.opacity=48;
  syncLayers();requestDraw()
 }
+function showLobes(center){
+ Object.assign(lobar,{on:true,id:0,side:0});
+ Object.assign(overlay,{c:false,f:false,solo:0,hidden:false,opacity:overlay.opacity||48});
+ if(center&&!view.editing){view.zoom=1;go(29,false)}else{syncLayers();requestDraw()}
+}
+$('lobes').onclick=()=>{
+ if(!lobar.on||overlay.hidden){showLobes(view.selected===17&&view.zoom===1&&view.xyz.every((v,i)=>v===locationOf(points[17])[i]));return}
+ lobar.on=false;syncLayers();requestDraw()
+};
 $('cisterns').onclick=()=>switchLayer('c');
 $('fissures').onclick=()=>switchLayer('f');
 $('strength').oninput=e=>{overlay.opacity=+e.target.value;overlay.hidden=false;syncLayers();requestDraw()};
 $('isolate').onchange=e=>{
  const id=+e.target.value;
- Object.assign(overlay,{solo:Math.max(0,id),c:id!==-2&&id!==-3,f:id!==-1&&id!==-3,hidden:false,opacity:overlay.opacity||48});
+ if(id===-4){showLobes(true);return}
+ Object.assign(lobar,{on:id===0,id:0,side:0});
+ Object.assign(overlay,{solo:Math.max(0,id),c:id===0||id===-6||id===-1,f:id===0||id===-6||id===-2,hidden:false,opacity:overlay.opacity||48});
  if(id>0)go(mapping[id],false);else{syncLayers();requestDraw()}
 };
 $('slab').onchange=e=>{view.slab=+e.target.value;requestDraw()};
 all('#windows button').forEach(b=>b.onclick=()=>{view.preset=+b.dataset.w;render()});
+function deepZoom(side){
+ if(view.editing)return;
+ view.zoom=2.75;view.tags=true;view.slab=1;
+ if(lobar.on){lobar.id=0;if(lobar.side)lobar.side=side+1}
+ if(mobile()||view.large>=0){view.large=-1;view.active=0}
+ go(76+side,false)
+}
+$('bgR').onclick=()=>deepZoom(0);$('bgL').onclick=()=>deepZoom(1);
 $('next').onclick=()=>advance(1);$('prev').onclick=()=>advance(-1);
 $('tags').onclick=()=>{view.tags=!view.tags;render()};$('cross').onclick=()=>{view.cross=!view.cross;render()};
 $('fit').onclick=()=>zoom(0);$('minus').onclick=()=>zoom(-.25);$('plus').onclick=()=>zoom(.25);
@@ -542,7 +781,7 @@ $('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').c
 $('center').onclick=()=>go(view.selected,false);
 $('reset').onclick=()=>{
  Object.assign(view,{zoom:1,slab:1,tags:true,cross:true,preset:0,category:-1,editing:false,active:0,large:-1});
- Object.assign(overlay,{solo:0,c:true,f:true,hidden:false,opacity:48});$('search').value='';go(17)
+ Object.assign(lobar,{on:false,id:0,side:0,palette:'Classic'});Object.assign(overlay,{solo:0,c:true,f:true,hidden:false,opacity:48});$('search').value='';go(17)
 };
 $('edit').onclick=()=>{view.editing=true;view.xyz=[...locationOf(points[view.selected])];render()};
 function saveEdits(){
@@ -560,9 +799,9 @@ $('export').onclick=()=>{
 document.addEventListener('keydown',e=>{
  if($('guide').open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('select,input'))return;
  const p=panes[view.active],k=e.key.toLowerCase();
- if(k==='escape'){if(view.editing)$('cancel').click();else if(view.large!==-1)expand(view.active);return}
+ if(k==='escape'){if(view.editing)$('cancel').click();else if(view.zoom!==1)zoom(0);else if(view.large!==-1)expand(view.active);return}
  if(k==='o'&&!e.repeat){
- if((!overlay.c&&!overlay.f&&!overlay.solo)||!overlay.opacity){Object.assign(overlay,{c:true,f:true,hidden:false,opacity:overlay.opacity||48})}
+ if((!lobar.on&&!overlay.c&&!overlay.f&&!overlay.solo)||!overlay.opacity){Object.assign(overlay,{c:true,f:true,hidden:false,opacity:overlay.opacity||48})}
  else overlay.hidden=!overlay.hidden;
  syncLayers();requestDraw()
  }
@@ -599,7 +838,12 @@ async function loadVolume(){
  canvas.width=canvas.height=1;
  view.loaded=true;render();draw();$('loading').hidden=true
 }
-ticks();render();loadVolume().catch(()=>{$('loading').innerHTML='<b>The CT could not be decoded.</b><span>Check your connection and reload the page.</span>'});
+function openSection(){
+ if(location.hash==='#lobes')showLobes(true);
+ if(location.hash==='#basal-ganglia')deepZoom(0)
+}
+window.addEventListener('hashchange',openSection);
+ticks();render();openSection();loadVolume().catch(()=>{$('loading').innerHTML='<b>The CT could not be decoded.</b><span>Check your connection and reload the page.</span>'});
 
 </script>
 </body></html>
