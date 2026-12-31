@@ -66,6 +66,69 @@ function effectText(p,response){
  if(!p.z&&!p.c&&degree===3&&!shown.length)text='Root compression';
  return '<span id="effect" class="'+(degree===3?'pinched':'')+'">'+text+'</span>';
 }
+// One source of truth for the 2D drawings, 3D model and sensory illustration.
+const sensoryLandmarks={
+ C3:'Lower neck above the clavicle',C4:'Top of the shoulder',C5:'Lateral upper arm and elbow',
+ C6:'Lateral forearm and thumb',C7:'Middle finger',C8:'Ulnar hand and little finger',
+ L1:'Groin and upper thigh',L2:'Anterior thigh',L3:'Distal thigh and medial knee',
+ L4:'Medial leg and ankle',L5:'Anterolateral leg and dorsum of the foot',S1:'Posterior calf and lateral foot'
+};
+let lastMap='',displayedRoots=[];
+function showDermatomes(p){
+ const panel=$('dermaPanel');
+ panel.hidden=p.blind;
+ if(p.blind){
+  if($('dermaDialog').open)$('dermaDialog').close();
+  lastMap='';displayedRoots=[];
+  $('dermaBody').replaceChildren();$('dermaTitle').textContent='';$('dermaHint').textContent='';
+  return;
+ }
+ const {roots,canal}=p.response;
+ const affected=p.norm?[]:roots.filter(r=>r.grade===3).map(r=>({root:r.name,side:r.k>0?'L':'R'}));
+ const key=JSON.stringify([affected,p.norm,p.c,p.high,p.z,canal,...roots.map(r=>r.grade)]);
+ if(key===lastMap)return;
+ lastMap=key;displayedRoots=affected;
+ const names=affected.map(r=>(r.side==='L'?'Left ':'Right ')+r.root);
+ const landmarks=affected.map(r=>sensoryLandmarks[r.root]);
+ let title=names.join(' + '),hint=[...new Set(landmarks)].join(' · ');
+ if(!affected.length){
+  title='No root compression';
+  hint='Increase the herniation size or change its location.';
+  if(p.norm)hint='Normal anatomy';
+  else if(canal&&!p.z){
+   title=p.c?'Cord involvement':p.high?'Conus or cauda equina':'Cauda equina';
+   hint='No specific compressed root identified.';
+  }else if(roots.some(r=>r.grade>0)){
+   hint=roots.some(r=>r.grade===2)?'Root displacement only':'Root contact only';
+  }
+ }
+ $('dermaBody').innerHTML=window.dermatomeMap(affected);
+ $('dermaTitle').textContent=title;$('dermaHint').textContent=hint;
+ panel.classList.toggle('affected',!!affected.length);
+ $('dermaOpen').setAttribute('aria-label','Enlarge dermatome map. '+title+'. '+hint);
+}
+$('dermaOpen').onclick=()=>{
+ if($('dermaPanel').hidden)return;
+ $('dermaDetail').innerHTML=window.dermatomeMap(displayedRoots);
+ $('dermaCase').textContent=$('acq').textContent;
+ $('dermaResult').textContent=$('dermaTitle').textContent;
+ $('dermaSites').replaceChildren();
+ if(displayedRoots.length){
+  for(const r of displayedRoots){
+   const row=document.createElement('div'),label=document.createElement('b');
+   label.textContent=(r.side==='L'?'Left ':'Right ')+r.root;
+   row.append(label,document.createTextNode(sensoryLandmarks[r.root]));$('dermaSites').append(row);
+  }
+ }else $('dermaSites').textContent=$('dermaHint').textContent;
+ $('dermaDialog').showModal();
+};
+$('dermaClose').onclick=()=>$('dermaDialog').close();
+$('dermaDialog').onclick=e=>{
+ if(e.target!==$('dermaDialog'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+};
+
 function draw(resizing=false){
  const p=scenario();
  const three=p.plane===3;
@@ -78,7 +141,7 @@ function draw(resizing=false){
  $('stage').classList.toggle('three',three);
  if(three){
   $('volume').setAttribute('aria-label','Rotatable 3D model · '+p.caption+(p.norm||p.blind?'':' · '+p.name));
-  const response=Spine3D.show(p,resizing);
+  const response=p.response=Spine3D.show(p,resizing);
   if(!p.norm&&!p.blind)effect=effectText(p,response);
  }else{
  p.response=Spine3D.assess(p);
@@ -88,6 +151,7 @@ function draw(resizing=false){
  model.lastElementChild.innerHTML=diagram(p,false)+hit;
  model.setAttribute('aria-label',`${p.plane===2?'Coronal view':p.plane?'Sagittal view':'Axial view'} at ${p.caption}. ${p.norm||p.blind?'':(p.moved?'Fragment at ':'At risk ')+p.name}`);
  }
+ showDermatomes(p);
  $('acq').textContent=p.caption;
  $('hint').textContent=three?'Drag to rotate · Pinch or scroll to zoom':p.plane===1?(p.z||p.centralSide?'Oblique side view':'Midline view'):quiz?'Patient right is on screen left':p.moved&&p.plane===0?'Disc of origin':p.plane===2?'Drag across the disc':'Drag along the back of the disc';
  const key=$('key');key.hidden=three||!p.zones||p.plane===1;
@@ -253,4 +317,3 @@ render();
 let compact=model.clientWidth<620;
 new ResizeObserver(()=>{if(compact!==(model.clientWidth<620)){compact=!compact;draw()}}).observe(model);
 })();
-
