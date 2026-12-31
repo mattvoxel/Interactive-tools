@@ -131,6 +131,16 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 .stage.windowing:after{content:attr(data-wl);position:absolute;bottom:10px;right:10px;color:#f7f5ff;background:#11121be6;padding:4px 10px;font:12px ui-monospace,monospace;border-radius:5px;pointer-events:none;z-index:4}
 #detail{font-weight:500;background:#1d192a;border-color:#50416f}
 @media(min-width:761px) and (max-width:930px){#detail{width:112px}.layers select{width:142px}#strength{width:71px}.layers button{padding-inline:5px;font-size:12px}.layers label{gap:4px}}
+
+#passageBar{margin-top:9px;display:flex;align-items:center;gap:14px;border:1px solid #443a59;background:linear-gradient(112deg,#221d34,#10111c);padding:9px 14px;border-radius:10px;font-size:14px;line-height:1.4}
+#passageTarget{color:#d2c0ff;border:1px solid #60517e;background:#2c2342;flex:none;max-width:38%;text-align:left;font-weight:650;line-height:1.25;padding:6px 11px}
+#passageTarget:hover{background:#403057}
+#passageText{color:#f4f0ff}
+#guide a{color:var(--lav)}
+@media(max-width:760px){
+ #passageBar{display:block;padding:9px 12px;font-size:13px}
+ #passageTarget{display:block;max-width:100%;margin-bottom:5px;font-size:13px;min-height:27px;padding:4px 8px}
+}
 </style>
 </head>
 <body>
@@ -165,6 +175,37 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
      <optgroup label="Basal ganglia"><option value="76">R basal ganglia</option><option value="77">L basal ganglia</option></optgroup>
      <optgroup label="Brainstem"><option value="88">Midbrain</option><option value="94">Pons</option><option value="104">Medulla</option></optgroup>
      <optgroup label="Cerebellum"><option value="42">Vermis</option><option value="111">R hemisphere</option><option value="112">L hemisphere</option><option value="107">R tonsil</option><option value="108">L tonsil</option></optgroup>
+     <optgroup label="Skull base · Bone">
+      <option value="117">Right olfactory foramina*</option>
+      <option value="118">Left olfactory foramina*</option>
+      <option value="119">Right optic canal</option>
+      <option value="120">Left optic canal</option>
+      <option value="121">Right superior orbital fissure</option>
+      <option value="122">Left superior orbital fissure</option>
+      <option value="123">Right inferior orbital fissure</option>
+      <option value="124">Left inferior orbital fissure</option>
+      <option value="125">Right foramen rotundum</option>
+      <option value="126">Left foramen rotundum</option>
+      <option value="127">Right vidian canal</option>
+      <option value="128">Left vidian canal</option>
+      <option value="129">Right foramen ovale</option>
+      <option value="130">Left foramen ovale</option>
+      <option value="131">Right foramen spinosum</option>
+      <option value="132">Left foramen spinosum</option>
+      <option value="133">Right foramen lacerum</option>
+      <option value="134">Left foramen lacerum</option>
+      <option value="135">Right carotid canal</option>
+      <option value="136">Left carotid canal</option>
+      <option value="137">Right internal auditory canal</option>
+      <option value="138">Left internal auditory canal</option>
+      <option value="139">Right stylomastoid foramen</option>
+      <option value="140">Left stylomastoid foramen</option>
+      <option value="141">Right jugular foramen</option>
+      <option value="142">Left jugular foramen</option>
+      <option value="143">Right hypoglossal canal</option>
+      <option value="144">Left hypoglossal canal</option>
+      <option value="145">Foramen magnum</option>
+     </optgroup>
      <optgroup label="Ventricular system"><option value="16">Fourth ventricle</option></optgroup>
     </select>
    </div>
@@ -176,6 +217,10 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
  </section>
  <div class="small" id="tabs"></div>
  <div class="planes" id="planes"></div>
+ <section id="passageBar" aria-label="Skull base contents" hidden>
+  <button id="passageTarget" title="Center all three planes here"></button>
+  <span id="passageText"></span>
+ </section>
  <section class="focus" aria-label="Selected landmark">
  <div class="mark" data-icon="target"></div>
  <div id="summary" aria-live="polite"><div class="kicker" id="section"></div><h2 id="name">Suprasellar cistern</h2><p id="tip"></p></div>
@@ -185,7 +230,7 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
  <div class="editline" hidden id="editing"><span>Move the crosshairs to the corrected position in any plane.</span><button id="undo">Original</button><button id="cancel">Cancel</button><button class="strong" id="save">Save point</button></div>
  <div class="instructions"><span data-icon="mouse">Wheel or drag to scroll</span><span>Right drag to pan</span><span>Middle drag to zoom</span><span>Left + right for W/L</span><span data-icon="expand">Double-click for detail</span><span class="push"></span><span>Noncontrast CT · 321 images</span></div>
  <section class="library" id="library" aria-label="Landmark index">
-   <div class="libhead"><h2>Landmarks <span id="amount"></span></h2><span class="push"></span><button id="export" data-icon="down" hidden>Export edits</button><label class="find" data-icon="search"><input type="search" id="search" autocomplete="off" placeholder="Find a structure" aria-label="Find a structure"></label></div>
+   <div class="libhead"><h2>Landmarks <span id="amount"></span></h2><span class="push"></span><button id="export" data-icon="down" hidden>Export edits</button><label class="find" data-icon="search"><input type="search" id="search" autocomplete="off" placeholder="Structure or nerve" aria-label="Find a structure, nerve or vessel"></label></div>
    <div id="filters"></div>
    <div id="results"></div>
  </section>
@@ -196,6 +241,10 @@ dialog{max-height:85dvh;width:min(520px,94vw);color:var(--fg);background:#171822
 <h3>Detail labels</h3><p>Use <b>Zoom to…</b> or double-click the anatomy of interest. At 175% and above, the atlas shows more landmarks around the basal ganglia, brainstem and cerebellum. Label positions on adjacent slices are interpolated. Adjusting a landmark replaces its track with one fixed point.</p>
 <p>An asterisk (*) marks an estimated region where the structure itself is difficult to see on this noncontrast CT. The markers are teaching references. They do not delineate individual nuclei or fiber tracts.</p>
 <p>SCP, MCP and ICP denote the superior, middle and inferior cerebellar peduncles. ALIC and PLIC denote the anterior and posterior limbs of the internal capsule.</p>
+<h3>Skull base</h3>
+<p>Choose <b>Bone</b> and double-click near the skull base, or pick a passage under <b>Zoom to…</b>. At 175% or above, the purple strip shows the contents of a labeled opening in the active view. Hover over another label to preview it. Select a label to center all three planes. Use Thin to inspect small canals.</p>
+<p>Search for an opening, nerve or vessel, such as <b>V3</b> or <b>middle meningeal artery</b>. The labels identify bony landmarks. The listed structures are typical anatomy and may be too small to see here. Individual anatomy varies.</p>
+<p>References include the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11744183/#t1" target="_blank" rel="noopener noreferrer">skull base foramina table</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6486368/" target="_blank" rel="noopener noreferrer">orbital anatomy</a> and <a href="https://www.ncbi.nlm.nih.gov/books/NBK534817/" target="_blank" rel="noopener noreferrer">petrosal nerve anatomy</a>.</p>
 <h3>Cerebral lobes</h3><p>Select <b>Lobes</b> for a color map. Select a color to isolate a lobe and center the views. Choose <b>All</b> to restore the five regions. The side menu uses the patient’s right and left. Use the palette to change the colors. Cisterns and fissures can be added separately.</p>
 <p>The map includes underlying white matter. It approximates the central and lateral sulci and the medial parieto-occipital sulcus. The lateral occipital boundary is estimated toward the preoccipital notch. Deep nuclei, ventricles and posterior fossa are intentionally left uncolored. The map is for orientation only.</p>
 <h3>Explore the overlays</h3><p>Teal marks the cisterns. Amber marks the Sylvian, interhemispheric and transverse cerebral fissures. Toggle either layer or press <b>O</b> to compare with the uncolored CT. Choose a structure in the overlay menu to isolate it and center all three views. Choose <b>Show all structures</b> to restore all three layers.</p>
@@ -357,6 +406,49 @@ pfPair('cerebellar cortex and folia','folia',[70,216,380,319,374],'The thin fold
 pfTrack.set(16,[[264,310,42],[263,310,55],[263,308,63],[262,308,76],[262,304,86],[262,301,91]]);
 pfTrack.set(45,[[231,294,66],[231,294,76],[234,290,84]]);
 pfTrack.set(46,[[295,294,66],[294,294,76],[290,290,84]]);
+// Paired openings are placed independently in this scan. First point = index target.
+// The other points are short samples along the same passage, in voxel coordinates.
+group=6;
+const skullStart=points.length;
+function passage(name,tag,contents,tip,terms,right,left){
+ for(const [index,path] of [right,left].entries()){
+  if(!path)continue;
+  const side=left?(index?'L':'R'):'';
+  point((side?(index?'Left ':'Right '):'')+name,(side?side+' ':'')+tag,...path[0],999,contents+' '+tip,1,side);
+  points.at(-1).passage={name,contents,tip,terms,path};
+ }
+}
+passage('olfactory foramina*','Cribriform*','Olfactory nerve filaments (CN I).','The marker shows the cribriform plate beside the crista galli. Individual perforations are below the resolution of this scan.','ethmoid cribriform plate smell CN 1',
+ [[248,139,70],[248,131,70],[248,145,73]],[[260,139,70],[260,131,70],[260,145,73]]);
+passage('optic canal','Optic canal','Optic nerve (CN II) and ophthalmic artery.','Follow the canal from the orbital apex toward the chiasmatic sulcus. The optic strut separates it from the superior orbital fissure.','CN 2',
+ [[233,186,78],[230,182,78],[237,190,79]],[[281,183,82],[283,180,82],[278,188,82]]);
+passage('superior orbital fissure','Sup. orbital fissure','CN III, IV and VI, the lacrimal, frontal and nasociliary branches of V1, and the superior ophthalmic vein.','Look between the greater and lesser wings of the sphenoid, inferolateral to the optic canal.','SOF ophthalmic trigeminal oculomotor trochlear abducens nerves CN V1 CN 3 CN 4 CN 6',
+ [[223,184,64],[221,182,59],[221,182,68],[218,180,72]],[[293,181,69],[294,179,64],[296,179,73],[299,177,77]]);
+passage('inferior orbital fissure','Inf. orbital fissure','Infraorbital and zygomatic nerves (V2), infraorbital vessels and a venous connection to the pterygoid plexus.','Find the gap between the orbital floor and lateral wall. It communicates with the pterygopalatine and infratemporal fossae.','IOF maxillary trigeminal inferior ophthalmic vein',
+ [[196,162,50],[191,159,46],[201,163,53]],[[311,165,54],[316,161,56],[306,170,54]]);
+passage('foramen rotundum','Rotundum','Maxillary division of the trigeminal nerve (CN V2).','Follow V2 from the middle cranial fossa to the pterygopalatine fossa, above and lateral to the vidian canal.','maxillary nerve',
+ [[222,190,44],[221,186,44],[222,194,44],[222,199,44]],[[299,190,52],[299,185,52],[299,195,53]]);
+passage('vidian canal','Vidian canal','Vidian nerve and artery of the pterygoid canal.','The greater and deep petrosal nerves join near foramen lacerum. Follow their combined fibers anteriorly to the pterygopalatine fossa.','nerve of the pterygoid canal',
+ [[234,203,38],[235,198,38],[233,208,38],[232,212,38]],[[281,200,43],[282,205,45],[284,210,46],[286,215,48]]);
+passage('foramen ovale','Ovale','Mandibular division of the trigeminal nerve (CN V3) and an emissary vein. The accessory meningeal artery and lesser petrosal nerve may also pass here.','V3 enters the infratemporal fossa through this oval opening in the greater wing of the sphenoid.','mandibular nerve',
+ [[212,222,38],[210,221,36],[214,222,40],[216,222,41]],[[312,215,44],[313,214,42],[311,216,45],[309,216,46]]);
+passage('foramen spinosum','Spinosum','Middle meningeal artery and accompanying veins, plus the recurrent meningeal branch of V3.','Look just posterolateral to foramen ovale. Follow the artery into its groove along the middle cranial fossa.','MMA nervus spinosus mandibular trigeminal',
+ [[200,235,40],[201,235,39],[199,235,41]],[[321,227,46],[320,227,45],[323,227,47]]);
+passage('foramen lacerum','Lacerum','Small emissary veins and meningeal arterial branches can pierce the fibrocartilage. The internal carotid artery passes above it.','The greater and deep petrosal nerves meet near its upper aspect to form the vidian nerve.','ICA ascending pharyngeal',
+ [[233,231,40],[233,230,37],[233,232,43]],[[285,228,45],[284,227,42],[285,230,48]]);
+passage('carotid canal','Carotid canal','Petrous internal carotid artery and its sympathetic and venous plexuses.','Find the round vertical segment anterior to the jugular foramen. The artery turns anteromedially toward the petrous apex.','ICA',
+ [[201,260,35],[202,261,32],[201,257,38],[205,252,41],[212,247,43],[220,241,44]],[[323,254,40],[323,255,37],[322,254,43]]);
+passage('internal auditory canal','IAC','Facial nerve (CN VII), vestibulocochlear nerve (CN VIII) and labyrinthine vessels.','Follow the canal from the cerebellopontine angle into the petrous temporal bone. CN VII lies anterosuperiorly at the fundus.','internal acoustic meatus cochlear vestibular labyrinthine artery nervus intermedius CN 7 CN 8',
+ [[207,273,52],[201,272,52],[213,274,53],[217,275,53]],[[318,264,58],[324,263,58],[313,265,58],[309,266,58]]);
+passage('stylomastoid foramen','Stylomastoid','Facial nerve (CN VII) and stylomastoid artery.','The facial nerve exits the temporal bone between the styloid and mastoid processes before entering the parotid gland.','CN 7',
+ [[178,284,32],[178,284,31],[178,284,34]],[[349,272,37],[349,272,36],[349,272,39]]);
+passage('jugular foramen','Jugular foramen','Glossopharyngeal (CN IX), vagus (CN X) and accessory (CN XI) nerves, inferior petrosal sinus and sigmoid sinus continuing as the internal jugular vein.','The smaller anteromedial compartment carries CN IX and the inferior petrosal sinus. The jugular bulb lies posterolaterally.','jugular bulb IJV spinal accessory CN 9 CN 10 CN 11',
+ [[207,278,36],[205,279,33],[206,279,38],[202,282,40]],[[307,270,37],[311,271,34],[304,271,39],[300,271,41]]);
+passage('hypoglossal canal','Hypoglossal','Hypoglossal nerve (CN XII), a venous plexus and a meningeal branch of the ascending pharyngeal artery.','Trace the short canal above the occipital condyle, medial to the jugular foramen.','anterior condylar canal CN 12',
+ [[226,277,26],[224,274,26],[228,280,27]],[[297,274,25],[299,271,25],[295,277,25]]);
+passage('Foramen magnum','Foramen magnum','Cervicomedullary junction, meninges, vertebral and spinal arteries, venous plexuses and ascending spinal roots of CN XI.','The spinal accessory roots ascend here before leaving the skull through the jugular foramen.','medulla spinal cord accessory nerve CN 11',
+ [[261,299,17],[261,299,14],[261,299,20]]);
+const ovaleID=points.find(p=>p.passage?.name==='foramen ovale').id;
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)], clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),pad=n=>String(n).padStart(2,'0');
 const icons={
  help:'M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M9 9a3 3 0 1 1 4.6 2.5q-1.6.9-1.6 2.5M12 17v.2',reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
@@ -493,6 +585,7 @@ function makeView(d,i){
 }
 const panes=defs.map(makeView);
 function active(i){
+ if(view.active!==i)requestDraw();
  view.active=i;
  panes.forEach(p=>{p.el.classList.toggle('active',p.i===i);p.el.classList.toggle('mobile',p.i===i);p.tab.setAttribute('aria-pressed',p.i===i)});
 }
@@ -533,7 +626,12 @@ function go(id,back=true,anchor=null){
   if(lobar.id)lobar.id=Math.max(0,idx);
   if(idx>0&&lobar.side)lobar.side=points[id].side==='R'?1:2
  }
- view.selected=id;const pt=points[id];view.xyz=[...(anchor||locationOf(pt))];view.preset=pt.windowMode;view.wl=null;recenter();render();
+ view.selected=id;const pt=points[id];
+ if(pt.passage){
+  view.zoom=Math.max(3,view.zoom);view.tags=true;
+  if(!anchor)view.slab=0;
+ }
+ view.xyz=[...(anchor||locationOf(pt))];view.preset=pt.windowMode;view.wl=null;recenter();render();
  if(back&&$('planes').getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
 }
 function advance(delta){const ids=matching().map(p=>p.id);if(!ids.length)return;const c=ids.indexOf(view.selected);go(ids[c===-1?(delta>0?0:ids.length-1):(c+delta+ids.length)%ids.length])}
@@ -691,7 +789,27 @@ function geom(p,W,H){
 function project(p,q){
  const {left,top,sx,sy}=p.g;return [left+(q[p.u]+.5)*sx,top+(p.v===2?sizes[p.v]-q[p.v]-.5:q[p.v]+.5)*sy]
 }
+// Use only this scan's short canal segments. Do not extrapolate past the last sample.
+function passagePoint(pt,p){
+ const base=locationOf(pt);
+ if(edits[pt.id]||view.xyz.every((v,i)=>v===base[i]))return base;
+ const path=pt.passage.path.slice().sort((a,b)=>a[p.w]-b[p.w]);
+ let best=base,score=Infinity;
+ function consider(q){
+  const off=Math.abs(q[p.w]-view.xyz[p.w]);
+  const cost=off*1000+Math.hypot(q[p.u]-view.xyz[p.u],q[p.v]-view.xyz[p.v]);
+  if(cost<score){best=q;score=cost}
+ }
+ for(let i=0;i<path.length;i++){
+  const a=path[i],b=path[i+1],n=view.xyz[p.w];consider(a);
+  if(!b||n<=a[p.w]||n>=b[p.w])continue;
+  const t=(n-a[p.w])/(b[p.w]-a[p.w]);
+  consider(a.map((v,j)=>Math.round(v+t*(b[j]-v))))
+ }
+ return best
+}
 function detailPoint(pt,p){
+ if(pt.passage)return passagePoint(pt,p);
  if(view.zoom<1.75||(!deepTrack.has(pt.id)&&!pfTrack.has(pt.id))||edits[pt.id])return locationOf(pt);
  const current=onTrack(pt,view.xyz[2]);
  if(p.w===2||Math.abs(current[p.w]-view.xyz[p.w])<=radius(p))return current;
@@ -712,7 +830,8 @@ function callouts(p,W,H){
  let opts=[];p.labels.replaceChildren();
  if(view.tags&&!view.editing){
  for(let pt of points){
- if(pt.id!==chosen&&pt.windowMode!==view.preset)continue;
+ if(pt.passage&&(!view.preset||!detailed))continue;
+ if(pt.windowMode!==view.preset&&(pt.id!==chosen||view.preset&&detailed))continue;
  if(!detailed&&pt.id!==chosen&&pt.id>=pfStart)continue;
  if(detailed&&pt.id!==chosen&&view.xyz[2]<120&&view.xyz[1]>230&&pt.id>=39&&pt.id<=44){
   if(pt.id<=41&&p.w===2&&view.xyz[2]>=24&&view.xyz[2]<=111)continue;
@@ -723,8 +842,9 @@ function callouts(p,W,H){
  const [x,y]=project(p,q);if(x<6||x>W-6||y<6||y>H-6)continue;
  const hit=pt.id===chosen;
  let score=hit?1000:+pt.rank[p.i]*10-2*delta+(view.preset===pt.windowMode?5:0);
+ if(!hit&&pt.passage)score+=205-.42*Math.hypot(x-gx,y-gy);
  const regionalPt=regional&&deepTrack.has(pt.id);
- if(detailed&&!hit&&view.xyz[1]>225&&view.xyz[2]<125&&(pt.id>=pfStart||pfTrack.has(pt.id))){
+ if(detailed&&!hit&&view.xyz[1]>225&&view.xyz[2]<125&&((pt.id>=pfStart&&pt.id<skullStart)||pfTrack.has(pt.id))){
   const dist=Math.hypot(x-gx,y-gy);
   score+=154-0.36*dist+(pt.id===16?9:0);
   if(view.xyz[1]>315&&pt.id>=107)score+=28;
@@ -758,6 +878,12 @@ function callouts(p,W,H){
  const {pt,x,y,hit}=a;
  const el=document.createElement('button');el.className='tag'+(hit?' chosen':'');el.title=pt.name;el.setAttribute('aria-label',pt.name+' in '+p.name);el.textContent=W>=850?pt.name:pt.tag;
  el.style[side?'right':'left']=(W>740?Math.max(16,(W-820)/2):10)+'px';
+ if(pt.passage){
+  el.title=pt.name+' · '+pt.passage.contents;
+  el.setAttribute('aria-label',pt.name+' in '+p.name+'. '+pt.passage.contents);
+  el.onmouseenter=el.onfocus=()=>showPassage(a);
+  el.onmouseleave=el.onblur=()=>showPassage();
+ }
  el.onclick=e=>{e.stopPropagation();active(p.i);go(pt.id,false,a.q)};p.labels.append(el);
  a.el=el;
  });
@@ -802,6 +928,7 @@ function callouts(p,W,H){
  if(visible.some(b=>conflict(a,b)||conflict(b,a))){a.el.hidden=true;continue}
  visible.push(a);(a.hit?tops:markers).push(a.lead)
  }
+ p.passages=visible.filter(a=>a.pt.passage);
  lines+=markers.join('')+tops.join('')+visible.map(a=>a.dot).join('');
  p.lines.setAttribute('viewBox','0 0 '+W+' '+H);p.lines.innerHTML=lines;
 }
@@ -816,10 +943,30 @@ function drawPlane(p){
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(p.ct,left,top,p.ct.width*sx,p.ct.height*sy);
  callouts(p,W,H);
 }
+function showPassage(preview){
+ const enabled=view.preset===1&&view.zoom>=1.75&&view.tags&&!view.editing;
+ const p=panes[view.active];
+ const item=enabled&&(preview||p.passages?.[0]);
+ const bar=$('passageBar'),selected=points[view.selected];
+ bar.hidden=!enabled;
+ if(enabled&&!item){
+  $('passageTarget').textContent='Explore skull base';
+  $('passageText').textContent='Choose an opening under Zoom to… or start at the right foramen ovale.';
+  $('passageTarget').onclick=()=>zoomToDetail(ovaleID)
+ }
+ if(item){
+  const {pt,q}=item;
+  $('passageTarget').textContent=pt.name;
+  $('passageText').textContent=pt.passage.contents;
+  $('passageTarget').onclick=()=>go(pt.id,false,q)
+ }
+ if(selected.passage)$('tip').textContent=item&&item.pt===selected?selected.passage.tip:selected.note;
+}
 function draw(){
  pending=0;
  $('detail').disabled=view.editing;
  for(let p of panes){let n=view.xyz[p.w]+1;p.slider.value=n;p.slider.style.setProperty('--at',((n-1)/(sizes[p.w]-1)*100)+'%');p.readout.textContent=n+' / '+sizes[p.w];drawPlane(p)}
+ showPassage();
  const away=!view.xyz.every((v,i)=>v===locationOf(points[view.selected])[i]);
  $('center').hidden=!away||view.editing;
 }
@@ -837,7 +984,7 @@ function render(){
 }
 function matching(){
  let query=$('search').value.trim().toLowerCase().split(/\s+/);
- return points.filter(p=>(view.category<0||p.group===view.category)&&query.every(q=>(p.name+' '+p.tag+' '+groups[p.group]).toLowerCase().includes(q)))
+ return points.filter(p=>(view.category<0||p.group===view.category)&&query.every(q=>(p.name+' '+p.tag+' '+groups[p.group]+(p.passage?' skull base foramina '+p.passage.terms+' '+p.passage.contents:'')).toLowerCase().includes(q)))
 }
 function list(){
  $('filters').replaceChildren();
@@ -1012,6 +1159,7 @@ async function loadVolume(){
  view.loaded=true;render();draw();$('loading').hidden=true
 }
 function openSection(){
+ if(location.hash==='#skull-base')zoomToDetail(ovaleID);
  if(location.hash==='#lobes')showLobes(true);
  if(location.hash==='#basal-ganglia')deepZoom(0);
  if(location.hash==='#brainstem')zoomToDetail(94);
