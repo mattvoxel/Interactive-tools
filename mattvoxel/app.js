@@ -20,16 +20,6 @@ const tools = [
     "116,184,255"
   ],
   [
-    "headct",
-    "Head CT Anatomy",
-    "Anatomy",
-    "Atlas",
-    "Explore a head CT in three linked planes. Zoom in to identify brain structures and skull base foramina.",
-    "head-ct-anatomy/",
-    "noncontrast head ct axial sagittal coronal bone window cranial nerves lobes basal ganglia brainstem cerebellum skull base anatomy foramina",
-    "180,151,255"
-  ],
-  [
     "ica",
     "ICA Aneurysm Atlas",
     "Vascular",
@@ -125,7 +115,7 @@ const drawings={
  spine:'M50 11v11m0 0L25 36v16m25-30 25 14v16M14 52h22v13H14zM64 52h22v13H64zM25 65v12m50-12v12M20 77h10v10H20zm50 0h10v10H70z',
 };
 function art(id){
- if(!drawings[id])return '<img alt="" class="'+id+'" src="art/'+id+'.webp'+'" '+(['willis','ica','ct','headct'].includes(id)?'':'loading="lazy"')+'>';
+ if(!drawings[id])return '<img alt="" class="'+id+'" src="art/'+id+'.webp'+'" '+(['willis','ica','ct'].includes(id)?'':'loading="lazy"')+'>';
  return '<svg class="illustration" viewBox="0 0 200 110" stroke="rgb(var(--tone))"><g opacity=".24" stroke-width=".6"><circle cx="100" cy="55" r="50" stroke-dasharray="1 4"/><circle cx="100" cy="55" r="45"/><path d="M32 55h17m102 0h17"/></g><g transform="translate(60 15) scale(.8)" stroke-width="4"><path transform="translate(1 4)" opacity=".24" d="'+drawings[id]+'"/><path d="'+drawings[id]+'" fill="rgba(var(--tone),.07)"/></g></svg>';
 }
 function read(k,fallback){try{return JSON.parse(localStorage.getItem('mattvoxel.public.'+k))??fallback}catch{return fallback}}
@@ -151,7 +141,7 @@ function changeView(isList){
 }
 changeView(read('rows',false));
 for(let id of ['grid','list'])$('#'+id).onclick=()=>{changeView(id==='list');write('rows',id==='list')};
-const filters=['All tools','Vascular','Spine','Anatomy'].map(name=>{
+const filters=['All tools','Vascular','Spine'].map(name=>{
  let b=document.createElement('button');b.type='button';$('#filters').append(b);b.onclick=()=>{topic=name;render();b.scrollIntoView({block:'nearest',inline:'nearest'})};return {b,name}
 });
 function saveLabel(b,t){
