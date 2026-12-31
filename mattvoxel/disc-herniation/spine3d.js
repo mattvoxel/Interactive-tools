@@ -43,7 +43,16 @@ function geometry(measure=false){
    }
    y=next;
   }
-  points.forEach((v,i)=>m.v.push(...v,...unit([n[3*i],n[3*i+1],n[3*i+2]])));
+  points.forEach((v,i)=>{
+   const normal=unit([n[3*i],n[3*i+1],n[3*i+2]]);
+   // Encode denser subchondral bone before bending the regional model.
+   if(mat==='bone'){
+    const depth=Math.abs(v[1]-30*round(v[1]/30));
+    const weight=1+.91*clamp((9-depth)/4,0,1);
+    for(let k=0;k<3;k++)normal[k]*=weight;
+   }
+   m.v.push(...v,...normal);
+  });
  }
  const ring=(k,fn)=>Array.from({length:k},(_,i)=>fn(T*i/k));
  function oval(mat,[x,y,z],[a,b,c],field){
@@ -401,7 +410,7 @@ function camera(cam,w,h){
  return {right,up,eye,sc,cx,cy,project};
 }
 // Vertex transformation, depth testing and per-pixel smooth shading.
-function raster(scene,cam,w,h,data,fast,bonePass,foreground){
+function raster(scene,cam,w,h,data,fast,bonePass){
  const {right:R,up:U,eye:E,sc,cx,cy}=camera(cam,w,h);
  const depth=new Float32Array(w*h).fill(-1000),surfaceId=new Uint8Array(w*h);
  const density=bonePass&&cam.xray?new Float32Array(w*h):null;
@@ -433,12 +442,12 @@ function raster(scene,cam,w,h,data,fast,bonePass,foreground){
      if(l<-.00001||u<-.00001||b<-.00001)continue;
      const z=l*a[ia+2]+u*a[ib+2]+b*a[ic+2];
      if(density){
-      if(z<=foreground[k]||id===5)continue;
+      if(id===5)continue;
       // Accumulate the projected thickness of each cortical surface.
       const nx=l*a[ia+3]+u*a[ib+3]+b*a[ic+3],ny=l*a[ia+4]+u*a[ib+4]+b*a[ic+4],nz=l*a[ia+5]+u*a[ib+5]+b*a[ic+5];
-      const facing=abs(nz)/sqrt(nx*nx+ny*ny+nz*nz+.00001);
-      const thickness=id===1?.27:id===2?.085:id===0?.165:id===4?.087:.089;
-      density[k]+=thickness/min(1,.115+facing*facing);
+      const length=sqrt(nx*nx+ny*ny+nz*nz+.00001),facing=abs(nz)/length;
+      const shell=id===1?.325:id===2?.235:id===0?.207*length:id===4?.08:.116;
+      density[k]+=shell/sqrt(.05+facing*facing);
       continue;
      }
      if(z<=depth[k])continue;
@@ -458,7 +467,11 @@ function raster(scene,cam,w,h,data,fast,bonePass,foreground){
    }
   }
  }
- if(density)return {density};
+ if(density){
+  for(let i=0;i<density.length;i++)density[i]=min(density[i],5);
+  soften(density,w,h,sc);
+  return {density};
+ }
  if(fast)return {surfaceId,depth};
  // Screen-space ambient occlusion. Small creases darken where surfaces meet.
  const offsets=[];
@@ -531,8 +544,55 @@ function rootGlow(data,surfaceId,w,h,sc){
   }
  }
 }
-// Resolve each layer once. Alpha blending every triangle would darken
-// overlapping posterior elements and obscure the roots as the model rotates.
+// Project each bone independently, then soften only the bone image.
+// Two box passes per axis approximate a Gaussian detector response.
+function soften(src,w,h,scale){
+ const tmp=new Float32Array(src.length);
+ const r=max(1,round(.53*scale)),q=1/(2*r+1);
+ for(let pass=0;pass<2;pass++){
+  for(let row=0;row<w*h;row+=w){
+   let v=0;
+   for(let x=-r;x<w;x++){
+    if(x+r<w)v+=src[row+x+r];
+    if(x>r)v-=src[row+x-r-1];
+    if(x>=0)tmp[row+x]=v*q;
+   }
+  }
+  const sums=new Float32Array(w);
+  for(let y=-r;y<h;y++){
+   const off=y*w;
+   for(let x=0;x<w;x++){
+    if(y+r<h)sums[x]+=tmp[off+x+r*w];
+    if(y>r)sums[x]-=tmp[off+x-(r+1)*w];
+    if(y>=0)src[off+x]=sums[x]*q;
+   }
+  }
+ }
+}
+function filmGrain(x,y){
+ const f=x*.06711056+y*.00583715;
+ return (52.982*(f-Math.floor(f)))%1-.5;
+}
+function radiographImage(data,soft,density,w,h,amount,scale){
+ const strength=1.7*amount,grainSize=max(1,scale*.52);
+ for(let i=0;i<density.length;i++){
+  const mass=density[i],id=soft.surfaceId[i]-1,j=i*4;
+  if(mass<.0001&&id<0)continue;
+  const x=i%w,y=(i/w)|0;
+  const grain=filmGrain(x,y)*.11+filmGrain(Math.floor(x/grainSize),Math.floor(y/grainSize))*.08;
+  const gray=max(0,min(1,(1-Math.exp(-strength*max(0,mass)))*(1+grain)));
+  // Keep color for the selected level. Context discs and roots stay subdued.
+  const shade=id===14?.09:id===15?.37:id===9?.6:id===10?.72:id===6||id===7?.86:.96;
+  const mix=data[j+3]/255*(1-min(1,amount*3)*(1-shade));
+  const fg=max(0,mix),bg=(1-fg)*gray,opacity=fg+bg;
+  if(opacity<.0001){data[j+3]=0;continue}
+  for(let k=0;k<3;k++){
+   const ink=id===14?data[j+k]+(63-data[j+k])*min(1,amount*3):data[j+k];
+   data[j+k]=(fg*ink+bg*249)/opacity;
+  }
+  data[j+3]=255*opacity;
+ }
+}
 function paint(scene,cam,w,h,data,fast){
  const t=clamp((cam.transparency??0)/100,0,1);
  const key=[w,h,cam.yaw,cam.pitch,cam.zoom,cam.bones,cam.nerves,cam.xray,cam.center,fast].join('|');
@@ -544,22 +604,14 @@ function paint(scene,cam,w,h,data,fast){
    rootGlow(softPixels,soft.surfaceId,w,h,camera(cam,w,h).sc);
   }
   const bonePixels=cam.bones&&(!fast||t<1)?(cam.xray?true:new Uint8ClampedArray(w*h*4)):null;
-  const hard=bonePixels?raster(scene,cam,w,h,bonePixels,fast,true,soft.depth):null;
+  const hard=bonePixels?raster(scene,cam,w,h,bonePixels,fast,true):null;
   scene.layers=layers={key,soft,hard,softPixels,bonePixels};
  }
  const {soft,hard,softPixels,bonePixels}=layers;
  data.set(softPixels);
  if(!hard||t===1)return soft;
  if(hard.density){
-  for(let i=0;i<hard.density.length;i++){
-   if(!hard.density[i])continue;
-   const k=i*4,a=1-Math.exp(-hard.density[i]*(1-t)),bg=(1-a)*data[k+3]/255;
-   const alpha=a+bg;
-   data[k]=(a*207+bg*data[k])/alpha;
-   data[k+1]=(a*228+bg*data[k+1])/alpha;
-   data[k+2]=(a*248+bg*data[k+2])/alpha;
-   data[k+3]=255*alpha;
-  }
+  radiographImage(data,soft,hard.density,w,h,1-t,camera(cam,w,h).sc);
   return soft;
  }
  const depth=fast?soft.depth:soft.depth.slice(),surfaceId=fast?soft.surfaceId:soft.surfaceId.slice();
@@ -580,7 +632,7 @@ function paint(scene,cam,w,h,data,fast){
 }
 
 
-// The radiographic pass accumulates overlapping shells in front of the color anatomy.
+// Project the skeleton separately so only its edges pick up detector blur.
 function makeRenderer(canvas){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
  if(!gl)return null;
@@ -609,15 +661,15 @@ function makeRenderer(canvas){
   uniform float opacity;
   uniform int material;
   uniform bool radiograph;
+  uniform float filmMix;
   uniform float expand;
   out vec4 pixel;
   void main(){
    vec3 n=norm*inversesqrt(max(dot(norm,norm),.00001));
    if(radiograph && material<6){
     if(material==5)discard;
-    float shell=material==1?.27:material==2?.085:material==0?.165:material==4?.087:.089;
-    float a=1.-exp(-opacity*shell/min(1.,.115+n.z*n.z));
-    pixel=vec4(vec3(207.,228.,248.)*(a/255.),a);return;
+    float shell=material==1?.325:material==2?.235:material==0?.207*length(norm):material==4?.08:.116;
+    pixel=vec4(shell/(5.*sqrt(.05+n.z*n.z)));return;
    }
    if(n.z<0.)n=-n;
    float key=max(0.,dot(n,vec3(-.41,.59,.695)));
@@ -628,14 +680,85 @@ function makeRenderer(canvas){
    vec3 rgb=color.rgb*(.44+.649*key+.22*fill+.065*n.y+grain)+shine+vec3(0.,fill*5.,fill*19.+(1.-key)*10.);
    if(material==11)rgb.r=max(240.,rgb.r+40.);
    if(expand>0.)rgb=vec3(255.,20.,38.);
-   pixel=vec4(clamp(rgb/255.,0.,1.)*opacity,opacity);
+   float a=opacity;
+   if(radiograph && material>=6 && expand==0.){
+    float shade=material==14?.09:material==15?.37:material==9?.6:material==10?.72:material==6||material==7?.86:.96;
+    a=mix(1.,shade,filmMix);
+    if(material==14)rgb=mix(rgb,vec3(63.),filmMix);
+   }
+   pixel=vec4(clamp(rgb/255.,0.,1.)*a,a);
   }`));
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const loc=name=>gl.getUniformLocation(program,name);
  const basis=loc('basis'),placement=loc('placement'),material=loc('material'),color=loc('color'),opacity=loc('opacity'),expand=loc('expand');
- const radiograph=loc('radiograph');
+ const radiograph=loc('radiograph'),filmMix=loc('filmMix');
+ const film=gl.createProgram(),quad=gl.createVertexArray();
+ gl.attachShader(film,shader(gl.VERTEX_SHADER,`
+  out vec2 uv;
+  void main(){
+   uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+   gl_Position=vec4(2.*uv-1.,0.,1.);
+  }`));
+ gl.attachShader(film,shader(gl.FRAGMENT_SHADER,`
+  in vec2 uv;
+  uniform sampler2D source;
+  uniform vec2 strideUV;
+  uniform float strength,grainSize;
+  out vec4 pixel;
+  float noiseAt(vec2 p){
+   return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))))-.5;
+  }
+  void main(){
+   float mass=0.;
+   for(int k=-4;k<=4;k++){
+    mass+=texture(source,uv+strideUV*float(k)).r*(5.-abs(float(k)))/25.;
+   }
+   if(strideUV.y==0.){pixel=vec4(mass);return;}
+   vec2 p=gl_FragCoord.xy;
+   float grain=noiseAt(p)*.11+noiseAt(floor(p/grainSize))*.08;
+   float gray=clamp((1.-exp(-strength*mass*5.))*(1.+grain),0.,1.);
+   pixel=vec4(vec3(.97647*gray),gray);
+  }`));
+ gl.linkProgram(film);
+ if(!gl.getProgramParameter(film,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(film));
+ const filmLoc=n=>gl.getUniformLocation(film,n);
+ const stride=filmLoc('strideUV'),strength=filmLoc('strength'),grainSize=filmLoc('grainSize');
+ const plates=[0,1].map(()=>({tex:gl.createTexture(),fb:gl.createFramebuffer()}));
+ let width=0,height=0;
+ function expose(bone,w,h,sc,amount){
+  if(w!==width||h!==height){
+   for(const {tex,fb} of plates){
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Projection buffer unavailable');
+   }
+   gl.bindTexture(gl.TEXTURE_2D,null);
+   width=w;height=h;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,plates[0].fb);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  bone.forEach(drawPart);
+  gl.disable(gl.BLEND);gl.useProgram(film);gl.bindVertexArray(quad);
+  const step=max(.6,.25*sc);
+  gl.uniform1f(strength,1.7*amount);gl.uniform1f(grainSize,max(1,.52*sc));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,plates[1].fb);
+  gl.bindTexture(gl.TEXTURE_2D,plates[0].tex);gl.uniform2f(stride,step/w,0);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindTexture(gl.TEXTURE_2D,plates[1].tex);gl.uniform2f(stride,0,step/h);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindTexture(gl.TEXTURE_2D,null);gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ }
  const slots=new Map();
  function drawPart(m){
   let entry=slots.get(m.id);
@@ -669,14 +792,23 @@ function makeRenderer(canvas){
   gl.uniformMatrix3fv(basis,false,[R[0],U[0],E[0],R[1],U[1],E[1],R[2],U[2],E[2]]);
   gl.uniform4f(placement,2*sc/w,2*sc/h,2*cx/w-1,1-2*cy/h);
   gl.uniform1f(opacity,1);gl.uniform1f(expand,0);
-  const bone=[];
+  const bone=[],soft=[];
   let red;
   for(const m of scene.parts){
    if(m.id<6){if(cam.bones===2||cam.bones&&m.id<3)bone.push(m);continue}
    if(!cam.nerves&&((m.id<=11&&m.id>=8)||m.id===15))continue;
    if(m.id===11)red=m;
-   drawPart(m);
+   soft.push(m);
   }
+  const amount=1-cam.transparency/100,project=cam.xray&&amount>0&&bone.length>0;
+  gl.uniform1f(filmMix,project?min(1,amount*3):0);
+  if(project){
+   expose(bone,w,h,sc,amount);
+   gl.colorMask(false,false,false,false);soft.forEach(drawPart);
+   gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);
+   gl.enable(gl.BLEND);soft.forEach(drawPart);
+   gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);
+  }else soft.forEach(drawPart);
   if(red){
    gl.enable(gl.BLEND);gl.depthMask(false);
    for(let i=1;i<=4;i++){
@@ -684,12 +816,7 @@ function makeRenderer(canvas){
    }
    gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(expand,0);
   }
-  if(cam.transparency<100&&cam.xray){
-   gl.enable(gl.BLEND);gl.depthMask(false);
-   gl.uniform1f(opacity,1-cam.transparency/100);
-   bone.forEach(drawPart);
-   gl.depthMask(true);gl.disable(gl.BLEND);
-  }else if(cam.transparency<100){
+  if(cam.transparency<100&&!cam.xray){
    gl.colorMask(false,false,false,false);bone.forEach(drawPart);
    gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);
    gl.enable(gl.BLEND);gl.uniform1f(opacity,1-cam.transparency/100);

@@ -7,14 +7,14 @@
 <meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in a rotatable 3D model and linked diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css?v=10">
+<link rel="stylesheet" href="viewer.css?v=11">
 <script defer src="anatomy.js?v=6"></script>
 <script defer src="lumbar-axial.js?v=6"></script>
 <script defer src="lumbar-course.js?v=6"></script>
 <script defer src="lumbar-coronal.js?v=6"></script>
 <script defer src="vertebra.js?v=10"></script>
-<script defer src="spine3d.js?v=10"></script>
-<script defer src="dermatome.js?v=1"></script>
+<script defer src="spine3d.js?v=11"></script>
+<script defer src="dermatome.js?v=11"></script>
 <script defer src="viewer.js?v=10"></script>
 </head>
 <body>
@@ -94,7 +94,7 @@
 <h3>Exploring the 3D model</h3>
 <p>Build the case below the model. Choose the region, disc, zone and side, then adjust the herniation size. Use <b>3D tools</b> for camera angles, bone transparency and nerve visibility. Select <b>Focus</b> for a larger anatomy view. Select <b>Exit focus</b> or press Escape to restore the case and findings.</p>
 <p><b>Full lumbar</b> shows L1 through the upper sacrum. <b>Full cervical</b> shows the C1 ring through T1. The selected disc is blue. Choose <b>Disc detail</b> to isolate it and its two adjacent vertebrae. The inferior preset also opens this close view. The axial, sagittal and coronal drawings focus on the selected level.</p>
-<p><b>Virtual X-ray</b> is a schematic projection of the 3D bone surfaces. Overlapping contours appear brighter. The disc, herniation and neural tissues are colored teaching overlays. Turn off <b>X-ray</b> in 3D tools for shaded bone.</p>
+<p><b>Virtual X-ray</b> is a schematic projection of the 3D bone surfaces. Cortical margins, endplates and overlapping structures appear brighter against the darker vertebral centers. Use the lateral camera preset to see the spine in profile. The disc, herniation and neural tissues are colored teaching overlays. Turn off <b>X-ray</b> in 3D tools for shaded bone.</p>
 <p>Drag to rotate. Pinch or scroll to zoom. Use the arrow keys and + or − with the model focused. Double-click or press Home to return to the oblique view. The orientation letters follow the patient as you rotate.</p>
 <p id="sizeNote">Adjust <b>Herniation size</b> in any view to watch the orange disc material approach and displace nearby roots. A red segment marks the pinch. It widens across the root and flattens in the direction of pressure. The percentage controls relative size in this schematic. It does not measure stenosis or predict clinical compression. In this model the root swells on both sides of the pinch. Swelling varies in real cases. Switch views to follow the same root at the same size.</p>
 <p>Slide <b>Bone transparency</b> from 0% (strongest overlay) to 100% (hidden) to trace the roots through the vertebrae. Cutaway removes the posterior arch. Choose Full bone to see the pedicles and facets, or Hide bone to isolate the disc and neural structures. Toggle Nerves to inspect the underlying disc. The 3D model uses normalized proportions across levels. It is a teaching schematic. Use the 2D views to see the zone and level boundaries.</p>
@@ -147,9 +147,9 @@
 <h2 id="dermaHeading">Dermatomes and exam findings</h2>
 <p id="dermaCase"></p>
 <div id="dermaDetail"></div>
-<h3 id="dermaResult"></h3>
+<div id="dermaExam"><h3 id="dermaResult"></h3>
 <div id="dermaSites"></div>
-<p class="dermaNote">Coral marks the approximate sensory territory of a compressed root. Dermatomes and myotomes overlap. Compression can occur without a clinical deficit. R and L refer to the patient.</p>
+<p class="dermaNote">Coral marks the approximate sensory territory of a compressed root. Dermatomes and myotomes overlap. Compression can occur without a clinical deficit. R and L refer to the patient.</p></div>
 </dialog>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb6cb0d7ba0b4dc9b935f3d14e30902c"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

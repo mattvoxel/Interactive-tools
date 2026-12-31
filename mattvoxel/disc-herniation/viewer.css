@@ -187,7 +187,7 @@ summary strong{display:block;font-size:.88rem;margin-top:3px}
 #zones{gap:5px}
 #zones button{min-height:41px;padding:5px 12px;font-size:.9rem}
 #zones svg{width:38px;height:28px}
-#viewer{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - var(--head));background:radial-gradient(ellipse 50% 56% at 40% 46%,#191d2a,#090b12 90%)}
+#viewer{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - var(--head));background:#030405}
 .bar{padding:9px 16px 0;gap:6px;position:relative;z-index:3}
 .bar .seg{padding:3px;gap:2px}
 .bar button,#threeTools summary{font-size:.84rem;min-height:34px;padding:6px 11px;gap:6px}
@@ -412,3 +412,95 @@ body:has(#focusView[aria-pressed=true]) #stage{height:auto;min-height:0;flex:1}
  #viewer:has(#wholeSpine[aria-pressed=true]) #stage.three{height:clamp(320px,54dvh,545px)}
 }
 body:has(#focusView[aria-pressed=true]) #viewer #study #stage.three{height:auto}
+
+/* Reserve the full column for both figures, including the space alongside
+   the case builder and findings. The spine keeps its original height. */
+@media(min-width:681px){
+ #viewer:has(#dermaPanel:not([hidden])):not(:has(#focusView[aria-pressed=true])){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(186px,25dvh,310px);
+  grid-template-rows:auto minmax(320px,1fr) auto auto auto auto;min-height:max(680px,calc(100dvh - var(--head)));
+ }
+ #study:has(#dermaPanel:not([hidden])){display:contents}
+ #viewer :is(.bar,#stage,#key,#caption,#controls,#answer){grid-column:1}
+ .bar{grid-row:1}
+ #stage{grid-row:2}
+ #key{grid-row:3}
+ #caption{grid-row:4}
+ #controls{grid-row:5}
+ #answer{grid-row:6}
+ #dermaPanel{grid-area:1 / 2 / -1 / 3;margin:9px 10px 9px 0}
+ #dermaOpen{padding:9px;gap:5px}
+ #dermaSummary{font-size:.81rem;line-height:1.28;padding-top:7px}
+ #dermaTitle{font-size:.92rem}
+ #dermaHint{display:block}
+ #dermaBody{width:100%;min-width:0}
+ #threeTools{position:static}
+ #threeTools .choices{right:12px}
+}
+@media(min-width:681px) and (max-width:1300px){
+ #viewer:has(#dermaPanel:not([hidden])):not(:has(#focusView[aria-pressed=true])){
+  grid-template-columns:minmax(0,1fr) clamp(178px,23dvh,221px)
+ }
+ #viewer .bar button,#threeTools summary{font-size:.8rem;padding-inline:7px}
+ .bar{padding-inline:10px}
+ #focusView span,#labels span,#normal svg{display:none}
+ #zoneIcon{display:none}
+ #controls{padding-inline:8px;gap:5px}
+ #controls summary{padding-inline:6px;gap:4px}
+ #controls summary strong{font-size:.8rem}
+ #sidePick{padding-inline:2px;flex-basis:116px}
+ #sides button{padding-inline:3px}
+ #controls #zonePick{flex-basis:136px}
+ #controls #regionPick{flex-basis:95px}
+ #controls #travel,#controls #levelPick{flex-basis:87px}
+ #controls #shape{flex-basis:111px}
+ #controls #sizeBox{flex-basis:145px;padding-inline:4px}
+ #sizeBox label,#sizeValue{font-size:.77rem}
+}
+@media(min-width:681px) and (max-width:1070px){
+ #controls{display:grid;height:auto;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:6px 9px}
+ #regionPick,#levelPick,#sidePick,#shape{grid-column:span 3}
+ #zonePick{grid-column:span 6}
+ #travel{grid-column:span 2}
+ #controls #sizeBox{grid-column:7/-1;grid-row:2}
+ #controls:not(.lumbar) #sizeBox{grid-column-start:4}
+ #controls:has(#travel:not([hidden])) #sizeBox{grid-column-start:9}
+ #shape .choices{right:auto;left:0}
+ #viewer .bar #field{order:3;flex:1 0 100%;max-width:344px;margin:auto}
+ #viewer .bar #field button{min-height:26px;padding-block:3px}
+ #answer:has(.rootExam){grid-template-columns:1fr;gap:8px}
+ #dermaSummary{font-size:.77rem}
+}
+@media(min-width:681px) and (max-width:870px){
+ #sidePick:has([data-side="0"]:not([hidden])){grid-column:span 4}
+ #controls:has([data-side="0"]:not([hidden])) #sizeBox{grid-column-start:8}
+ #controls:has([data-side="0"]:not([hidden])) #travel:not([hidden])+#sizeBox{grid-column-start:10}
+ #sides button{font-size:.74rem}
+ #sizeBox label span:first-child{display:none}
+ #sizeBox label span:last-child{display:inline}
+}
+@media(min-width:861px) and (max-width:1190px){
+ main:has(#practice:not([hidden])){display:block}
+ #practice{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:8px}
+ #practice>:not(.option){grid-column:1/-1}
+ #viewer:has(+ #practice:not([hidden])):not(:has(#focusView[aria-pressed=true])){min-height:0}
+}
+@media(max-width:680px){
+ #dermaPanel{height:clamp(650px,94dvh,920px);margin:6px 10px 12px}
+ #dermaOpen{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:1fr;gap:6px;padding:12px}
+ #dermaBody{grid-row:2;grid-column:1}
+ #dermaSummary{border-top:1px solid var(--line);padding-top:6px}
+ #dermaHint{font-size:.88rem}
+}
+#dermaDialog{width:min(94vw,805px)}
+#dermaDialog[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 22px;align-items:start}
+#dermaHeading,#dermaCase{grid-column:1/-1}
+#dermaDetail{height:auto;aspect-ratio:200/814;margin:8px auto;max-width:355px}
+#dermaExam{position:sticky;top:0;padding-top:6px}
+#dermaClose{position:sticky;z-index:1;top:0;grid-area:1/1/2/-1;justify-self:end;margin:-5px -6px -5px 0;background:#1d2130}
+#dermaHeading{grid-area:1/1/2/-1;align-self:center;padding-right:38px}
+@media(max-width:680px){
+ #dermaDialog[open]{grid-template-columns:minmax(0,1fr)}
+ #dermaDetail{max-width:min(300px,40dvh)}
+ #dermaExam{position:static;grid-row:3}
+}

@@ -96,20 +96,20 @@
   window.dermatomeMap = function(affected=[]) {
     const id='dv'+(++sequence)+'_';
     const active=new Set(affected.map(a=>a.side+a.root));
-    const figure=(back,x)=>{
+    const figure=(back,y)=>{
       const mark=(s,at)=>{
         const lit=affected.some(a=>a.side===s);
-        return `<text x="${at}" y="18" fill="${lit?'#ffab92':'#98a3bd'}" font-weight="700" font-size="13">${s}</text>`;
+        return `<text x="${at}" y="18" fill="${lit?'#ffab92':'#98a3bd'}" font-weight="700" font-size="15">${s}</text>`;
       };
-      return `<g transform="translate(${x} 0)">
-        <text x="0" y="18" fill="#e1e6f1" font-size="14" font-weight="600">${back?'Posterior':'Anterior'}</text>
+      return `<g transform="translate(100 ${y})">
+        <text x="0" y="18" fill="#e1e6f1" font-size="15" font-weight="600">${back?'Posterior':'Anterior'}</text>
         ${mark(back?'L':'R',-76)}${mark(back?'R':'L',76)}
-        <g transform="translate(0 33)">${hemibody(back,false,id,active)}${hemibody(back,true,id,active)}</g>
+        <g transform="translate(0 28)">${hemibody(back,false,id,active)}${hemibody(back,true,id,active)}</g>
       </g>`;
     };
     const roots=[...active].filter(v=>/^[RL][CLST]\d{1,2}$/.test(v))
       .map(v=>(v[0]==='R'?'right ':'left ')+v.slice(1)).join(', ');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 412" width="100%" style="display:block;height:auto" text-anchor="middle" font-family="Inter, system-ui, sans-serif" role="img" aria-label="Anterior and posterior dermatome map${roots?' showing '+roots:''}">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 814" width="100%" style="display:block;height:auto" text-anchor="middle" font-family="Inter, system-ui, sans-serif" role="img" aria-label="Anterior and posterior dermatome map${roots?' showing '+roots:''}">
       <defs>
         <linearGradient id="${id}soft" x1="0%" y1="0%" x2="100%" y2="15%">
           <stop stop-color="#152c4d" stop-opacity=".16"/><stop offset=".26" stop-color="#ddecff" stop-opacity=".09"/><stop offset=".52" stop-color="#173251" stop-opacity=".1"/><stop offset=".77" stop-color="#e1eeff" stop-opacity=".08"/><stop offset="1" stop-color="#132643" stop-opacity=".17"/>
@@ -118,7 +118,9 @@
           <stop stop-color="#ffae76"/><stop offset=".55" stop-color="#ff795d"/><stop offset="1" stop-color="#ff5c50"/>
         </linearGradient>
       </defs>
-      ${figure(false,100)}${figure(true,300)}
+      ${figure(false,0)}
+      <path d="M12 405H188" stroke="#41475e" stroke-width=".85"/>
+      ${figure(true,412)}
     </svg>`;
   };
 })();
