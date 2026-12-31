@@ -73,6 +73,54 @@ const sensoryLandmarks={
  L1:'Groin and upper thigh',L2:'Anterior thigh',L3:'Distal thigh and medial knee',
  L4:'Medial leg and ankle',L5:'Anterolateral leg and dorsum of the foot',S1:'Posterior calf and lateral foot'
 };
+// Typical findings in isolated radiculopathy. Multiple roots supply most muscles.
+// See Guide for the cervical and lumbar exam tables and the L5 reflex study.
+const noDTR='No consistent routine change';
+const rootExam={
+ C3:{motor:'No typical limb weakness',reflex:noDTR},
+ C4:{motor:'No typical limb weakness',reflex:noDTR,
+     note:'Rarely, C4 involvement weakens the diaphragm on the affected side.'},
+ C5:{motor:'Shoulder abduction and elbow flexion',reflex:'Reduced biceps',
+     note:'Compare deltoid and biceps strength on both sides.'},
+ C6:{motor:'Wrist extension and elbow flexion',reflex:'Reduced brachioradialis or biceps',
+     note:'Forearm supination may also be weak.'},
+ C7:{motor:'Elbow extension, wrist flexion and finger extension',reflex:'Reduced triceps',
+     note:'Test the triceps by asking the patient to straighten the elbow against resistance.'},
+ C8:{motor:'Finger flexion and grip',reflex:noDTR,
+     note:'Check flexion at the distal finger joints. Intrinsic hand weakness can overlap with T1.'},
+ L1:{motor:'Hip flexion',reflex:noDTR,
+     note:'Hip flexion also recruits L2 and L3. Isolated L1 weakness can be subtle.'},
+ L2:{motor:'Hip flexion',reflex:noDTR,
+     note:'Compare resisted hip flexion on both sides. The iliopsoas receives input from several roots.'},
+ L3:{motor:'Knee extension and hip adduction',reflex:'Reduced patellar',
+     note:'Check quadriceps strength and compare the knee jerks. These findings overlap with L4.'},
+ L4:{motor:'Knee extension and ankle dorsiflexion',reflex:'Reduced patellar',
+     note:'The quadriceps and tibialis anterior share innervation with adjacent roots.'},
+ L5:{motor:'Great toe extension and ankle dorsiflexion',reflex:'Medial hamstring may be reduced',
+     note:'Check the extensor hallucis longus and tibialis anterior. Routine knee and ankle jerks are usually preserved in isolated L5 radiculopathy.'},
+ S1:{motor:'Ankle plantar flexion',reflex:'Reduced or absent Achilles',
+     note:'Weakness of the gastrocnemius and soleus can make a single-leg heel raise difficult.'}
+};
+function rootLabel(r){
+ return (r.side==='L'?'Left ':'Right ')+r.root;
+}
+function examTable(roots){
+ if(!roots.length)return '';
+ const rows=roots.map(r=>{
+  const {motor,reflex}=rootExam[r.root];
+  return `<tr><th scope="row">${rootLabel(r)}</th><td>${motor}</td><td>${reflex}</td></tr>`;
+ }).join('');
+ return `<table class="rootExam" aria-label="Possible findings with root compression">
+ <thead><tr><th scope="col">Root</th><th scope="col">Possible weakness</th><th scope="col">Reflex changes</th></tr></thead>
+ <tbody>${rows}</tbody></table>`;
+}
+function examDetail(r){
+ const {motor,reflex,note}=rootExam[r.root];
+ return `<section class="rootDetail"><h4>${rootLabel(r)}</h4>
+ <dl><dt>Sensory</dt><dd>${sensoryLandmarks[r.root]}</dd>
+ <dt>Motor</dt><dd>${motor}</dd><dt>Reflex</dt><dd>${reflex}</dd></dl>
+ ${note?'<p>'+note+'</p>':''}</section>`;
+}
 let lastMap='',displayedRoots=[];
 function showDermatomes(p){
  const panel=$('dermaPanel');
@@ -80,6 +128,9 @@ function showDermatomes(p){
  if(p.blind){
   if($('dermaDialog').open)$('dermaDialog').close();
   lastMap='';displayedRoots=[];
+  $('dermaOpen').setAttribute('aria-label','Enlarge dermatome map');
+  $('dermaDetail').replaceChildren();$('dermaSites').replaceChildren();
+  $('dermaResult').textContent='';$('dermaCase').textContent='';
   $('dermaBody').replaceChildren();$('dermaTitle').textContent='';$('dermaHint').textContent='';
   return;
  }
@@ -88,7 +139,7 @@ function showDermatomes(p){
  const key=JSON.stringify([affected,p.norm,p.c,p.high,p.z,canal,...roots.map(r=>r.grade)]);
  if(key===lastMap)return;
  lastMap=key;displayedRoots=affected;
- const names=affected.map(r=>(r.side==='L'?'Left ':'Right ')+r.root);
+ const names=affected.map(rootLabel);
  const landmarks=affected.map(r=>sensoryLandmarks[r.root]);
  let title=names.join(' + '),hint=[...new Set(landmarks)].join(' · ');
  if(!affected.length){
@@ -105,21 +156,16 @@ function showDermatomes(p){
  $('dermaBody').innerHTML=window.dermatomeMap(affected);
  $('dermaTitle').textContent=title;$('dermaHint').textContent=hint;
  panel.classList.toggle('affected',!!affected.length);
- $('dermaOpen').setAttribute('aria-label','Enlarge dermatome map. '+title+'. '+hint);
+ $('dermaOpen').setAttribute('aria-label','Enlarge dermatome map and examine root findings. '+title+'. '+hint);
 }
 $('dermaOpen').onclick=()=>{
  if($('dermaPanel').hidden)return;
  $('dermaDetail').innerHTML=window.dermatomeMap(displayedRoots);
  $('dermaCase').textContent=$('acq').textContent;
- $('dermaResult').textContent=$('dermaTitle').textContent;
- $('dermaSites').replaceChildren();
- if(displayedRoots.length){
-  for(const r of displayedRoots){
-   const row=document.createElement('div'),label=document.createElement('b');
-   label.textContent=(r.side==='L'?'Left ':'Right ')+r.root;
-   row.append(label,document.createTextNode(sensoryLandmarks[r.root]));$('dermaSites').append(row);
-  }
- }else $('dermaSites').textContent=$('dermaHint').textContent;
+ $('dermaResult').textContent=displayedRoots.length?'Possible exam findings':$('dermaTitle').textContent;
+ if(displayedRoots.length)$('dermaSites').innerHTML=displayedRoots.map(examDetail).join('');
+ else $('dermaSites').textContent=$('dermaHint').textContent;
+ $('dermaDialog').scrollTop=0;
  $('dermaDialog').showModal();
 };
 $('dermaClose').onclick=()=>$('dermaDialog').close();
@@ -158,7 +204,8 @@ function draw(resizing=false){
  key.innerHTML=key.hidden?'':['CCZ','SAZ','FZ','EFZ'].map((code,i)=>`<span class="${!p.norm&&i===p.z?'active':''}"><b>${code}</b> ${zones.l[i]}</span>`).join('');
  const h=p.norm?'Normal anatomy':p.blind?'Which structure is at risk?':p.z&&!p.moved&&!quiz?'At risk · '+p.name:p.name;
  const badge=p.norm||p.blind?'':`<span class="badge${p.z&&!p.moved?'':' neutral'}">${p.badge}</span>`;
- const summary=`<div class="resultHead"><h2>${h}</h2>${badge}${effect}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the roots beside the orange disc material. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ const explanation=`<div class="resultHead"><h2>${h}</h2>${badge}${effect}</div><p>${p.blind?(three?'Rotate the model to follow the roots beside the orange disc material. Choose an answer to reveal the labels.':'Follow the roots beside the orange disc material. Choose an answer to reveal the labels and explanation.'):p.detail}</p>`;
+ const summary=displayedRoots.length?`<div>${explanation}</div>${examTable(displayedRoots)}`:explanation;
  if($('answer').dataset.summary!==summary){
   $('answer').innerHTML=summary;$('answer').dataset.summary=summary;
  }

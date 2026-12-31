@@ -7,7 +7,7 @@
 <meta name="description" content="Explore cervical and lumbar disc herniations and trace the exiting and descending nerve roots in a rotatable 3D model and linked diagrams.">
 <title>Disc Herniation &amp; Nerve Roots | MattVoxel</title>
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="viewer.css?v=7">
+<link rel="stylesheet" href="viewer.css?v=8">
 <script defer src="anatomy.js?v=6"></script>
 <script defer src="lumbar-axial.js?v=6"></script>
 <script defer src="lumbar-course.js?v=6"></script>
@@ -15,7 +15,7 @@
 <script defer src="vertebra.js?v=6"></script>
 <script defer src="spine3d.js?v=6"></script>
 <script defer src="dermatome.js?v=1"></script>
-<script defer src="viewer.js?v=7"></script>
+<script defer src="viewer.js?v=8"></script>
 </head>
 <body>
 <header>
@@ -41,7 +41,7 @@
 <div id="zoom"><button id="zoomPlus" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomMinus" title="Zoom out" aria-label="Zoom out">−</button></div></div>
 <svg id="model" viewBox="0 0 860 550" role="img" aria-label="Nerve root anatomy"></svg></div>
 <section id="dermaPanel" aria-label="Dermatome map">
-<button type="button" id="dermaOpen" aria-haspopup="dialog" aria-controls="dermaDialog" title="Enlarge dermatome map">
+<button type="button" id="dermaOpen" aria-haspopup="dialog" aria-controls="dermaDialog" title="Enlarge map and view exam findings">
 <span class="dermaBar">Dermatomes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></span>
 <span id="dermaBody"></span>
 <span id="dermaSummary" aria-live="polite" aria-atomic="true"><strong id="dermaTitle"></strong><span id="dermaHint"></span></span>
@@ -104,14 +104,21 @@
 <p>In the lateral recess, look for the descending root. In or beyond the foramen, follow the exiting root. At L4–L5, that means L5 in the recess and L4 in the foramen. At L5–S1, S1 descends toward the first sacral foramen.</p>
 <h3>Cervical spine</h3>
 <p>C3 through C7 exit above the matching vertebra. C8 exits between C7 and T1. A posterolateral disc can reach the root near the foramen or affect the adjacent cord.</p>
-<h3>Dermatomes</h3>
+<h3>Dermatomes and exam findings</h3>
 <p>Coral marks the approximate sensory territory of each named root the model shows as compressed. Right and left refer to the patient. Tap the map to enlarge it. A central herniation can affect the cord or several roots without identifying a specific dermatome. Contact or displacement alone leaves the map uncolored.</p>
 <p>Adjacent territories overlap. Radicular pain may extend beyond these boundaries, and root compression can be asymptomatic.</p>
+<p>For each compressed root, the table lists movements that may be weak and deep tendon reflexes that may diminish on the affected side. Tap the map to review sensory, motor and reflex findings together. Most muscles receive input from several roots, so strength and reflexes may remain normal.</p>
+<p>For L5, the knee and ankle jerks are usually preserved. The medial hamstring reflex is a separate, less commonly tested sign. Compare it with the opposite side. The table describes individual roots and does not predict findings from cord or cauda equina compression.</p>
 <h3>How to read the drawings</h3>
 <p>Gold marks neural tissue. The 3D labels identify nearby exiting and descending roots, even before contact. Central herniations can involve several roots. For a migrated fragment, follow the roots at its final position. In Quiz mode the glow appears after you answer. Orange marks displaced disc material. A migrated fragment may lie outside the axial plane. The axial view then marks its origin. The axial diagram combines landmarks at neighboring depths. The side view is a sagittal or oblique schematic. The coronal projection combines depth planes so you can trace roots relative to the pedicles. The dashed pedicle outlines on the axial map are projections from a neighboring level. The zone guides approximate curved boundaries.</p>
 <p>These examples assume standard vertebral numbering. The root patterns describe typical anatomy at the disc level. With migration, trace the fragment to its final position. Real herniations may contact no roots or several. Confirm the level, extent and actual neural compression on the full study. The position of the conus varies.</p>
 <h3>References</h3>
 <div class="refs">
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7788378/" target="_blank" rel="noopener">Cervical radiculopathy · Motor and reflex findings, Table 3</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6698503/" target="_blank" rel="noopener">Upper cervical radiculopathy · C3 and C4</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6690080/" target="_blank" rel="noopener">C4 radiculopathy and hemidiaphragmatic paralysis · Case report</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11998970/" target="_blank" rel="noopener">Lumbosacral radiculopathy · Patterns by root, Table 1</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3475886/" target="_blank" rel="noopener">Medial hamstring reflex in L5 radiculopathy</a>
 <a href="https://asia-spinalinjury.org/wp-content/uploads/2016/02/Key_Sensory_Points.pdf" target="_blank" rel="noopener">ASIA · Key sensory points</a>
 <a href="https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-common-radiculopathies-by-dermatomal-level" target="_blank" rel="noopener">MSD Manual · Common radiculopathies by dermatomal level</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11166579/" target="_blank" rel="noopener">Lumbar nerve root swelling on MR neurography · Figure 2</a>
@@ -124,12 +131,12 @@
 </div></dialog>
 <dialog id="dermaDialog" aria-labelledby="dermaHeading">
 <button type="button" id="dermaClose" aria-label="Close dermatome map"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
-<h2 id="dermaHeading">Dermatomes</h2>
+<h2 id="dermaHeading">Dermatomes and exam findings</h2>
 <p id="dermaCase"></p>
 <div id="dermaDetail"></div>
 <h3 id="dermaResult"></h3>
 <div id="dermaSites"></div>
-<p class="dermaNote">Coral marks the approximate sensory territory of a compressed root. Dermatomes overlap and symptoms vary. R and L refer to the patient.</p>
+<p class="dermaNote">Coral marks the approximate sensory territory of a compressed root. Dermatomes and myotomes overlap. Compression can occur without a clinical deficit. R and L refer to the patient.</p>
 </dialog>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "eb6cb0d7ba0b4dc9b935f3d14e30902c"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

@@ -270,7 +270,6 @@ dd{margin:1px 0 10px}
 #dermaDetail{width:100%;height:clamp(248px,min(56dvh,85vw),596px);margin:12px auto}
 #dermaResult{font-size:1.1rem;margin:8px 0 5px}
 #dermaSites{display:grid;gap:5px;font-size:.93rem;line-height:1.35}
-#dermaSites b{display:inline-block;margin-right:12px;color:#ff997d}
 #dermaDialog .dermaNote{font-size:.8rem;color:#b0b5cd;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
 @media(min-width:1051px){
  #viewer:has(#dermaPanel:not([hidden])){min-height:600px}
@@ -290,3 +289,47 @@ dd{margin:1px 0 10px}
  #dermaPanel{margin-top:6px;height:120px}
 }
 @media(max-width:635px){#dermaPanel{height:145px;margin:0 10px 8px}#dermaOpen{gap:5px 10px;padding:9px}}
+
+/* Keep each side and root together when more than one is involved. */
+#answer:has(.rootExam){padding-block:14px;display:grid;gap:12px;align-items:center;flex:none}
+#answer:has(.rootExam) p{font-size:.93rem;line-height:1.4;margin-top:6px}
+.rootExam{border-spacing:0;width:100%;font-size:.88rem;line-height:1.38;text-align:left;table-layout:fixed;color:#edf0fa}
+.rootExam th,.rootExam td{padding:6px 10px;vertical-align:top;overflow-wrap:anywhere}
+.rootExam thead th{font-size:.8rem;color:#d2c2ff;background:#222235}
+.rootExam thead th:first-child{width:5.6rem;border-radius:7px 0 0 0}
+.rootExam thead th:last-child{width:39%;border-radius:0 7px 0 0}
+.rootExam tbody th{color:#ffab92;white-space:nowrap}
+.rootExam tbody tr{background:#181a27}
+.rootExam tbody tr+tr>*{border-top:1px solid #38394d}
+.rootExam tbody tr:last-child th{border-radius:0 0 0 7px}
+.rootExam tbody tr:last-child td:last-child{border-radius:0 0 7px 0}
+#dermaSites:has(.rootDetail){gap:10px}
+.rootDetail{background:#1a1d2c;border:1px solid #33364b;border-radius:12px;padding:12px 15px}
+.rootDetail h4{font-size:1rem;margin:0 0 8px;color:#ffab92}
+.rootDetail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:0}
+.rootDetail dt,.rootDetail dd{margin:0;font-size:.92rem;line-height:1.35}
+.rootDetail dt{font-weight:700;color:#d2c2ff}
+.rootDetail dd{color:#e9ebf6}
+.rootDetail p{font-size:.84rem;line-height:1.4;border-top:1px solid #33364b;padding-top:8px}
+@media(min-width:1320px){
+ #answer:has(.rootExam){grid-template-columns:minmax(0,1fr) minmax(460px,1.08fr);gap:20px;padding-inline:20px}
+}
+@media(min-width:861px){
+ #viewer:has(.rootExam) #study{min-height:278px}
+ #viewer:has(.rootExam) #stage{min-height:278px}
+ #viewer:has(.rootExam) {height:auto;min-height:max(680px,calc(100dvh - 70px))}
+}
+@media(min-width:861px) and (max-width:1050px){
+ #viewer:has(.rootExam){min-height:max(815px,calc(100dvh - 70px))}
+}
+@media(max-width:635px){
+ #answer:has(.rootExam){padding:12px;gap:10px}
+ #answer:has(.rootExam) p{font-size:.89rem}
+ .rootExam{font-size:.82rem}
+ .rootExam thead th{font-size:.77rem}
+ .rootExam th,.rootExam td{padding:6px}
+ .rootExam thead th:first-child{width:4.4rem}
+ .rootExam thead th:last-child{width:36%}
+ .rootDetail{padding:10px}
+ .rootDetail dl{gap:6px 9px}
+}
