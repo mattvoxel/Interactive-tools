@@ -72,10 +72,10 @@ dd{margin:1px 0 10px}
 #nerves:before{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;background:#626474}
 #nerves[aria-pressed=true]:before{background:#ffcf74;box-shadow:0 0 8px #ffcc7155}
 #threeTools #nerves{min-height:40px}
-.range{display:grid;grid-template-columns:1fr auto;align-items:center;min-width:0;flex:1;--track:#bca0fc;--thumb:#ddcaff;--text:#d1baff}
-#sizeBox{--track:#fc9866;--thumb:#ffc09b;--text:#ffb889}
-.range label{grid-column:1;grid-row:1;color:#e4e5f4;font-size:.86rem;white-space:nowrap;cursor:pointer}
-.range output{grid-column:2;grid-row:1;text-align:right;font-size:.86rem;color:var(--text);font-variant-numeric:tabular-nums}
+.range{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;min-width:0;flex:1;--track:#bca0fc;--thumb:#ddcaff;--text:#d1baff}
+#sizeBox{container:size-control / inline-size;--track:#fc9866;--thumb:#ffc09b;--text:#ffb889}
+.range label{grid-column:1;grid-row:1;color:#e4e5f4;font-size:.86rem;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.range output{inline-size:3.25em;flex:none;white-space:nowrap;grid-column:2;grid-row:1;text-align:right;font-size:.86rem;color:var(--text);font-variant-numeric:tabular-nums}
 .range input{grid-column:1/-1;grid-row:2;width:100%;min-width:0;height:26px;cursor:pointer;accent-color:var(--track);appearance:none;-webkit-appearance:none;background:transparent;margin:0;touch-action:pan-y}
 .range input:focus-visible{outline:2px solid var(--thumb);border-radius:5px;outline-offset:0}
 .range input::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:linear-gradient(90deg,var(--track) var(--fill),#3d3d50 var(--fill))}
@@ -86,7 +86,7 @@ dd{margin:1px 0 10px}
 #effect.pinched{color:#ff8991}
 #effect.pinched:before{content:"";display:inline-block;width:7px;height:7px;vertical-align:2px;border-radius:50%;background:#ff394e;box-shadow:0 0 7px #ff364d;margin-right:7px}
 /* Linked dermatome map */
-#study{display:flex;min-width:0;flex:1;min-height:0}
+#study{display:flex;flex-direction:column;min-width:0;flex:1;min-height:0}
 #study #stage{min-width:0}
 #dermaPanel{display:flex;flex-direction:column;flex:0 0 clamp(225px,22vw,380px);margin:14px 20px 14px 0;min-height:0;min-width:0;border:1px solid #303343;border-radius:15px;background:linear-gradient(160deg,#181b29,#10121d);overflow:hidden;container-type:size}
 #dermaOpen{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:100%;flex:1;min-height:0;padding:12px;gap:8px;cursor:zoom-in;text-align:left;grid-template-columns:minmax(0,1fr);border-radius:14px}
@@ -122,7 +122,7 @@ dd{margin:1px 0 10px}
 .rootExam thead th{font-size:.8rem;color:#d2c2ff;background:#222235}
 .rootExam thead th:first-child{width:5.6rem;border-radius:7px 0 0 0}
 .rootExam thead th:last-child{width:39%;border-radius:0 7px 0 0}
-.rootExam tbody th{color:#ffab92;white-space:nowrap}
+.rootExam tbody th{color:#ffab92;white-space:normal}
 .rootExam tbody tr{background:#181a27}
 .rootExam tbody tr+tr>*{border-top:1px solid #38394d}
 .rootExam tbody tr:last-child th{border-radius:0 0 0 7px}
@@ -418,17 +418,15 @@ body:has(#focusView[aria-pressed=true]) #viewer #study #stage.three{height:auto}
 @media(min-width:681px){
  #viewer:has(#dermaPanel:not([hidden])):not(:has(#focusView[aria-pressed=true])){
   display:grid;grid-template-columns:minmax(0,1fr) clamp(186px,25dvh,310px);
-  grid-template-rows:auto minmax(320px,1fr) auto auto auto auto;min-height:max(680px,calc(100dvh - var(--head)));
+  grid-template-rows:auto 1fr;min-height:max(680px,calc(100dvh - var(--head)));
  }
- #study:has(#dermaPanel:not([hidden])){display:contents}
- #viewer :is(.bar,#stage,#key,#caption,#controls,#answer){grid-column:1}
- .bar{grid-row:1}
- #stage{grid-row:2}
- #key{grid-row:3}
- #caption{grid-row:4}
- #controls{grid-row:5}
- #answer{grid-row:6}
- #dermaPanel{grid-area:1 / 2 / -1 / 3;margin:9px 10px 9px 0}
+ /* Keep the track and image stationary as exam findings appear or wrap. */
+ #viewer:has(#dermaPanel:not([hidden])):not(:has(#focusView[aria-pressed=true])) #study{
+  grid-area:1/1;min-height:max(560px,calc(100dvh - var(--head) - var(--findings,110px)));
+ }
+ #study #stage{flex:1 0 320px}
+ #answer{grid-area:2/1;align-self:start;min-width:0}
+ #dermaPanel{grid-area:1 / 2 / -1 / 3;margin:9px 10px 9px 0;align-self:start;height:max(662px,calc(100dvh - var(--head) - 18px))}
  #dermaOpen{padding:9px;gap:5px}
  #dermaSummary{font-size:.81rem;line-height:1.28;padding-top:7px}
  #dermaTitle{font-size:.92rem}
@@ -468,6 +466,7 @@ body:has(#focusView[aria-pressed=true]) #viewer #study #stage.three{height:auto}
  #shape .choices{right:auto;left:0}
  #viewer .bar #field{order:3;flex:1 0 100%;max-width:344px;margin:auto}
  #viewer .bar #field button{min-height:26px;padding-block:3px}
+ #viewer{--findings:184px}
  #answer:has(.rootExam){grid-template-columns:1fr;gap:8px}
  #dermaSummary{font-size:.77rem}
 }
@@ -503,4 +502,28 @@ body:has(#focusView[aria-pressed=true]) #viewer #study #stage.three{height:auto}
  #dermaDialog[open]{grid-template-columns:minmax(0,1fr)}
  #dermaDetail{max-width:min(300px,40dvh)}
  #dermaExam{position:static;grid-row:3}
+}
+
+/* Size the label against its own space, including the migration control. */
+@container size-control (max-width:9.75rem){
+ #sizeBox label span:first-child{display:none}
+ #sizeBox label span:last-child{display:inline}
+}
+#controls :is(summary,summary>span,strong),#sidePick,#dermaSummary,#dermaSummary>*,#answer>*,.resultHead>*,#caption>*{min-width:0;overflow-wrap:anywhere}
+#controls summary{white-space:normal}
+#controls #sizeBox{min-width:0}
+#controls{height:auto;min-height:var(--case)}
+#answer,.resultHead,#dermaSummary{overflow-wrap:anywhere}
+#dermaSummary{grid-template-columns:minmax(0,1fr)}
+#caption{min-height:31px}
+#controls #sides button{white-space:normal;min-width:0}
+@media(min-width:681px){
+ html{scrollbar-gutter:stable}
+ #viewer{overflow-anchor:none}
+}
+@media(max-width:1070px){
+ #controls{min-height:0}
+}
+@media(max-width:680px){
+ #caption{min-height:0}
 }
