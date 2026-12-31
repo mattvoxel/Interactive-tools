@@ -80,6 +80,16 @@ const tools = [
     "255,143,105"
   ],
   [
+    "tension",
+    "Posterior Tension Band",
+    "Spine",
+    "Simulator",
+    "Break a crane’s wire, mast or boom to see how the spine fails under load.",
+    "tension-band/",
+    "thoracolumbar trauma biomechanics flexion PLC Chance compression fracture AO Spine B1 B2 A1",
+    "255,196,92"
+  ],
+  [
     "spine",
     "AO Spine Thoracolumbar Classification",
     "Spine",
@@ -101,6 +111,7 @@ Dashboard:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',Search:'M16 16l6 6M17 10A7 7 0 1 1 3
 doc:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 5h6'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(shapes[k]||shapes.doc)+'"/></svg>';
 const drawings={
+ tension:'M34 89H88a6 6 0 0 0 0-12H34a6 6 0 0 0 0 12Z M38 77V58h17l6 9h27v10M48 58V44L17 8 8 12l35 46m5-14-12 3 1-15-14 1 2-15-14 1M12 9l69 32-19 26m19-26 7 26M12 10v30m0 0-8 10h16l-8-10M2 50h20v10H2z',
  spine:'M50 11v11m0 0L25 36v16m25-30 25 14v16M14 52h22v13H14zM64 52h22v13H64zM25 65v12m50-12v12M20 77h10v10H20zm50 0h10v10H70z',
 };
 function art(id){

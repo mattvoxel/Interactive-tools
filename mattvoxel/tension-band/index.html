@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0c11">
+<title>The posterior tension band | MattVoxel</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b0c11;--panel:#14151e;--line:#30313d;--violet:#bea5ff;--aqua:#52e5d0;--gold:#ffb260;--red:#ff867e;--sub:#a9acbc;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{background:var(--bg);color:#f4f5fa;margin:0}button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;min-height:40px;padding:7px 13px;font-size:.91rem;line-height:1.35;font-weight:550;border-radius:9px;transition:background .15s,color .15s,border-color .15s}button:hover{background:#272834;color:white}button:focus-visible,input:focus-visible,a:focus-visible,.spot:focus-visible{outline:3px solid var(--violet);outline-offset:2px}a{color:var(--violet);text-underline-offset:3px}svg{display:block}p,h1,h2,h3{margin:0} [hidden]{display:none!important}
+.wrap{width:min(1320px,94%);margin:auto}header{border-bottom:1px solid #282934;background:#101117}header .wrap,.brand,.row,.top,nav,.head,.group,.controls,.caption,footer,.viewerhead,.switches{display:flex;align-items:center}header .wrap{min-height:68px;gap:20px}.brand{gap:9px;font-weight:680;font-size:1.28rem;letter-spacing:-.9px}.brand b{color:var(--violet);font-weight:inherit}.brand svg{width:32px}.topic{font-size:.94rem;border-left:1px solid #393945;padding-left:20px;color:#c5c6d1}.row{gap:8px;margin-left:auto}.icon{width:19px;height:19px;flex-shrink:0}.square{padding:8px 10px}.quiet{color:#c5c7d5}.top{justify-content:space-between;gap:20px;margin:28px 0 22px}h1{font-size:clamp(1.75rem,2.6vw,2.35rem);letter-spacing:-.045em;line-height:1.18;font-weight:640}nav{background:#161720;border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px}nav button{font-size:.92rem;min-height:35px;color:#afb0c0;white-space:nowrap}nav button[aria-pressed=true]{background:#302743;color:#d1beff;box-shadow:inset 0 0 0 1px #514168}
+.panel{border-radius:18px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.stage{display:grid;grid-template-columns:1fr 1fr}.lab{background:radial-gradient(ellipse at 50% 48%,#1a1e2a88,transparent 74%),radial-gradient(circle,#a2b0d11c .85px,transparent 1px) center/20px 20px,#10121b;position:relative}.lab+.lab{border-left:1px solid var(--line)}.head{justify-content:space-between;padding:20px 24px 0;gap:8px}h2{font-size:1.24rem;letter-spacing:-.03em;font-weight:600}.tag{font-size:.85rem;display:inline-flex;align-items:center;gap:7px;color:var(--aqua);font-weight:500}.tag:before{content:"";width:7px;height:7px;background:currentColor;border-radius:100%}.failed .tag,.red{color:var(--red)}.diagram{width:100%;height:clamp(302px,45vh,470px);margin:0 auto 10px;overflow:visible}.diagram text,.anatsvg text{font-family:inherit;font-size:15px;font-weight:550;paint-order:stroke;stroke:#10121b;stroke-width:4px;stroke-linejoin:round}.diagram text.small{font-size:12px;letter-spacing:1.8px;fill:#9da1b4;font-weight:600}.diagram .label{cursor:pointer}.diagram .label:hover text,.diagram .label:focus-visible text{fill:white;text-decoration:underline}.diagram .label:focus{outline:none}.nolabel .diagram .label,.noforce .force{display:none}.legend{display:flex;align-items:center;justify-content:center;gap:27px;font-size:.9rem;color:#cacbd6;padding:12px 18px;border-top:1px solid #262831;background:#11131b}.legend span,.switches label,.readout{display:flex;gap:8px;align-items:center}.legend i{width:22px;height:3px;border-radius:6px;background:currentColor}.switches{margin-left:auto;gap:22px}.switches label{cursor:pointer}.switches input{appearance:none;margin:0;width:31px;height:18px;border:1px solid #595968;border-radius:18px;background:#2c2d3b;position:relative}.switches input:before{position:absolute;content:"";width:12px;height:12px;border-radius:100%;background:white;top:2px;left:3px;transition:transform .15s}.switches input:checked{background:#8d68dc;border-color:#a585ff}.switches input:checked:before{transform:translateX(11px)}
+.controls{border-top:1px solid var(--line);padding:21px 26px;gap:22px}.group{gap:10px}.outline{border-color:#41424f;background:#1c1e29}.primary{background:var(--violet);color:#1b102d;border-color:#d2bdff;font-weight:650}.primary:hover{background:#d3bfff;color:#1b102d}.controls button{min-height:46px;padding-inline:18px}.controls .square{padding:10px 13px}.controls .primary{min-width:168px}.readout{font-size:.98rem;font-weight:550;white-space:nowrap}.readout output{font-size:.94rem;font-variant-numeric:tabular-nums;color:#d2bfff;min-width:42px;text-align:right}.slider{flex:1;display:flex;gap:17px;align-items:center}.slider input{width:100%;appearance:none;background:transparent;height:30px;margin:0;min-width:50px}.slider input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,#ae8bff var(--fill),#383947 var(--fill));border-radius:8px}.slider input::-webkit-slider-thumb{appearance:none;background:#d9c8ff;box-shadow:0 0 0 4px #a786ff25;border-radius:100%;height:18px;width:18px;margin-top:-6px}.slider input::-moz-range-thumb{background:#d9c8ff;border:none;border-radius:50%;height:18px;width:18px}.slider input::-moz-range-track{height:6px;background:#383947}.slider input::-moz-range-progress{height:6px;background:var(--violet)}
+.caption{gap:16px;padding:21px 6px;align-items:flex-start}.caption>.icon{color:var(--violet);margin-top:3px;width:22px;height:22px}.caption h3{font-size:1.07rem;letter-spacing:-.015em;font-weight:600;margin-bottom:4px}.caption p,.muted,dialog p,.explainer p,.casecopy{color:#b8bbcb;line-height:1.55}.caption button{white-space:nowrap;margin-left:auto;align-self:center;color:#d3c1ff}.aqua{color:var(--aqua)}.gold{color:var(--gold)}footer{padding:18px 0 24px;border-top:1px solid #292a34;gap:15px;color:#9699ac;font-size:.83rem}footer button{font-size:.84rem;color:#babccb;padding:0;min-height:28px;margin-left:auto}
+.anatgrid{display:grid;grid-template-columns:1.2fr 1fr}.anatsvg{width:100%;height:100%;min-height:445px;max-height:620px}.explainer{padding:28px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:18px}.choices{display:grid;gap:8px}.choices button{justify-content:flex-start;text-align:left;font-size:1rem;gap:12px;padding:10px 14px}.choices b,.spot text{color:#b5b7c9;font-weight:550}.choices button[aria-pressed=true]{background:#163432;border-color:#28716b;color:var(--aqua)}.choices button[aria-pressed=true] b{color:var(--aqua)}.spot{cursor:pointer;outline:none}.spot:hover circle,.spot:focus-visible circle{stroke:white;stroke-width:3}.spot text{stroke:none!important;font-weight:700}.detail{border-top:1px solid var(--line);padding-top:16px}.detail h3{margin-bottom:6px}.detail p{margin-bottom:12px}.casehead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px}.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}.film{display:flex;flex-direction:column;gap:0;border-radius:0;position:relative;background:#050507;padding:0;border:0}.film:hover{background:#08090e;box-shadow:inset 0 0 0 2px var(--violet)}.film>svg{width:100%;height:clamp(330px,47vh,530px)}.film>span{display:flex;gap:8px;align-items:center;padding:9px;font-weight:500;color:#dadcea}.casefoot{padding:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.casefoot button{min-width:100px}.casefoot [aria-pressed=true]{background:#3e345b;border-color:var(--violet)}.result{padding:0 22px 22px}.result h3{margin-bottom:8px}.result p+p{margin-top:8px}.result .group{margin-top:15px;flex-wrap:wrap}.overlay{display:none}.marked .overlay{display:inline}dialog{background:#191a24;color:#f2f2f7;width:min(92%,585px);border:1px solid #3e4050;border-radius:18px;padding:24px;max-height:90dvh}dialog::backdrop{background:#03040acc;backdrop-filter:blur(5px)}dialog p{margin:15px 0}dialog strong{color:#f1effb}dialog a{display:block;margin:12px 0}.viewerhead{justify-content:space-between;gap:12px}#viewer{width:min(95%,840px);padding:12px;background:#09090d;max-height:98dvh}#large svg{width:100%;height:76dvh}#viewer .group{justify-content:center;padding-top:10px;flex-wrap:wrap}#viewer .group button{font-size:.87rem}.source{font-size:.92rem}#info [download]{text-decoration:none;display:inline-flex;padding:10px 14px;border-radius:9px;border:1px solid #52486b}
+@media(min-width:1500px){.top{margin-top:36px}}
+@media(max-width:1050px){.diagram{height:auto}.controls{gap:14px;padding:18px}.controls button{padding-inline:13px}.head{padding:17px 17px 0}.top{gap:12px}nav button{padding-inline:10px}.anatsvg{min-height:365px}.explainer{padding:20px}.caption{gap:12px}}
+@media(max-width:850px){.top{flex-direction:column;align-items:flex-start;margin:20px 0 16px}.top nav{width:100%}nav button{flex:1}.controls{flex-wrap:wrap;gap:10px}.controls .slider{flex-basis:100%}.controls .group{width:100%}.controls button:not(.square){flex:1}.caption{flex-wrap:wrap}.caption>div{flex:1 1 85%}.caption button{margin-left:32px}.head{padding:14px 14px 0}h2{font-size:1.06rem}.legend{gap:17px}.switches{gap:14px}.anatgrid{grid-template-columns:1fr}.anatsvg{height:365px;min-height:0}.explainer{border-left:none;border-top:1px solid var(--line)}.cases{grid-template-columns:repeat(2,1fr)}.film>svg{height:325px}.choices{grid-template-columns:1fr 1fr}.casehead{flex-wrap:wrap}.topic{font-size:.87rem}.tag{font-size:.78rem}}
+@media(max-width:650px){.wrap{width:94%}.topic{display:none}header .wrap{min-height:53px}.brand{font-size:1.12rem}.brand svg{width:27px}.top{margin:15px 0 12px;gap:12px}h1{font-size:1.55rem}.top nav button{font-size:.84rem;min-height:33px;gap:6px;padding:6px 5px}nav .icon{width:16px}.stage{grid-template-columns:1fr}.lab+.lab{border:0;border-top:1px solid var(--line)}.diagram{height:clamp(187px,26svh,272px);margin-bottom:2px}.head{padding:9px 14px 0}h2{font-size:1rem}.diagram text{font-size:18px}.diagram text.small{font-size:15px}.legend{padding:10px;gap:12px;font-size:.81rem;flex-wrap:wrap}.legend i{width:12px}.legend span,.switches label{gap:5px}.switches{gap:10px}.controls{padding:10px 14px 14px}.controls button,.controls .square{padding:8px 10px;min-height:42px;font-size:.87rem}.controls .primary{min-width:0;flex:1.2!important}.group{gap:7px}.slider{gap:12px}.caption{padding:17px 2px}.caption p{font-size:.96rem}.choices{grid-template-columns:1fr}.anatsvg{height:auto}.explainer{padding:17px}.casehead,.casefoot,.result{padding:15px}.casefoot{gap:10px}.casefoot button{min-width:78px}.film>svg{height:auto;aspect-ratio:.57}.film>span{font-size:.82rem}.casecopy{font-size:.96rem}footer{font-size:.76rem;flex-wrap:wrap}footer button{font-size:.79rem}.quiet{padding:7px}.switches input{width:27px;height:16px}.switches input:before{width:10px;height:10px;top:2px;left:2px}.readout{font-size:.92rem}}
+@media(max-width:440px){.legend{justify-content:space-around}.switches{margin:0;gap:14px}.legend span{font-size:.77rem}.legend{gap:7px}.controls button{gap:6px}.diagram text{font-size:18px}nav .icon{display:none}.panel{border-radius:13px}.controls .group{gap:6px}.controls .primary{padding-inline:6px}.controls .icon{width:16px}.legend .switches label{font-size:.77rem}}
+@media(max-width:380px){.legend{display:grid;grid-template-columns:auto auto}.switches{grid-column:1/-1;justify-content:center}.controls button{font-size:.8rem}.controls .group .square{padding-inline:8px}}
+.touch{cursor:pointer}.touch:hover{filter:brightness(1.25)}
+#model .preserved{color:var(--aqua)}
+#model .controls{padding:17px 20px;gap:18px}
+#model .controls button{padding:9px 13px;min-height:43px;font-size:.91rem}
+#model .controls .group{gap:8px}
+#model [data-break]{color:#dfd1ff;border-color:#52436b;background:#272136}
+#model [data-break]:hover{background:#403359}
+#model [data-break][aria-pressed=true]{background:var(--violet);border-color:#cbb6fb;color:#1c132c}
+#model .controls .square{padding-inline:11px}
+#model .controls [data-break]{min-width:124px}
+#model .controls [data-break=boom]{min-width:142px}
+#model .controls #demo{min-width:124px}
+@media(max-width:1110px){
+ #model .controls{flex-wrap:wrap;gap:10px;padding:12px 18px 16px}
+ #model .controls .slider{flex:1 1 100%}
+ #model .controls .group{width:100%}
+ #model .controls button:not(.square){flex:1}
+}
+@media(max-width:760px){
+ #model .controls{padding:8px 10px 12px;gap:6px}
+ #model .controls .group{gap:6px}
+ #model .controls button,#model .controls button[data-break],#model .controls #demo{min-width:0;padding:8px 5px;font-size:.84rem}
+ #model .controls .square,#model .controls #demo{flex:0 0 39px}
+ #model .controls #demo span{display:none}
+}
+@media(max-width:590px){
+ #model .controls button[data-break]{display:flex;flex-direction:column;gap:3px;padding:7px 1px;font-size:.75rem;line-height:1.1}
+ #model .controls .square,#model .controls #demo{flex:0 0 34px;min-height:49px;padding:6px}
+ #model .controls .group{gap:4px}
+ #model .controls{padding:7px 7px 10px}
+ #model .controls .slider{padding-inline:4px}
+ #model .controls .icon{width:17px;height:17px}
+ #model .head{gap:3px;padding-inline:10px}
+ #model .tag{font-size:.75rem}
+}
+@media(max-width:370px){
+ #model .controls button[data-break]{font-size:.69rem}
+ #model .controls .square,#model .controls #demo{flex-basis:30px}
+ #model .head h2{font-size:.9rem}
+}
+@media(max-width:650px){#films{grid-template-columns:1fr!important}.film>svg{max-height:225px}}</style></head>
+<body><svg id="resources" aria-hidden="true" style="width:0;height:0;position:absolute"></svg>
+<header><div class="wrap"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#724adb" d="M3 30.5v4L24 46l21-11.5v-4L24 41.8z"/><path fill="#956df9" d="M3 30.5 24 19l21 11.5L24 42z"/><path fill="#090b12" d="m3 25 21 11.5L45 25v2.5L24 39 3 27.5z"/><path fill="#8c60ec" d="M3 21v4l21 11.5L45 25v-4L24 32z"/><path fill="#b199ff" d="M3 21 24 9.5 45 21 24 32.5z"/><path fill="#090b12" d="M3 15.5 24 27l21-11.5V18L24 29.5 3 18z"/><path fill="#ad8eff" d="M3 11.5v4L24 27V23z"/><path fill="#8361de" d="M45 11.5v4L24 27V23z"/><path fill="#d1beff" d="M3 11.5 24 0l21 11.5L24 23Z"/></svg><span>Matt<b>Voxel</b></span></div><span class="topic">Thoracolumbar trauma</span><div class="row"><button class="quiet" id="help"><i data-i="book"></i>Guide</button><button class="square quiet" id="full" aria-label="Full screen" title="Full screen"><i data-i="full"></i></button></div></div></header>
+<main class="wrap">
+<div class="top"><h1>The posterior tension band</h1>
+<nav aria-label="Teaching modules"><button data-tab="mechanics" aria-pressed="true"><i data-i="move"></i>Mechanics</button><button data-tab="anatomy" aria-pressed="false"><i data-i="layers"></i>PLC anatomy</button><button data-tab="challenge" aria-pressed="false"><i data-i="scan"></i>Case challenge</button></nav></div>
+<section id="mechanics">
+<div class="panel" id="model">
+<div class="stage">
+<div class="lab"><div class="head"><h2>Boom crane</h2><span id="wireStatus" class="tag">Crane intact</span></div><svg id="crane" class="diagram" viewBox="0 0 560 390" role="group" aria-label="Loaded crane with a guy wire from the boom tip to the mast"></svg></div>
+<div class="lab"><div class="head"><h2>Thoracolumbar spine</h2><span id="bandStatus" class="tag">Band intact</span></div><svg id="spine" class="diagram" viewBox="0 0 560 390" role="group" aria-label="Lateral view showing flexion, anterior compression and posterior tension"></svg></div>
+</div>
+<div class="legend"><span><i class="aqua"></i>Tension</span><span><i class="gold"></i>Compression</span><div class="switches"><label><input id="labels" type="checkbox" checked>Labels</label><label><input id="forces" type="checkbox" checked>Forces</label></div></div>
+<div class="controls"><div class="slider"><label class="readout" for="load">Applied load <output id="pct">60%</output></label><input type="range" min="0" max="100" value="60" id="load" aria-label="Applied load"></div>
+<div class="group"><button class="outline" data-break="wire"></button><button class="outline" data-break="mast"></button><button class="outline" data-break="boom"></button><button id="demo" title="Play or stop the three failure demonstrations" class="outline"></button><button class="outline square" id="reset" title="Reset model" aria-label="Reset model"><i data-i="reset"></i></button></div></div>
+</div>
+<div class="caption"><i data-i="idea"></i><div aria-live="polite" aria-atomic="true"><h3 id="take"></h3><p id="explain"></p></div><button class="outline" id="next">Explore the PLC</button></div>
+</section>
+<section hidden id="anatomy">
+<div class="panel anatgrid"><div class="lab"><svg class="anatsvg" id="anatom" viewBox="0 0 492 390" role="group" aria-label="Lateral illustration of the four components of the posterior ligamentous complex"></svg></div><div class="explainer">
+<div><h2>Posterior ligamentous complex</h2><p class="muted">Select a structure to see how it restrains flexion.</p></div>
+<div class="choices" id="parts"></div>
+<div id="detail" class="detail" aria-live="polite"></div></div></div>
+<div class="caption"><i data-i="idea"></i><div><h3>The posterior elements also carry tension.</h3><p>A purely transosseous failure through one vertebra is a Chance fracture (B1). A posterior tension band injury with ligamentous disruption is B2 in the absence of translation.</p></div><button id="try" class="outline">Try the case</button></div>
+</section>
+<section hidden id="challenge"><div class="panel">
+<div class="casehead"><h2>Which fracture is potentially less stable?</h2><span class="muted">Illustrative case</span></div>
+<div class="cases" id="films"></div>
+<div class="casefoot"><button class="outline" data-answer="2">L2</button><button class="outline" data-answer="4">L4</button><span class="muted" id="prompt">Compare posterior spacing with body height. Select a diagram to enlarge it.</span></div>
+<div class="result" id="result" hidden aria-live="polite"><h3 id="answer"></h3><p class="casecopy"><b class="aqua">L2 region · B2</b> &nbsp;The horizontal fracture through the posterior elements and the widened L1–L2 interspinous space suggest distraction. The posterior ligamentous complex is also disrupted. Together these findings support posterior tension band failure.</p>
+<p class="casecopy"><b class="gold">L4 · A4</b> &nbsp;The complete burst fracture involves both endplates and the posterior wall. In this schematic the posterior tension band remains continuous.</p>
+<p class="casecopy">These schematic examples are adapted from the lecture. A burst fracture can coexist with a tension band injury. Review the entire study and neurologic findings before assessing stability.</p>
+<div class="group"><button id="mark" class="outline">Hide annotations</button><button id="repeat" class="outline">Restart case</button><button class="primary" id="compare">Model the failure</button></div></div></div>
+<div class="caption"><i data-i="scan"></i><div><h3>Read beyond vertebral height loss</h3><p>On CT, compare interspinous spacing and facet alignment at adjacent levels. Look for focal widening, avulsion fragments and the direction of posterior element fractures.</p></div></div></section>
+<footer><span>Matthew Young, DO &nbsp; · &nbsp; MattVoxel</span><button id="sources">References &amp; model notes</button></footer>
+</main>
+<dialog id="info"><div class="viewerhead"><h2 id="infoTitle">Guide</h2><button class="square" aria-label="Close" data-close><i data-i="close"></i></button></div><div id="infoBody"></div></dialog>
+<dialog id="viewer"><div class="viewerhead"><h2 id="filmTitle"></h2><button class="square" aria-label="Close image" data-close><i data-i="close"></i></button></div><div id="large"></div><div class="group" id="filmNav"></div></dialog>
+<script>
+'use strict';
+const portableSource='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const paths={mast:'M3 21l5-9 3 2 2-4 3 3 3-1 2 9zM9 8l3-6 4 6m2-3 2-2M4 4l2 2',boom:'M3 20l5-9 4 2 4-10 5 2-7 14-4-2-2 5z',book:'M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14',full:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',close:'M5 5l14 14M5 19 19 5',move:'M2 7h8m4 0h8M2 17h3m4 0h13M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M9 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',scan:'M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',idea:'M9 18c0-4-5-5-4-10a7 7 0 0 1 14 0c1 5-4 6-4 10zM10 22h4',cut:'M9 7a3 3 0 1 0-6 0 3 3 0 1 0 6 0M9 17a3 3 0 1 0-6 0 3 3 0 1 0 6 0M8 9l13 11M8 15 21 4',play:'M6 4 20 12 6 20Z',stop:'M5 5h14v14H5Z',zoom:'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 6v8m-4-4h8'};
+function icon(i){return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="'+(['play','stop'].includes(i)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'}
+all('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
+const aqua='#52e5d0',gold='#ffb260',red='#ff867e',snow='#dce0ed';
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const line=(x,y,X,Y,c,w=2,attr='')=>'<path d="M'+x+' '+y+' L'+X+' '+Y+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" '+attr+'/>';
+function arrow(x,y,X,Y,c,w=3){let a=Math.atan2(Y-y,X-x)*180/Math.PI;return line(x,y,X,Y,c,w)+'<path transform="translate('+X+' '+Y+') rotate('+a+')" d="M3 0 -8 -5 -8 5Z" fill="'+c+'"/>'}
+function label(k,name,x,y,X,Y,c=snow,align='start'){let start=align==='start'?x-8:x+8;return '<g class="label" role="button" tabindex="0" data-note="'+k+'" aria-label="'+name+' details"><path d="M'+start+' '+(y-5)+'H'+(start+Math.sign(X-start)*14)+'L'+X+' '+Y+'" fill="none" stroke="'+c+'" stroke-opacity=".65" stroke-width="1.25"/><circle cx="'+X+'" cy="'+Y+'" r="3.2" fill="'+c+'" stroke="#151722"/><text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+align+'">'+name+'</text></g>'}
+const rot=(x,y,cx,cy,d)=>{let a=d*Math.PI/180;return [cx+Math.cos(a)*(x-cx)-Math.sin(a)*(y-cy),cy+Math.sin(a)*(x-cx)+Math.cos(a)*(y-cy)]};
+const grad=(id,colors,xy='x2="0" y2="1"')=>'<linearGradient id="'+id+'" '+xy+'>'+colors.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+
+const steel='url(#steel)', yellow='url(#yellow)';
+function buildCrane(){
+ $('crane').innerHTML=`<defs>
+ ${grad('yellow','ffe492 ffc347 f1a322 d88009')}${grad('tread','545e70 222936 101421 3b4251')}${grad('steel','d6dee9 818b9e 3c455b')}${grad('glass','6d8899 354755 1b2836 354b5b','x1="0" x2=".7" y1="0" y2="1"')}
+ <pattern id="stripe" width="16" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="12" fill="#ffbd42"/><rect width="8" height="12" fill="#29282a"/></pattern>
+ <g id="wheel"><circle r="13" fill="#191d26" stroke="#626b78" stroke-width="1.7"/><circle r="9" fill="url(#tread)" stroke="#737c85"/><circle r="4" fill="#89939e" stroke="#0d1018"/></g>
+ <clipPath id="mastTop"><rect x="300" y="140" width="190" height="80"/></clipPath>
+ <clipPath id="mastBase"><rect x="300" y="220" width="190" height="90"/></clipPath>
+ <clipPath id="tipBoom"><rect x="-30" y="-300" width="60" height="163"/></clipPath>
+ <clipPath id="baseBoom"><rect x="-30" y="-139" width="60" height="150"/></clipPath>
+ <g id="mastFrame"> <path d="M340 289 443 181 482 292Z" fill="#212838" fill-opacity=".3" stroke="#596275" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M340 287 443 179 482 292M376 250 477 278M407 217 463 237M368 282 467 245" fill="none" stroke="#9ca6b5" stroke-width="3"/>
+ ${line(350,282,443,181,'#ffbd47',5)}${line(446,183,482,290,'#efae38',4)}
+</g><g id="jib">
+ <path d="M-7 4 -15 -80 -13 -236 -5 -277H5L13 -236 15 -80 7 4Z" fill="#a073282b" stroke="#9f6416" stroke-width="7" stroke-linejoin="round"/>
+ ${seq(9,i=>{let y=-23-i*27,h=i%2?1:-1,b=i===0?10:13;return line(h*b,y,-h*13,y-27,'#9e6017',5)+line(h*b,y-1,-h*13,y-28,'#fcbc40',3)})}
+ <path d="M-7 4 -15 -80 -13 -236 -5 -277H5L13 -236 15 -80 7 4Z" stroke="#ffc44c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+ <path d="M-9 3 -17 -80 -15 -236 -7 -277M10 3 17 -80 15 -236 7 -277" fill="none" stroke="#ffe194" stroke-width="1.35"/>
+ ${[-79,-159,-236].map(y=>line(-16,y,16,y,'#5f4529',6)+line(-16,y-1,16,y-1,'#edac42',3)).join('')}
+ <path d="M-10 -260 -9 -277Q0 -293 9 -277L10 -260Z" fill="url(#yellow)" stroke="#7c5424"/>
+ <circle cy="-276" r="8" fill="#29303e" stroke="#f9c15a" stroke-width="2.5"/><circle cy="-276" r="3" fill="#c8d1d7"/>
+ </g></defs>
+ <ellipse cx="362" cy="365" rx="167" ry="8" fill="#06070b" opacity=".75"/>
+ ${line(106,366,516,366,'#434650',1.4)}
+ <g id="motion"></g>
+ <g stroke-linejoin="round">
+ <rect x="294" y="310" width="126" height="25" rx="4" fill="url(#tread)" stroke="#66717f"/><rect x="275" y="323" width="166" height="17" rx="4" fill="#4a515e"/>
+ <rect x="234" y="327" width="250" height="38" rx="19" fill="url(#tread)" stroke="#7b8391" stroke-width="1.3"/>
+ <rect x="242" y="332" width="234" height="28" rx="14" fill="#151822" stroke="#11151d" stroke-width="2"/>
+ ${seq(28,i=>line(250+i*8,327,250+i*8,330,'#252a38',2)+line(250+i*8,362,250+i*8,365,'#171b28',3))}
+ ${seq(7,i=>'<use href="#wheel" x="'+(258+i*33)+'" y="346"/>')}
+ <rect x="225" y="300" width="268" height="17" rx="4" fill="#262b32" stroke="#141722"/>
+ <rect x="224" y="281" width="267" height="26" rx="5" fill="url(#yellow)" stroke="#835315"/>
+ <path d="M221 303V255L240 221H281L289 234V303Z" fill="url(#yellow)" stroke="#feca66" stroke-width="2"/>
+ <path d="M227 265V254L243 227H261V265ZM267 227H277L282 236V265H267Z" fill="url(#glass)" stroke="#282b2c" stroke-width="3"/>
+ <path d="M234 256 250 230H256L236 263H230Z" fill="#c1d9e8" opacity=".22"/>
+ <path d="M224 276H285M265 267V300M231 290H251" stroke="#ae6c17" fill="none"/>
+ <rect x="269" y="272" width="9" height="3" rx="1.5" fill="#282930"/><rect x="236" y="218" width="48" height="5" rx="2" fill="#545b60"/>
+ <rect x="321" y="263" width="143" height="40" rx="5" fill="url(#yellow)" stroke="#e5a134"/>
+ <path d="M327 263V244H387V263M327 252H387M354 244V263" fill="none" stroke="#b1b9c3" stroke-width="2"/>
+ ${seq(8,i=>line(338+5*i,274,338+5*i,291,'#5e4629',2.5))}
+ <rect x="392" y="268" width="56" height="28" rx="3" fill="#e79920" stroke="#bf7a12"/><rect x="397" y="274" width="6" height="3" rx="1" fill="#614b30"/>
+ ${seq(3,i=>'<rect x="458" y="'+(267+i*12)+'" width="40" height="11" rx="2" fill="url(#tread)" stroke="#737985"/>')}
+ <rect x="433" y="305" width="59" height="9" fill="url(#stripe)"/>
+ <circle cx="301" cy="284" r="14" fill="#d99125" stroke="#77542d" stroke-width="2"/><circle cx="301" cy="284" r="8.5" fill="url(#steel)" stroke="#1b202a" stroke-width="2"/>
+ </g><g id="craneLabels"></g>`;
+}
+function drawCrane(l,f){
+ const mast=mode==='mast'?f:0,buckle=mode==='boom'?f:0,cut=mode==='wire'?f:0;
+ const start=-30.5-1.5*l,tilt=start-26*l*(mast+cut);
+ const [ox,oy]=rot(301,8,301,284,start),span=Math.hypot(443-ox,181-oy);
+ let [x,y]=rot(301,8,301,284,tilt),ax=443,ay=181;
+ if(mast){
+   ay=181+32*l*mast;
+   ax=x+Math.sqrt(span*span-(ay-y)**2);
+ }
+ const loadBend=l*buckle;
+ let [jx,jy]=rot(301,146,301,284,tilt);
+ let jib='<use href="#jib" transform="translate(301 284) rotate('+tilt+')"/>';
+ if(buckle){
+   y=oy+51*loadBend*loadBend;
+   x=443-Math.sqrt(span*span-(181-y)**2);
+   const d=Math.hypot(301-x,284-y),offset=Math.sqrt(Math.max(0,138**2-(d/2)**2));
+   jx=(x+301)/2+offset*(284-y)/d;jy=(y+284)/2-offset*(301-x)/d;
+   const a=Math.atan2(jx-301,284-jy)*180/Math.PI, b=Math.atan2(x-jx,jy-y)*180/Math.PI;
+   jib=`<g transform="translate(301 284) rotate(${a})" clip-path="url(#baseBoom)"><use href="#jib"/></g>
+   <g transform="translate(${jx} ${jy}) rotate(${b}) translate(0 138)" clip-path="url(#tipBoom)"><use href="#jib"/></g>
+   <g transform="translate(${jx} ${jy}) rotate(${(a+b)/2})" opacity="${buckle}"><path d="M-17 1 -7 -4 0 4 8 -3 17 0" fill="none" stroke="#54272b" stroke-width="7"/><path d="M-17 1 -7 -4 0 4 8 -3 17 0" fill="none" stroke="${red}" stroke-width="3"/></g>`;
+ }
+ const mx=(ax+x)/2,my=(ay+y)/2, w=3+2*l;
+ let wire=line(x,y,ax,ay,aqua,w);
+ if(cut>0){
+   let tx=mx-(78+23*l)*f,ty=my+(84+22*l)*f;
+   wire=`<path d="M${x} ${y} Q${x+15} ${y+82*f} ${tx} ${ty} M443 181 Q${404+8*f} ${170+49*f} ${mx+72*f} ${my+62*f}" stroke="${aqua}" stroke-width="${w}" fill="none" stroke-linecap="round"/>${snap(tx,ty)}${snap(mx+72*f,my+62*f)}`;
+ }
+ const cap=`<g transform="translate(${ax} ${ay}) rotate(${-52*mast*l}) translate(-443 -181)">
+ <g clip-path="url(#mastTop)"><use href="#mastFrame"/></g>
+ <circle cx="443" cy="181" r="10" fill="#26303e" stroke="#ffc34f" stroke-width="4"/><circle cx="443" cy="181" r="4" fill="url(#steel)"/></g>`;
+ const h=95+12*l;
+ const breakMark=mast?`<g opacity="${mast}">${snap(408,220)}${snap(457,220)}${line(402,218,414,223,red,3)}${line(451,222,462,218,red,3)}</g>`:'';
+ const ghost=f>.1&&l>.05?`<path d="M301 284 ${ox} ${oy} 443 181 L482 292 M443 181 L340 289" stroke="#9da2b4" fill="none" stroke-dasharray="6 6" stroke-width="1.55" opacity=".6"/>`:'';
+ const touch=(key,shape,body)=>'<g class="touch" data-hit="'+key+'">'+body+'<g stroke="transparent" stroke-width="19" fill="transparent">'+shape+'</g></g>';
+ $('motion').innerHTML=`
+ ${ghost}
+ ${touch('mast',`<path d="M340 284L${ax} ${ay} 482 284Z"/>`,'<g clip-path="url(#mastBase)"><use href="#mastFrame"/></g>'+cap+breakMark)}
+ ${line(x,y,x,y+h,'#c1c6cf',2.3)}${line(x+4,y,x+4,y+h,'#6e7788',1.3)}
+ ${touch('boom',`<path d="M301 284L${jx} ${jy} ${x} ${y}" fill="none"/>`,jib)}
+ ${touch('wire',cut?'':`<path d="M${x} ${y}L${ax} ${ay}"/>`,wire)}<circle cx="${x}" cy="${y}" r="4" fill="${aqua}"/>
+ <g transform="translate(${x} ${y+h})">
+ <rect x="-7" y="-7" width="16" height="20" fill="url(#stripe)" stroke="#dca341" rx="4"/>
+ <path d="M1 13v4a6 6 0 1 0 6 6" stroke="#b5bdc9" stroke-width="3" fill="none"/>
+ <path d="M-28 49 1 27 28 49" fill="none" stroke="#a8afbd" stroke-width="2"/>
+ <rect x="-36" y="47" width="72" height="34" rx="3" fill="#6b7485" stroke="#a0abbd"/>
+ <path d="M-36 51H36V78H-36Z" fill="url(#tread)"/>${seq(6,i=>line(-27+11*i,55,-27+11*i,74,'#778297',2.8))}
+ <rect x="-35" y="47" width="70" height="6" fill="url(#stripe)"/></g>
+ <g class="force">${l>0?arrow(x,y+h+89,x,y+h+94+34*l,'#e7ecff',2.5+l):''}
+
+ ${l>0&&cut<.05&&mast<.05?'<g transform="translate('+mx+' '+my+') rotate('+Math.atan2(ay-y,ax-x)*180/Math.PI+')">'+arrow(-11,-11,-26-37*l,-11,aqua)+arrow(11,-11,26+37*l,-11,aqua)+'</g>':''}
+ ${l>0&&buckle<.1?'<g transform="translate(301 284) rotate('+tilt+')">'+arrow(-27,-161-42*l,-27,-150,gold)+arrow(-27,-119+42*l,-27,-130,gold)+'</g>':''}</g>`;
+ const cableLabel=label('wire',cut>.35?'Cut wire':'Guy wire',cut>.35?398:345,55,cut>.35?mx+72*f:mx+9,cut>.35?my+62*f:my+4,cut>.35?red:aqua);
+ const mastLabel=mast>.35?label('mast','Break',488,161,457,220,red):label('mast','Mast',486,144,450,201,snow);
+ const boomLabel=buckle>.35?label('boom','Buckle',342,202,jx,jy,red):label('boom','Boom',mast>.35?303:jx+69,mast>.35?185+25*l:jy-6-34*cut,jx+7,jy,gold);
+ $('craneLabels').innerHTML=cableLabel+mastLabel+boomLabel+label('load','Load',x>122?x-61:x+60,y+h+68,x>122?x-30:x+27,y+h+62,snow,x>122?'end':'start');
+}
+function snap(x,y){return '<g transform="translate('+x+' '+y+')" stroke="'+red+'" stroke-width="2.6" stroke-linecap="round"><path d="M-6 -6l-4 -5M2 -8l1 -6M7 -4l6 -3"/><circle r="3.5" fill="'+red+'"/></g>'}
+
+function bones(){
+ let seed=1809;function rng(){seed=seed*16807%2147483647;return seed/2147483647}
+ const body='M142 0 Q193 6 244 0 Q260 -3 257 9 Q251 36 258 70 Q261 83 249 81 Q203 76 144 82 C134 83 133 79 136 68 Q145 38 135 10 Q132 -1 142 0Z';
+ const arch='M243 10 Q265 6 280 11 C294 16 304 19 313 0 Q323 -20 335 -13 Q344 -6 339 13 Q342 24 356 30 L377 43 Q392 48 412 54 Q420 56 417 70 L415 87 Q412 94 400 90 Q375 79 354 73 Q340 68 339 78 L333 96 Q327 103 319 97 Q313 95 314 83 L315 71 Q315 53 300 47 Q279 37 266 48 L249 60Z';
+ return `<defs>
+ ${grad('cortex','fff3d5 d6bb91 9f8062 ccb391 f8e5c1','x1="0" x2="1" y1=".1" y2=".3"')}
+ ${grad('bone','fff9e9 e9d8b9 c3a884 ad9176 ead7b6 fff1cf')}
+ ${grad('arch','ebd8b4 b29470 8e745f d7bd95 f9e8c4 d3b58e','x1="0" y1=".5" x2="1" y2=".1"')}
+ ${grad('disc','63728c adbcd0 717e99 48516a')}${grad('shade','75553f 9b7b5d e1c99f f4dbab','x1="0" x2="1" y1="0" y2=".4"')}
+ <radialGradient id="marrow" cx="44%" cy="43%" r="72%"><stop stop-color="#f6e3c0"/><stop offset=".58" stop-color="#d5b993"/><stop offset=".86" stop-color="#ac8865"/><stop offset="1" stop-color="#f3ddbc"/></radialGradient>
+ <pattern id="porous" width="56" height="45" patternUnits="userSpaceOnUse">${seq(170,i=>{let x=rng()*56,y=rng()*45;return '<path d="M'+x+' '+y+'l'+(rng()*4-2)+' '+(rng()*4-2)+'" stroke="'+(i%3?'#674e37':'#fff8dc')+'" stroke-width="'+(.35+rng()*1.45)+'" stroke-linecap="round" opacity="'+(.11+rng()*.32)+'"/>'})}</pattern>
+ <g id="vertebra" stroke-linejoin="round">
+ <path d="${arch}" fill="url(#arch)" stroke="#6f5744" stroke-width="2"/>
+ <path d="M259 16 Q279 19 293 23 Q315 24 320 4 Q329 -16 335 -8 Q340 -2 333 14 C321 30 336 39 357 41 L394 55 Q359 53 334 48 C323 40 312 29 292 32 Q269 31 257 42Z" fill="url(#bone)"/>
+ <path d="M301 35 Q322 26 336 36 C350 46 375 53 408 58 Q415 57 413 68 L411 85 Q407 90 397 84 Q366 70 342 66 L329 66Z" fill="url(#marrow)" stroke="#f1d9b5" stroke-width="1.4"/>
+ <path d="M295 41 Q325 40 339 56C346 64 339 68 334 79 L329 95 Q317 103 317 88 Q326 55 295 41" fill="url(#shade)" stroke="#f0deb8" stroke-width="1.3"/>
+ <path d="M336 51 Q355 63 401 72 M340 59Q360 63 408 81" stroke="#947654" stroke-width="1.4" opacity=".44" fill="none"/>
+ <path d="${arch}" fill="url(#porous)" opacity=".86"/>
+ <path d="M258 12Q282 10 294 19Q307 23 319 1 M349 34Q369 47 410 56M405 90Q373 78 350 72" fill="none" stroke="#fff1cf" stroke-width="2"/>
+ <path d="M270 39 Q283 20 304 28 L328 36 Q339 40 333 46 Q319 53 305 46 Q282 40 270 48Z" fill="url(#bone)" stroke="#f3e0c2" stroke-width="1.2"/>
+ <path d="M308 34Q326 34 328 42Q322 46 306 42L289 39" fill="url(#porous)" />
+ <path d="${body}" stroke="#947657" stroke-width="3" fill="url(#cortex)"/>
+ <path d="${body}" stroke="#ffefd1" stroke-width="2.5" fill="url(#marrow)"/>
+ <path d="${body}" fill="url(#porous)"/>
+ <path d="M141 6 Q192 11 251 5 M142 76 Q187 71 252 75" stroke="#715239" stroke-width="2" fill="none" opacity=".42"/>
+ <path d="M141 3 Q194 8 251 2 M140 79 Q187 74 251 78 M138 8 Q147 38 138 72" stroke="#fff9dd" stroke-width="2" opacity=".8" fill="none"/>
+ <path d="M247 11Q241 31 245 68 M153 11Q160 35 152 71" fill="none" stroke="#9b7650" opacity=".39" stroke-width="2"/>
+ </g></defs>`;
+}
+function disc(y,tilt=0){
+ const [x1,y1]=rot(141,y,170,237,tilt),[x2,y2]=rot(250,y,170,237,tilt);
+ let d=`M${x1} ${y1} Q${(x1+x2)/2} ${(y1+y2)/2-6} ${x2} ${y2} Q${x2+9} ${y+12} 251 ${y+24} Q195 ${y+30} 141 ${y+24} Q129 ${y+12} ${x1} ${y}Z`;
+ return '<path d="'+d+'" fill="url(#disc)" stroke="#9bacc0" stroke-width="1.6"/>'+seq(4,i=>{let z=(i+1)/5;return '<path d="M'+(x1*(1-z)+141*z-3)+' '+(y1*(1-z)+(y+24)*z)+' Q185 '+(y+z*24-1)+' 253 '+(y2*(1-z)+(y+24)*z)+'" stroke="#e4edf8" stroke-width="1.2" fill="none" opacity=".32"/>'});
+}
+const vb=(y)=>'<use href="#vertebra" y="'+y+'"/>';
+function plc(a,b,color,op=1){
+ const [x,y]=a,[u,v]=b;
+ return `<g opacity="${op}"><path d="M${x-72} ${y-22} L${x} ${y+4} L${u} ${v-23} L${u-72} ${v-51}Z" fill="${color}" opacity=".22"/>
+ ${seq(7,i=>line(x-8-i*9,y+3-i*3,u-7-i*9,v-23-i*4,color,1.5,'opacity=".48"'))}
+ ${line(x,y-25,x,y+5,color,5)}${line(x,y+5,u,v-24,color,5)}${line(u,v-24,u,v+6,color,5)}</g>`;
+}
+function injuredVertebra(l,f){
+ const t=l*f, mast=mode==='mast',angle=-(mast?12:11)*t, cx=mast?120:255,cy=mast?176:145;
+ const turn=`rotate(${angle} ${cx} ${cy})`;
+ let upper=disc(121)+vb(40)+line(419,96,419,128,aqua,5);
+ if(mast){
+   const split='M137 179L156 177 164 181 184 175 195 178 214 174 221 178 236 173 246 176 267 172 279 177 291 175 311 182 320 181 333 189 345 188 358 197 369 196 383 206 391 203 403 211 418 213';
+   const edge=`<path d="${split}" fill="none" stroke="#592322" stroke-width="5" stroke-linejoin="round" opacity="${f}"/><path d="${split}" fill="none" stroke="${red}" stroke-width="2.7" stroke-linejoin="round" opacity="${f}"/>`;
+   const top=plc([419,123],[419,228],aqua,.85)+upper+vb(145)+line(312,88,308,163,'#82b8b2',4)+line(419,198,419,216,aqua,5);
+   return `<defs><clipPath id="bonyTop"><path d="${split}H480V0H60V179Z"/></clipPath><clipPath id="bonyBase"><path d="${split}H480V270H60V179Z"/></clipPath></defs>
+   <g clip-path="url(#bonyBase)">${vb(145)}</g>${edge}
+   <g transform="${turn}"><g clip-path="url(#bonyTop)">${top}</g>${edge}</g>`;
+ }
+ const [X,Y]=rot(419,123,cx,cy,angle),[U,V]=rot(140,145,cx,cy,angle);
+ const rim=`M${U} ${V} Q192 ${150+12*t} 253 145 Q259 143 257 156 C251 182 256 199 258 216 Q260 229 248 226 Q202 222 143 227 Q134 228 136 215 L${141+8*t} ${192+8*t} L${135-4*t} ${180+7*t} L${U-3} ${V+8}Z`;
+ return `<defs><clipPath id="archOnly"><rect x="253" y="100" width="200" height="165"/></clipPath></defs>
+ ${plc([X,Y],[419,228],aqua,.95)}
+ <g transform="${turn}">${upper}</g>
+ <g clip-path="url(#archOnly)">${vb(145)}</g>
+ <path d="${rim}" fill="url(#marrow)" stroke="#fff0d0" stroke-width="2.8"/>
+ <path d="${rim}" fill="url(#porous)"/>
+ <path d="M140 222 Q192 217 250 222 M${U+2} ${V+5}Q199 ${155+10*t} 251 150" stroke="#9a7052" stroke-width="2" opacity=".55" fill="none"/>
+ <path d="M${135-4*t} ${180+7*t}L153 ${178+7*t} 165 ${184+7*t} 179 ${175+6*t} 185 ${179+6*t} 193 ${155+9*t}" stroke="#7e3e2b" stroke-width="3.2" fill="none" opacity="${f}"/>
+ <path d="M${U} ${V}Q192 ${150+12*t} 229 149" stroke="${red}" stroke-width="3" fill="none" opacity="${f}"/>
+ ${line(...rot(312,88,cx,cy,angle),308,163,'#82b8b2',4)}`;
+}
+function drawSpine(l,total){
+ const bone=mode==='mast'&&total>0, wedge=mode==='boom'&&total>0;
+ const f=mode==='wire'?total:0;
+ const tilt=-(4+17*f)*l,P=(x,y)=>rot(x,y,170,237,tilt),[x,y]=P(419,228),[ax,ay]=P(419,123),midX=(x+419)/2,midY=(y+333)/2-10;
+ let broken=f>.35, gap=y+13,high=310, stretch=14+19*l, front=P(145,190);
+ let ligament=plc([x,y],[419,333],aqua);
+ if(f>0){let A=y+7+(high-y-7)*.36*(1-f),B=high-(high-y-7)*.36*(1-f);
+ ligament=line(x,y-24,x,A,aqua,5)+line(419,B,419,339,aqua,5)+snap(x,A)+snap(419,B)+`<path d="M${x-66} ${y-20+22*l}L${x} ${y+4}l-10 10 -12 -8 -14 3 -10 -8 -22 ${-6+22*l}Z M351 282L415 309V295L408 297L398 290L388 292L369 281Z" fill="${aqua}" opacity=".32"/>`}
+ $('boneMotion').innerHTML=`
+ ${total>.08&&l>.05?`<g transform="rotate(${-4*l} 170 237)" opacity="${.55*total}" fill="none" stroke="#b8c2d9" stroke-width="1.55" stroke-dasharray="5 5">${[40,145].map(z=>`<path transform="translate(0 ${z})" d="M136 0 Q190 6 257 0L257 10 Q310 31 319 -6 Q340 -26 341 10 Q355 36 417 55L416 91L349 73L328 99L311 53L257 49L256 81Q185 77 136 81Z"/>`).join('')}</g>`:''}
+ <g transform="rotate(${tilt} 170 237)">
+ ${bone||wedge?injuredVertebra(l,total):plc([419,123],[419,228],aqua,.62)+disc(121)+vb(40)+vb(145)+line(419,96,419,128,aqua,5)+line(312,88,308,163,'#82b8b2',4,'opacity=".7"')}
+ </g>
+ ${disc(226,tilt)}${vb(250)}${ligament}
+ ${!broken?line(...P(312,193),308,268,'#82b8b2',4,'opacity=".72"'):''}
+ <g class="force" opacity="${l>0?1:0}">
+ ${wedge?arrow(111,134-stretch,111,151,gold,3.6)+arrow(111,248+stretch,111,229,gold,3.6):bone?arrow(437,189-40*l*total,437,160-40*l*total,red,3)+arrow(437,226,437,254,red,3):arrow(113,221-stretch,113,227,gold,3.6)+arrow(113,255+stretch,113,248,gold,3.6)}
+ ${bone||wedge?"":line(137,239,160,239,gold,5,'opacity=".93"')}
+ ${bone?"":broken?line(438,gap+1,438,high,red,1.6,'stroke-dasharray="4 4"')+line(431,gap,445,gap,red)+line(431,high,445,high,red):arrow(442,midY-8,442,midY-11-stretch,aqua,3.5)+arrow(442,midY+8,442,midY+11+stretch,aqua,3.5)}
+ </g>
+ ${bone?label('chance','Split',80,153,...P(148,178),red,'end'):wedge?label('wedge','Wedge',82,190,...P(148,185),red,'end'):label('body','Body',74,111,...P(158,92),gold,'end')}${label('disc','Disc',78,315,164,244,snow,'end')}
+ ${bone?label('chance','Bony gap',457,164,...P(396,207-29*l*total),red):label('spinous','Spinous',464,73,...P(...rot(384,105,255,145,wedge?-11*l*total:0)),snow).replace('Spinous</text>','Spinous<tspan x="464" dy="17">process</tspan></text>')}
+ ${bone||wedge?label('band','Intact PLC',458,bone?290:169,bone?419:x,bone?274:y-2,aqua):label('band',broken?'Band gap':'Posterior',456,broken?213:166,broken?420:x,broken?midY:y-3,broken?red:aqua).replace('Posterior</text>','Posterior<tspan x="456" dy="17">band</tspan></text>')}
+ <text class="small" x="22" y="366">ANTERIOR</text><text class="small" x="538" y="366" text-anchor="end">POSTERIOR</text>`;
+}
+
+const anatomy=[
+ ['Supraspinous ligament','Connects the tips of adjacent spinous processes. Its posterior position gives it a long lever arm to resist flexion.','Trace the low-signal band along the spinous tips on sagittal MRI. Look for focal discontinuity or avulsion at an attachment.'],
+ ['Interspinous ligament','Spans the interval between adjacent spinous processes. As the segment flexes, the processes separate and tension these fibers.','Compare interspinous distances on CT. High signal on fluid-sensitive MRI can reflect edema and alone does not establish complete rupture.'],
+ ['Ligamentum flavum','Elastic fibers connect adjacent laminae along the posterior margin of the canal. They stretch in flexion.','Follow the dark ligament between laminae on sagittal MRI. Check for a focal gap or interruption on adjacent images.'],
+ ['Facet joint capsules','Paired capsules surround the facet joints. They help limit distraction and rotation as the facets move.','Inspect both facet joints on parasagittal and axial CT. Look for incongruity, focal widening, a perched facet or dislocation.']
+];
+function selectPart(index){
+ let colors=anatomy.map((_,i)=>i===index?aqua:'#798b9c');
+ let [ss,isl,lf,fac]=colors;
+ $('anatom').innerHTML=`<g transform="translate(-116 -97) scale(1.26)">
+ ${disc(226)}${vb(145)}${vb(250)}
+ <path d="M352 217L414 235V305L350 279Z" fill="${isl}" fill-opacity="${index===1?.62:.22}"/>
+ ${seq(8,i=>line(351+i*9,216+i*2.7,351+i*9,278+i*3.6,isl,1.7))}
+ ${line(420,196,420,343,ss,index===0?7:5)}
+ <path d="M308 194 Q298 233 307 267" stroke="${lf}" stroke-width="8" stroke-linecap="round" fill="none"/>
+ <ellipse cx="329" cy="243" rx="15" ry="22" transform="rotate(21 329 243)" fill="${fac}" fill-opacity=".3" stroke="${fac}" stroke-width="3"/>
+ </g>`+
+ [[412,155,455,115],[365,225,454,255],[266,195,218,159],[298,208,238,270]].map(([x,y,X,Y],i)=>`<g class="spot" role="button" aria-label="${anatomy[i][0]}" aria-pressed="${i===index}" data-part="${i}" tabindex="0">${line(x,y,X,Y,colors[i],2)}<circle cx="${x}" cy="${y}" r="4" fill="${colors[i]}"/><circle cx="${X}" cy="${Y}" r="15" fill="${i===index?aqua:'#202633'}" stroke="${colors[i]}" stroke-width="2"/><text x="${X}" y="${Y+5}" fill="${i===index?'#072421':'white'}" text-anchor="middle">${i+1}</text></g>`).join('');
+ all('#parts button').forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
+ $('detail').innerHTML='<h3 class="aqua">'+anatomy[index][0]+'</h3><p>'+anatomy[index][1]+'</p><p><strong>Imaging clue</strong> &nbsp;'+anatomy[index][2]+'</p>';
+}
+$('parts').innerHTML=anatomy.map((a,i)=>'<button class="outline" data-part="'+i+'"><b>'+(i+1)+'</b>'+a[0]+'</button>').join('');
+const notes={
+ chance:['Bony Chance fracture · B1','Follow the fracture from the spinous process through the posterior arch and pedicles into the vertebral body. The posterior tension band fails through bone. An isolated spinous process fracture is insufficient for this diagnosis.'],
+ wedge:['Wedge compression · A1','The front of the vertebral body loses height. The fracture involves a single endplate and spares the posterior wall in this example. Assess the posterior tension band separately.'],
+ wire:['Guy wire and posterior tension band','The guy wire pulls the tip of the boom toward the mast. The posterior tension band similarly resists separation of the posterior elements in flexion. The hoist line holding the load is a separate cable.'],
+ boom:['Boom and vertebral bodies','The lattice boom carries compression along its length. In spinal flexion the vertebral bodies and discs bear greater compression anteriorly.'],
+ mast:['Mast','The mast holds the guy wire away from the boom, giving it leverage. If the mast breaks, even a continuous cable can lose its supporting function. The spinous processes likewise place the posterior ligaments away from the center of rotation.'],
+ load:['Suspended load','The weight acts in front of the pivot, creating a bending moment. Increasing the load increases the force the cable must resist. The slider shows relative loading only.'],
+ body:['Vertebral body','During flexion, the anterior column bears compression. Vertebral body comminution alone cannot tell you whether the posterior restraint is intact.'],
+ disc:['Intervertebral disc','The anterior part of the disc narrows during flexion as the posterior part opens. Look at the change in shape when the wire is cut.'],
+ spinous:['Spinous process','The supraspinous ligament links the tips. Compare the interval between adjacent processes to look for focal widening.'],
+ band:['Posterior tension band','Bone and soft tissues restrain posterior separation. The ligamentous component includes the supraspinous ligament, interspinous ligament, ligamentum flavum and facet capsules.']
+};
+function info(title,body){$('infoTitle').textContent=title;$('infoBody').innerHTML=body;$('info').showModal()}
+$('help').onclick=()=>info('Teaching with the crane','<p><strong>Compare three failures at the same load.</strong> Use the buttons or tap a crane part. Restore brings it back to the intact position. Dashed outlines show the starting position under load.</p><p><strong>Cut wire · B2</strong><br>The posterior ligaments fail and the interspinous space widens.</p><p><strong>Break mast · B1</strong><br>The guy wire stays attached to a broken support. In the spine, a Chance fracture separates the bone itself.</p><p><strong>Buckle boom · A1</strong><br>The compression member gives way. The vertebral body wedges while the posterior restraint stays intact.</p><p>Play demo cycles through all three. Select a diagram label for details.</p><p>The animations exaggerate motion for teaching. The percentage is a relative input, not a patient measurement.</p><button id="offline" class="outline">Download offline HTML</button>');
+$('sources').onclick=()=>{info('References & model notes',`<div class="source"><p><strong>Matthew Young, DO</strong><br>Thoracolumbar Trauma, fellow conference, November 25, 2026. Crane analogy and posterior tension band, slides 10–15. Imaging signs and case, slides 2, 19–20 and 40.</p>
+<p>The crane represents flexion under an anterior load. The spine is a lateral schematic with superimposed structures. Muscles, three-dimensional motion and individual tissue behavior are omitted. The mast represents bony support for the posterior ligaments. The three injury patterns are illustrative examples. A broken crane part does not uniquely predict an AO Spine category.</p>
+<p>In extension the loading pattern reverses. Anterior structures, including the anterior longitudinal ligament, resist opening. Anterior tension band failure in hyperextension can produce a B3 injury. Translation or dislocation suggests type C.</p>
+<a target="_blank" rel="noopener" href="https://surgeryreference.aofoundation.org/spine/trauma/thoracolumbar/further-reading/rationale-for-fracture-classification-a0-a1-a2-a3-a4-b1-b2-b3-c">AO Spine thoracolumbar injury classification</a>
+<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10240601/">Aly et al. CT and MRI assessment of PLC injury, 2023</a>
+<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/27831845/">Raniga et al. Thoracolumbar Spine Injury at CT, 2016</a>
+<p>For education only. The illustrations do not estimate instability or guide treatment.</p></div>`)};
+all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+all('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
+document.addEventListener('click',e=>{if(e.target.id==='offline'){let a=document.createElement('a');a.download='MattVoxel_Tension_Band.html';a.href=URL.createObjectURL(new Blob([portableSource],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return}let n=e.target.closest('[data-note]'),p=e.target.closest('[data-part]');if(n){let [t,b]=notes[n.dataset.note];info(t,'<p>'+b+'</p>')}if(p){let i=Number(p.dataset.part);selectPart(i);if(p.classList.contains('spot'))document.querySelector('.spot[data-part="'+i+'"]').focus()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('full').onclick=async()=>{try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{info('Full screen','Use the full screen control in your browser or turn your phone sideways for a larger view.')}};
+document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'Exit full screen':'Full screen';$('full').setAttribute('aria-label',$('full').title)});
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('resources').innerHTML=bones();buildCrane();$('spine').innerHTML='<g id="boneMotion"></g>';selectPart(0);
+let load=60,failure=0,mode='wire',target='',anim=0,playing=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const options={
+ wire:['Cut wire','Wire cut','PLC disrupted','B2 · The ligamentous restraint fails','Cutting the guy wire lets the boom fall. In flexion, a disrupted posterior ligamentous complex allows the spinous processes to separate. Look for widening between adjacent spinous processes.'],
+ mast:['Break mast','Mast broken','Bony failure','B1 · The wire stays connected, but its support breaks','The boom drops with the wire still attached. In a bony Chance fracture, the split runs through the posterior elements, pedicles and vertebral body at one level. The ligaments can remain intact.'],
+ boom:['Buckle boom','Boom buckled','Band intact','A1 · The front of the vertebral body loses height','The boom buckles while its cable and mast stay connected. In this wedge fracture, the superior endplate fails anteriorly. The posterior wall and tension band remain intact.']
+};
+function refresh(){
+ $('load').value=load;$('load').style.setProperty('--fill',load+'%');$('pct').textContent=load+'%';
+ drawSpine(load/100,failure);drawCrane(load/100,failure);
+ let broken=failure>.35;
+ const [,left,right,heading,text]=options[mode];
+ $('model').classList.toggle('failed',broken);
+ $('wireStatus').textContent=broken?left:'Crane intact';
+ $('bandStatus').textContent=broken?right:'Band intact';
+ $('bandStatus').classList.toggle('preserved',broken&&mode==='boom');
+ let msg=broken?[heading,text]:['What keeps the boom from falling?','The mast anchors the guy wire, which holds the boom in position. Tap the wire, mast or boom to compare how each failure affects the spine under the same load.'];
+ if(!load)msg=broken?['The damage is present without an applied load.','Increase the load to see what moves. '+(mode==='mast'?'Watch the fracture open through bone.':mode==='boom'?'Watch the front of the vertebral body shorten.':'Watch the space between the spinous processes widen.')]:['Start with no applied load.','Move the slider to load the crane and spine together. Select a failure below or tap a crane part.'];
+ if($('take').textContent!==msg[0]||$('explain').textContent!==msg[1]){$('take').textContent=msg[0];$('explain').textContent=msg[1]}
+}
+function buttons(){
+ all('[data-break]').forEach(b=>{
+  const k=b.dataset.break,on=k===target;
+  b.setAttribute('aria-pressed',on);
+  b.innerHTML=icon(on?'reset':k==='wire'?'cut':k)+'<span>'+(on?'Restore':options[k][0])+'</span>';
+  b.title=on?'Restore the intact model at this load':options[k][0];
+ });
+ $('demo').innerHTML=playing?icon('stop')+'<span>Stop demo</span>':icon('play')+'<span>Play demo</span>';
+ $('demo').setAttribute('aria-label',playing?'Stop demo':'Play demo');
+}
+function stop(){cancelAnimationFrame(anim);playing=false}
+function damage(next){
+ stop();target=next;buttons();
+ const previous=mode,from=failure, start=performance.now(),switching=next&&next!==previous&&from>0;
+ const down=switching?460*from:0, duration=next?850:590;
+ function frame(now){
+  const elapsed=Math.max(0,now-start),t=reduced?1:Math.min(1,Math.max(0,(elapsed-down)/duration));
+  if(!reduced&&elapsed<down){failure=from*(1-elapsed/down)**2}
+  else{
+   mode=next||previous;
+   const v=switching?0:from;
+   failure=v+((next?1:0)-v)*t*t*(3-2*t);
+  }
+  refresh();if(t<1)anim=requestAnimationFrame(frame);
+ }
+ anim=requestAnimationFrame(frame)
+}
+function choose(k){damage(target===k?'':k)}
+function settle(){stop();mode=target||mode;failure=target?1:0;buttons();refresh()}
+function switches(){['labels','forces'].forEach((id,i)=>$('model').classList.toggle(i?'noforce':'nolabel',!$(id).checked))}
+$('forces').onchange=$('labels').onchange=switches;
+all('[data-break]').forEach(b=>b.onclick=()=>choose(b.dataset.break));
+$('crane').addEventListener('click',e=>{let hit=e.target.closest('[data-hit]');if(hit)choose(hit.dataset.hit)});
+$('reset').onclick=()=>{target='';mode='wire';load=60;$('labels').checked=$('forces').checked=true;switches();settle()};
+$('load').oninput=e=>{load=+e.target.value;settle()};
+$('demo').onclick=()=>{
+ if(playing){settle();return}
+ stop();playing=true;target='';mode='wire';failure=0;buttons();
+ const start=performance.now(),order=['wire','mast','boom'];let last='';
+ function frame(now){
+  const t=(now-start)/1000,s=t-3.3,i=Math.min(2,Math.max(0,Math.floor(s/6.8))),u=s-i*6.8;
+  load=Math.min(85,Math.round(Math.max(0,t-.2)*85/2.8));
+  mode=order[i];target=(u<0||(i<2&&u>=5.55))?'':mode;
+  const a=Math.min(1,Math.max(0,u/1.1)),b=i===2?0:Math.min(1,Math.max(0,(u-5.55)/.65));
+  failure=reduced?Number(!!target):a*a*(3-2*a)*(1-b*b*(3-2*b));
+  const key=[load,mode,target,failure].join('|');
+  if(key!==last){if(last.split('|')[2]!==target)buttons();refresh();last=key}
+  if(s<3*6.8)anim=requestAnimationFrame(frame);else settle();
+ }
+ anim=requestAnimationFrame(frame);
+};
+function go(id){settle();all('main>section').forEach(s=>s.hidden=s.id!==id);all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===id));window.scrollTo(0,0)}
+all('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$('next').onclick=()=>go('anatomy');$('try').onclick=()=>go('challenge');$('compare').onclick=()=>{$('reset').click();load=80;go('mechanics');damage('wire')};
+buttons();refresh();
+const scans=[['L2 · Schematic'],['L4 · Schematic']];
+let marked=false;
+function film(i){
+ const burst=i===1, tag=burst?'L4':'L2',shift=burst?0:-10;
+ const body=burst?`<g transform="translate(0 13)"><g transform="translate(0 145) scale(1 .68) translate(0 -145)" clip-path="url(#body${i})">${vb(145)}</g>
+ <path d="M181 146l21 22 -9 13 13 22 M202 168l32 -6 24 9 M201 169l-28 6-17 -7-19 2 M220 165l6 14 -6 10" fill="none" stroke="#372c2a" stroke-width="4" stroke-linejoin="round"/></g>`:vb(145);
+ const mark=burst?'<ellipse cx="196" cy="184" rx="78" ry="49"/>':'<ellipse cx="392" cy="234" rx="56" ry="64"/>';
+ return `<svg role="img" aria-label="${tag} schematic" viewBox="20 0 470 394" style="aspect-ratio:470/394"><defs><clipPath id="body${i}"><rect x="100" y="129" width="157" height="104"/></clipPath><clipPath id="posterior${i}"><rect x="256" y="110" width="182" height="140"/></clipPath></defs>
+ <g transform="rotate(${shift} 170 236)">
+ ${plc([419,123],[419,228],aqua,.54)}${disc(121)}${vb(40)}
+ ${burst?'<g clip-path="url(#posterior'+i+')">'+vb(145)+'</g>':''}${body}
+ ${burst?'':'<path d="M317 184l19 3 22 13 9 -3 24 11 24 3" fill="none" stroke="#493632" stroke-width="5"/>'}
+ </g>
+ ${disc(226,shift)}${vb(250)}
+ ${burst?plc([419,228],[419,333],aqua):line(415,160,415,204,aqua,5)+line(419,282,419,339,aqua,5)+snap(415,204)+snap(419,282)}
+ <text x="47" y="194" fill="white" font-size="26" font-weight="600">${tag}</text>
+ <g class="overlay" fill="none" stroke="${burst?gold:aqua}" stroke-width="3" stroke-dasharray="6 5">${mark}</g></svg>`;
+}
+function renderFilms(){
+ $('films').innerHTML=scans.map(([title],i)=>`<button class="film" aria-label="Enlarge ${title}" data-film="${i}" >${film(i)}<span>${title}${icon('zoom')}</span></button>`).join('');
+ $('films').style.gridTemplateColumns='1fr 1fr';
+
+ $('films').classList.toggle('marked',marked);$('mark').textContent=marked?'Hide annotations':'Show annotations';
+ all('[data-film]').forEach(b=>b.onclick=()=>enlarge(+b.dataset.film));
+}
+function enlarge(i){$('filmTitle').textContent=scans[i][0];$('large').innerHTML=film(i);$('large').classList.toggle('marked',marked);$('filmNav').innerHTML=scans.map(([title],j)=>'<button class="'+(j===i?'primary':'outline')+'" data-enlarge="'+j+'">'+title+'</button>').join('');all('[data-enlarge]').forEach(b=>b.onclick=()=>enlarge(+b.dataset.enlarge));if(!$('viewer').open)$('viewer').showModal()}
+
+all('[data-answer]').forEach(b=>b.onclick=()=>{
+ marked=true;renderFilms();
+ all('[data-answer]').forEach(a=>a.setAttribute('aria-pressed',a===b));
+ $('answer').textContent=b.dataset.answer==='2'?'Correct. The L2 injury is potentially less stable.':'Look again at L2. The direction of the split matters.';
+ $('result').hidden=false;$('prompt').textContent='Compare the highlighted findings at L2 and L4.';
+ $('result').scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'})
+});
+$('mark').onclick=()=>{marked=!marked;renderFilms()};
+$('repeat').onclick=()=>{marked=false;renderFilms();$('result').hidden=true;all('[data-answer]').forEach(a=>a.setAttribute('aria-pressed','false'));$('prompt').textContent='Compare posterior spacing with body height. Select a diagram to enlarge it.';window.scrollTo(0,0)};
+renderFilms();
+</script></body></html>
